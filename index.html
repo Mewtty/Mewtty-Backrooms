@@ -2031,7 +2031,7 @@ function sfxWhistle(){if(!AC)return;if(WH.buf[WH.sel]){const s=AC.createBufferSo
 /* ---------- Entrada ---------- */
 const keys={};let touchMove=null,touchLook=null,dragLook=false,hadLock=false;
 const cv=$('c');const fadeEl=document.createElement('div');fadeEl.id='fade';cv.after(fadeEl);
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(e.code==='KeyV')toggleView();if(e.code==='KeyF')whistle();if(e.code==='KeyE'&&LV.near)lvStart(LV.near);if(e.code==='KeyL'||e.code==='Digit1')flToggle();if(e.code==='Digit2'){if(CLS.eq==='sensor')snToggle();else if(fel())nvToggle();else if(rev())rvToggle();else phToggle()}if(e.code==='KeyQ'&&fel())nvToggle();if(e.code==='KeyR'&&PHC.want)phAim(!PHC.aimWant);if(e.code==='KeyR'&&rev())rvReload();if(e.code==='Digit4')snToggle();if(e.code==='KeyG')snFix()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(e.code==='KeyV')toggleView();if(e.code==='KeyF')whistle();if(e.code==='KeyE'&&LV.near)lvStart(LV.near);if(e.code==='KeyL'||e.code==='Digit1')flToggle();if(e.code==='Digit2'){if(CLS.eq==='sensor'&&AV.cur===AV.chars.tsd)snToggle();else if(fel())nvToggle();else if(rev())rvToggle();else phToggle()}if(e.code==='KeyQ'&&fel())nvToggle();if(e.code==='KeyR'&&PHC.want)phAim(!PHC.aimWant);if(e.code==='KeyR'&&rev())rvReload();if(e.code==='Digit4')snToggle();if(e.code==='KeyG')snFix()});
 $('bSn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();snToggle()});
 $('bSnFix').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();snFix()});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -3351,7 +3351,9 @@ const CHOWN={owned:{},eq:'eliot'};
 try{CHOWN.owned=JSON.parse(localStorage.getItem('charOwned')||'{}');const e=localStorage.getItem('charEq');if(e&&(e==='eliot'||(e==='tsd'&&CLS.owned.sensor)||(e==='mewtty'&&CLS.owned.felino)||(e==='zyra'&&(CHOWN.owned.zyra||CLS.owned.revolver))))CHOWN.eq=e}catch(e){}
 // solo se tienen los personajes de los paquetes comprados (Jvyn ya no se puede elegir)
 const charOwned=id=>id==='eliot'||(id==='tsd'&&!!CLS.owned.sensor)||(id==='mewtty'&&!!CLS.owned.felino)||(id==='zyra'&&(!!CHOWN.owned.zyra||!!CLS.owned.revolver));
-function charApply(){const k=charOwned(CHOWN.eq)?CHOWN.eq:'eliot';pick=k;if(AV.chars[k])useChar(k)}
+function charApply(){// la clase equipada manda: si es de un paquete con personaje, se usa ese personaje (Sensor → Jvyn, etc.)
+  const ck=CLASSES.find(c=>c.id===CLS.eq),pk=ck&&ck.shop&&PACKS.find(p=>p.id===ck.shop);if(pk&&charOwned(pk.cid))CHOWN.eq=pk.cid;
+  const k=charOwned(CHOWN.eq)?CHOWN.eq:'eliot';pick=k;if(AV.chars[k])useChar(k)}
 async function charEquip(id){CHOWN.eq=id;charApply();if(NET.room)NET.setChar(id);
   if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/eqch'),id)}catch(e){}}
   else localStorage.setItem('charEq',id)}
@@ -3856,7 +3858,7 @@ async function loadSensor(){try{const g=await loadGLB('sensorData');const sc=g.s
 function snFrame(t){const F=SNA.A,W=SNA.W,n=F.length/W,x=Math.max(0,Math.min(n-1,t*SNA.fps)),i=Math.min(n-2,Math.floor(x)),u=x-i,A=i*W,B=A+W;
   const L=o=>F[A+o]+(F[B+o]-F[A+o])*u,part=o=>({p:new THREE.Vector3(L(o),L(o+1),L(o+2)),q:new THREE.Quaternion(F[A+o+3],F[A+o+4],F[A+o+5],F[A+o+6]).normalize().slerp(new THREE.Quaternion(F[B+o+3],F[B+o+4],F[B+o+5],F[B+o+6]).normalize(),u)});
   return {pitch:L(0),r:part(3),l:part(10),s:part(17),ss:new THREE.Vector3(L(24),L(25),L(26))}}
-function snCanUse(){return state==='play'&&!!SN.model&&CLS.eq==='sensor'&&!LV.cin&&!DR.cin&&E.state!=='caught'&&P.alive!==false}
+function snCanUse(){return state==='play'&&!!SN.model&&CLS.eq==='sensor'&&AV.cur===AV.chars.tsd&&!LV.cin&&!DR.cin&&E.state!=='caught'&&P.alive!==false}
 function snToggle(){if(!snCanUse())return;
   if(SN.st==='off'){if(SN.en<0.5)return;
     if(FL.on)flToggle();if(PHC.want)phToggle();if(typeof RV!=='undefined'&&RV.want&&rev())rvToggle();
@@ -3891,7 +3893,7 @@ function snPing(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.5)}
 function snBlip(k){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=k==='e'?520:1500;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.025,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.1)}
-function snUpdate(dt){const b=$('bSn'),fx=$('bSnFix');const show=state==='play'&&!!SN.model&&CLS.eq==='sensor'&&!LV.cin&&!DR.cin;if(b.hidden!==!show)b.hidden=!show;if(fx.hidden!==!(show&&SN.st!=='off'))fx.hidden=!(show&&SN.st!=='off');
+function snUpdate(dt){const b=$('bSn'),fx=$('bSnFix');const show=state==='play'&&!!SN.model&&CLS.eq==='sensor'&&AV.cur===AV.chars.tsd&&!LV.cin&&!DR.cin;if(b.hidden!==!show)b.hidden=!show;if(fx.hidden!==!(show&&SN.st!=='off'))fx.hidden=!(show&&SN.st!=='off');
   if(!SN.model)return;
   if(SN.st==='off'){if(SN.rest>0)SN.rest=Math.max(0,SN.rest-dt);else SN.en=Math.min(SN.USE,SN.en+dt*SN.USE/SN.CD)}
   b.classList.toggle('on',SN.st!=='off');b.classList.toggle('cd',SN.st==='off'&&SN.en<0.5);
