@@ -2839,12 +2839,15 @@ function admUI(){if(!ADM.on)return;
  document.querySelectorAll('#admMvPad [data-mv]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();keysMv(b.dataset.mv)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keysMv(null)))})}
 
 /* ---------- CLASES (menú aparte con el personaje quieto y otro fondo) ---------- */
-const CLASSES=[{id:'foto',n:'FOTÓGRAFO',ic:'📷',price:250,r:'peculiar',d:'Llevas una cámara con flash. Apunta a Clark y dispara: el flash lo deja ciego unos segundos y camina perdido. El flash se recarga en 30 segundos.'},
+const CLASSES=[{id:'eliot',n:'ELIOT (DEFAULT)',ic:'🙂',price:0,r:'mundano',d:'Clase por defecto de Eliot. Todos la tienen y por ahora no trae ninguna habilidad. Al equiparla juegas con Eliot.'},
+  {id:'foto',n:'FOTÓGRAFO',ic:'📷',price:250,r:'peculiar',d:'Llevas una cámara con flash. Apunta a Clark y dispara: el flash lo deja ciego unos segundos y camina perdido. El flash se recarga en 30 segundos.'},
   {id:'felino',n:'SIGILO FELINO',ic:'🐈‍⬛',price:0,shop:'mewtty',r:'exotico',d:'Habilidad de Mewtty. Visión nocturna (tecla 2 o Q, 35 s): mientras está activa vas más bajo, un 10 % más lento y casi sin ruido. Con la visión activa llevas la karambit en la mano (clic o APUÑALAR): a oscuras deja a Clark de rodillas 5 s y cojeando 50–55 s; con luz te ve venir. Solo en la TIENDA (Paquete Mewtty).'},
   {id:'revolver',n:'REVÓLVER',ic:'🔫',price:0,shop:'zyra',r:'mitico',d:'Habilidad de Zyra. Un revólver de 6 balas (tecla 2 o botón REVÓLVER). Empiezas con el arma vacía y solo 3 balas: recarga con R. Clic derecho o APUNTAR para apuntar; para disparar mantén apretado DISPARAR medio segundo. Tiene mucho retroceso. Si le das a Clark cae de rodillas y queda cojeando un rato (menos que con la karambit). Solo en la TIENDA (Paquete Zyra).'},
   {id:'sensor',n:'SENSOR DE LATIDOS',ic:'📡',price:0,shop:'jvyn',r:'excepcional',d:'Habilidad de Jvyn. Un sensor (tecla 2 o botón SENSOR) que cada 4 segundos lanza una sonda y marca lo que tienes delante hasta 50 m: Clark en rojo, objetivos en blanco y aliados en celeste. Dura 20 s y se recarga en 30 s. Mientras lo miras solo caminas. A veces se apaga con estática: dale un golpe con ARREGLAR. Solo en la TIENDA (Paquete Jvyn).'},
   {id:'x2'}];
-const CLS={owned:{},eq:null,sel:'foto',off:null};
+const CLS={owned:{},eq:null,sel:'eliot',off:null};
+// Eliot es la clase por defecto: siempre es tuya y está equipada cuando no hay otra (CLS.eq = null)
+const clsHas=id=>id==='eliot'||!!CLS.owned[id],clsIsEq=id=>id==='eliot'?!CLS.eq:CLS.eq===id;
 try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null}catch(e){}
 function clsLogin(u){const F=NET.F;CLS.off&&CLS.off();
   CLS.off=F.onValue(F.ref(F.db,'users/'+u.uid),sn=>{const v=sn.val()||{};CLS.owned=v.classes||{};CLS.eq=v.eqc&&CLS.owned[v.eqc]?v.eqc:null;ANIMS.owned=v.anims||{};ANIMS.fl=v.eqa&&ANIMS.owned[v.eqa]?v.eqa:null;CHOWN.owned=v.chars||{};CHOWN.eq=v.eqch&&charOwned(v.eqch)?v.eqch:'eliot';if(state==='menu')charApply();clsRender();shopRender();custRender()},()=>{})}
@@ -2855,19 +2858,19 @@ function clsRender(){if($('cls').hidden)return;
   $('clsCoins').textContent=PROF.coins.toLocaleString('es-CL');
   const l=$('clsList');l.innerHTML='';
   for(const k of CLASSES){const b=document.createElement('button');b.className='cli'+(k.n?'':' lock')+(CLS.sel===k.id?' sel':'');
-    b.innerHTML=k.n?'<span class="ci">'+k.ic+'</span><span class="cn">'+k.n+' '+rarTag(k.r)+'</span><span class="cp">'+(CLS.owned[k.id]?(CLS.eq===k.id?'EQUIPADA':'TUYA'):k.shop?'TIENDA':'<img src="'+ICONS.coin+'" alt="">'+k.price)+'</span>'
+    b.innerHTML=k.n?'<span class="ci">'+k.ic+'</span><span class="cn">'+k.n+' '+rarTag(k.r)+'</span><span class="cp">'+(clsHas(k.id)?(clsIsEq(k.id)?'EQUIPADA':'TUYA'):k.shop?'TIENDA':'<img src="'+ICONS.coin+'" alt="">'+k.price)+'</span>'
       :'<span class="ci">🔒</span><span class="cn">CLASIFICADO</span><span class="cp">???</span>';
     b.onclick=()=>{if(!k.n){clsToast('Esta clase aún no está disponible.');return}CLS.sel=k.id;clsRender()};l.appendChild(b)}
   const k=CLASSES.find(x=>x.id===CLS.sel);
   $('clsName').innerHTML=k.ic+' '+k.n+' '+rarTag(k.r);$('clsDesc').textContent=k.d;
-  $('clsPrice').innerHTML=k.shop?'Solo en la tienda: '+((PACKS.find(p=>p.id===k.shop)||{}).n||'Paquete').replace(/^PAQUETE/,'Paquete'):'<img src="'+ICONS.coin+'" alt=""> '+k.price+' MewCoins';
-  const own=!!CLS.owned[k.id],b=$('clsBuy');
-  b.textContent=!own?(k.shop?'VER EN LA TIENDA':'COMPRAR'):CLS.eq===k.id?'QUITAR':'EQUIPAR';b.classList.toggle('eq',own&&CLS.eq===k.id)}
+  $('clsPrice').innerHTML=k.id==='eliot'?'Gratis (clase por defecto)':k.shop?'Solo en la tienda: '+((PACKS.find(p=>p.id===k.shop)||{}).n||'Paquete').replace(/^PAQUETE/,'Paquete'):'<img src="'+ICONS.coin+'" alt=""> '+k.price+' MewCoins';
+  const own=clsHas(k.id),b=$('clsBuy');
+  b.textContent=!own?(k.shop?'VER EN LA TIENDA':'COMPRAR'):clsIsEq(k.id)?(k.id==='eliot'?'EQUIPADA':'QUITAR'):'EQUIPAR';b.classList.toggle('eq',own&&clsIsEq(k.id))}
 function clsToast(t){const el=$('clsToast');el.textContent=t;el.classList.add('on');clearTimeout(clsToast.tm);clsToast.tm=setTimeout(()=>el.classList.remove('on'),2000)}
 $('clsBuy').onclick=async()=>{const k=CLASSES.find(x=>x.id===CLS.sel);if(!k||!k.n)return;
-  const own=!!CLS.owned[k.id];
+  const own=clsHas(k.id);if(k.id==='eliot'&&!CLS.eq)return;
   if(!own&&k.shop){pmInit();pzInit();cineFade(()=>{$('cls').hidden=true;$('cine').style.opacity=0;$('shop').hidden=false;SHOP.open=k.shop;CLS.t0=performance.now();shopRender();shPreview();if(k.shop==='mewtty'||k.shop==='zyra')cinStart();if(k.shop==='mewtty')voxShop()});return}
-  if(own){const v=CLS.eq===k.id?null:k.id;CLS.eq=v;{const pk=v&&k.shop&&PACKS.find(p=>p.id===k.shop),ch=pk&&charOwned(pk.cid)?pk.cid:'eliot';if(CHOWN.eq!==ch)charEquip(ch)}
+  if(own){const v=k.id==='eliot'||CLS.eq===k.id?null:k.id;CLS.eq=v;{const pk=v&&k.shop&&PACKS.find(p=>p.id===k.shop),ch=pk&&charOwned(pk.cid)?pk.cid:'eliot';if(CHOWN.eq!==ch)charEquip(ch)}
     if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/eqc'),v)}catch(e){clsToast('No se pudo guardar ('+(e.code||e.message)+').')}}
     else{if(v)localStorage.setItem('clsEq',v);else localStorage.removeItem('clsEq')}
     clsRender();clsToast(v?k.n+(k.id==='foto'?' equipada (con Eliot): en la partida usa la tecla 2 o el botón FOTOS.':k.id==='revolver'?' equipada: tecla 2 = revólver, R = recargar, mantén clic = disparar.':' equipada: tecla 2 = sigilo (saca la karambit), clic = apuñalar.'):'Clase quitada: vuelves a Eliot.');return}
@@ -3414,10 +3417,10 @@ function custRender(){if($('cust').hidden)return;
     l.insertAdjacentHTML('beforeend','<p class="cuh">SILBIDO</p>');
     [['SILBIDO 1 (PREDETERMINADO)',0],['SILBIDO 2',1]].forEach(([n,k])=>{const eq=WH.sel===k;row('🎵',n,eq,eq?'EQUIPADO · ESCUCHAR':'EQUIPAR',()=>{whSet(k);custRender()},'mundano')});
     $('cuInfo').textContent=ANIM_LIST.some(a=>ANIMS.owned[a.id])?'Animaciones y silbidos que tienes. La animación de linterna se ve en primera persona.':'Silbidos gratis abajo. Compra animaciones nuevas en la TIENDA.';return}
-  const mine=CLASSES.filter(k=>k.n&&CLS.owned[k.id]);
+  const mine=CLASSES.filter(k=>k.n&&clsHas(k.id));
   if(!mine.length){l.innerHTML='<p class="cuempty">Aún no tienes clases. Cómpralas en CLASES o en la TIENDA.</p>'}
   else{const w=document.createElement('div');w.className='shcards';l.appendChild(w);
-    for(const k of mine){const pk=k.shop&&PACKS.find(p=>p.id===k.shop);w.appendChild(card(k,k.n,(CLS.eq===k.id?'EN USO · ':'')+'INSPECCIONAR',()=>pk?openInsp('char',pk.cid,k):openInsp('obj',k.id,k),CLS.eq===k.id))}}
+    for(const k of mine){const pk=k.shop&&PACKS.find(p=>p.id===k.shop);w.appendChild(card(k,k.n,(clsIsEq(k.id)?'EN USO · ':'')+'INSPECCIONAR',()=>pk?openInsp('char',pk.cid,k):k.id==='eliot'?openInsp('char','eliot',k):openInsp('obj',k.id,k),clsIsEq(k.id)))}}
   $('cuInfo').textContent='Clases que tienes. Toca una para inspeccionarla. Para equiparlas ve a CLASES.'}
 /* INSPECCIONAR: fundido, el personaje con su animación de la tienda (o el objeto de la clase) sin el menú encima */
 var INSP={on:false,kind:null,id:null,m:null,yaw:0,pit:0,drag:null,auto:true};
