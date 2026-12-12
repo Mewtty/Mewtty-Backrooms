@@ -3842,9 +3842,9 @@ function radarUpdate(dt){const cv=RAD.c||(RAD.c=$('radar'));if(!cv)return;const 
   x.beginPath();x.moveTo(W/2-4,24);x.lineTo(W/2+4,24);x.lineTo(W/2,28);x.fill();
   // fuentes de sonido
   const src=[];
-  if(C.ready&&E.state!=='caught'&&RAD.sp>0.25){const d=Math.hypot(E.x-P.x,E.z-P.z),R=APG.on?36:28;let L=Math.max(0,1-d/R);L=Math.pow(L,1.2)*Math.min(1,0.35+RAD.sp/3);if(E.f!==curF)L*=0.55;
+  if(C.ready&&E.state!=='caught'&&RAD.sp>0.25){const d=Math.hypot(E.x-P.x,E.z-P.z),R=APG.on?15:11;let L=Math.max(0,1-d/R);L=Math.pow(L,1.2)*Math.min(1,0.35+RAD.sp/3);if(E.f!==curF)L*=0.55;
     if(L>0.03)src.push({x:E.x,z:E.z,L,col:'255,58,48',f:E.f})}
-  for(const n of notes){if(n.taken||!n.g)continue;const p=n.g.position,d=Math.hypot(p.x-P.x,p.z-P.z);let L=Math.max(0,1-d/24);if(n.f!==curF)L*=0.55;L*=0.75;
+  for(const n of notes){if(n.taken||!n.g)continue;const p=n.g.position,d=Math.hypot(p.x-P.x,p.z-P.z);let L=Math.max(0,1-d/9);if(n.f!==curF)L*=0.55;L*=0.75;
     if(L>0.04)src.push({x:p.x,z:p.z,L,col:'255,255,255',f:n.f})}
   for(const s_ of src){const b=Math.atan2(-(s_.x-P.x),-(s_.z-P.z));let r=b-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));const deg=-r*180/Math.PI;
     let sx=W/2+deg*pxd;const edge=sx<14||sx>W-14;sx=Math.max(14,Math.min(W-14,sx));
