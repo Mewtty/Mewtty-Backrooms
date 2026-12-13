@@ -4389,7 +4389,9 @@ function tpTick(dt){const c=AV.cur;
   if(id==='pizza')M.children.forEach(m=>m.visible=m.userData.b===pz);
   M.matrix.compose(pos,q,new THREE.Vector3(1,1,1));M.matrixWorldNeedsUpdate=true;M.visible=show&&k>0.15}
 /* ---- hambre y sed (modo infinito): la pizza quita hambre y el agua de almendra quita sed ---- */
-function needTick(dt){const run=P.runT||P.wasRun;INF.hu=Math.max(0,(INF.hu??1)-dt/480);INF.th=Math.max(0,(INF.th??1)-dt*(run?1.6:1)/360);
+function needTick(dt){const lp=INF.lp||(INF.lp={x:P.x,z:P.z}),sp=dt>0?Math.hypot(P.x-lp.x,P.z-lp.z)/dt:0;lp.x=P.x;lp.z=P.z;const run=P.wasRun&&sp>1.6;
+  // 2,5 veces más lento que antes (hambre 20 min, sed 15 min); corriendo la sed baja 2,2 veces más rápido
+  INF.hu=Math.max(0,(INF.hu??1)-dt/1200);INF.th=Math.max(0,(INF.th??1)-dt*(run?2.2:1)/900);
   $('huBar').hidden=false;$('thBar').hidden=false;$('huBarI').style.width=(INF.hu*100)+'%';$('thBarI').style.width=(INF.th*100)+'%';
   $('huBar').classList.toggle('lo',INF.hu<0.2);$('thBar').classList.toggle('lo',INF.th<0.2);
   for(const [k,v,t] of [['hu',INF.hu,'Tienes hambre… busca pizza en los escritorios.'],['th',INF.th,'Tienes sed… hay agua de almendra en las cajas.']]){const f='w'+k;if(v<0.2&&!INF[f]){INF[f]=1;msg(t,3)}if(v>0.3)INF[f]=0}
@@ -4583,7 +4585,7 @@ function infPick(){INF.aim=null;if(!infRoot||state!=='play')return;
   // las barricadas tienen huecos entre tablas: basta con mirarlas de cerca
   if(!INF.aim){const fw=camFwd();let bd=0.62,best=null;for(const o of cand){if(o.kind!=='bar')continue;const dx=o.cx-P.x,dz=o.cz-P.z,d=Math.hypot(dx,dz);if(d>2.3||d<0.05)continue;const an=Math.acos(Math.max(-1,Math.min(1,(dx*fw.x+dz*fw.z)/(d*Math.hypot(fw.x,fw.z)||1))));if(an<bd){bd=an;best=o}}if(best)INF.aim={o:best,dr:null}}}
 function infHit(){cbSwing()}
-function infStrike(){const fw=camFwd();P.noise=Math.max(P.noise||0,0.7);
+function infStrike(){const fw=camFwd();INF.hu=Math.max(0,(INF.hu??1)-0.004);P.noise=Math.max(P.noise||0,0.7);
   // el objetivo es lo que mirabas al empezar el golpe (si sigue cerca) o lo que miras ahora
   let a=INF.aim;const t=CB.tg;if(!a&&t&&!t.o.dead&&Math.hypot(t.o.cx-P.x,t.o.cz-P.z)<2.6)a=t;if(!a){sfxWhoosh();return}
   const o=a.o;if(o.kind==='bar'&&!o.built){infRemoveBP(o);sfxWood(false);return}
