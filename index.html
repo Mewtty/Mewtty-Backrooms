@@ -4252,14 +4252,15 @@ function infUse(){if(!INF.on||state!=='play')return false;if(INF.place){infPlace
 /* ---- barricadas ---- */
 function barMat(){const m=new THREE.MeshStandardMaterial({map:woodTex,roughness:0.92,metalness:0,emissive:new THREE.Color(0xffffff),emissiveMap:woodTex,emissiveIntensity:0.2});return m}
 // W = ancho real (la ANCHA se achica a 1 m si una pared no la deja); parts = piezas del plano en orden; refs = refuerzos por ambos lados
-function barGroup(def,mw,mm,W){W=W||def.w;const g=new THREE.Group();
+function barGroup(def,mw,mm,W,ext){W=W||def.w;ext=ext||0;const g=new THREE.Group();
   const parts=[],refs=[];g.userData.parts=parts;g.userData.refs=refs;g.userData.W=W;
   const bx=(w,h,d,mat,x,y,z,rz=0,ry=0,par=g,list=parts)=>{const geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv,ou=rng(),ov=rng();
       for(let i=0;i<uv.count;i++){const a=uv.getX(i)*w*0.6+ou,b=uv.getY(i)*h*0.6+ov;if(h>w)uv.setXY(i,b,a);else uv.setXY(i,a,b)}
       const me=new THREE.Mesh(geo,mat);me.position.set(x,y,z);me.rotation.set(0,ry,rz);par.add(me);list.push({me,k:mat===mm?'m':'w'});return me};
-  const ref=(L,ys)=>{for(const z of [0.15,-0.17])for(const y of ys)bx(L,0.16,0.04,mw,0,y+(rng()-0.5)*0.05,z,(rng()-0.5)*0.08,0,g,refs);refs.forEach(r=>r.me.visible=false)};
+  // refuerzo de verdad: tablas enteras, una pegada a la otra, clavadas por delante y por detrás hasta tapar todo
+  const ref=(L,H,zf,zb)=>{const n=Math.round(H/0.3),h=H/n;for(const z of [zf,zb])for(let k=0;k<n;k++)bx(L,h-0.006,0.035,mw,0,0.02+h*(k+0.5),z,(rng()-0.5)*0.006,0,g,refs);refs.forEach(r=>r.me.visible=false)};
   if(def.id==='tablas'){bx(0.12,1.7,0.12,mw,-0.44,0.85,-0.02);bx(0.12,1.7,0.12,mw,0.44,0.85,-0.02);
-    [[0.42,0.06],[0.92,-0.05],[1.38,0.04]].forEach(([y,r])=>bx(1.12,0.17,0.04,mw,0,y,0.07,r));ref(1.1,[0.66,1.15,1.6])}
+    [[0.42,0.06],[0.92,-0.05],[1.38,0.04]].forEach(([y,r])=>bx(1.12,0.17,0.04,mw,0,y,0.07,r));ref(1.04,1.8,0.112,-0.1)}
   else if(def.id==='muro'){for(let k=0;k<6;k++)bx(0.165,2.05,0.07,mw,-0.42+k*0.168,1.025+(rng()-0.5)*0.04,0,(rng()-0.5)*0.015);
     bx(1.04,0.14,0.05,mw,0,0.45,0.06);bx(1.04,0.14,0.05,mw,0,1.6,0.06);bx(1.06,0.09,0.012,mm,0,1.05,0.045)}
   else if(def.id==='puerta'){bx(0.12,2.2,0.14,mw,-0.47,1.1,0);bx(0.12,2.2,0.14,mw,0.47,1.1,0);bx(1.06,0.14,0.14,mw,0,2.13,0);
@@ -4267,12 +4268,14 @@ function barGroup(def,mw,mm,W){W=W||def.w;const g=new THREE.Group();
     const leaf=new THREE.Group();leaf.position.set(-0.41,0,0);g.add(leaf);g.userData.leaf=leaf;
     for(let k=0;k<5;k++)bx(0.162,1.98,0.05,mw,0.083+k*0.164,1.0,0,0,0,leaf);
     bx(0.8,0.13,0.04,mw,0.41,0.45,0.045,0,0,leaf);bx(0.8,0.13,0.04,mw,0.41,1.55,0.045,0,0,leaf);bx(1.2,0.12,0.035,mw,0.41,1.0,0.05,Math.atan2(1.1,0.8),0,leaf);
-    bx(0.14,0.06,0.012,mm,0.07,0.45,0.07,0,0,leaf);bx(0.14,0.06,0.012,mm,0.07,1.55,0.07,0,0,leaf)}
+    bx(0.14,0.06,0.012,mm,0.07,0.45,0.07,0,0,leaf);bx(0.14,0.06,0.012,mm,0.07,1.55,0.07,0,0,leaf);
+    // relleno a los lados del marco hasta la pared (tablas verticales)
+    if(ext>0.04)for(const sg of [-1,1]){const pw=ext/2,n=Math.max(1,Math.round(pw/0.17)),w=pw/n;for(let k=0;k<n;k++)bx(w-0.008,2.2,0.06,mw,sg*(0.53+w*(k+0.5)),1.1,0)}}
   else{const h=W/2,xs=W>1?[-0.95,0,0.95]:[-0.45,0.45],cs=W>1?[-0.475,0.475]:[0];
     xs.forEach(x=>bx(0.13,1.85,0.13,mw,x,0.925,-0.03));
     [0.35,1.5].forEach(y=>bx(W+0.08,0.17,0.05,mw,0,y,0.05));
     const xl=Math.hypot(0.9,1.15),xa=Math.atan2(1.15,0.9);for(const sx of cs){bx(xl,0.15,0.04,mw,sx,0.92,0.1,xa);bx(xl,0.15,0.04,mw,sx,0.92,0.13,-xa)}
-    for(const sx of cs)bx(0.26,0.26,0.012,mm,sx,0.92,0.155,0.785);ref(W+0.06,[0.6,1.05,1.7])}
+    for(const sx of cs)bx(0.26,0.26,0.012,mm,sx,0.92,0.155,0.785);ref(W+0.04,1.86,0.182,-0.115)}
   return g}
 const BAR_C={};function barCost(def,W){W=W||def.w;const key=def.id+W;if(!BAR_C[key]){const a={},b={};const g=barGroup(def,a,b,W);BAR_C[key]={w:g.userData.parts.filter(p=>p.k==='w').length,m:g.userData.parts.filter(p=>p.k==='m').length,r:g.userData.refs.length};g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}return BAR_C[key]}
 const barHpBase=(def,W)=>Math.round(def.hp*((W||def.w)/def.w));
@@ -4306,25 +4309,32 @@ function infBarPose(def){// celda frente al jugador; la barricada cruza la mirad
     let s2=sd,f2=false;for(const s of [sd,-sd]){const t2=along==='x'?gi(tx+s,tz):gi(tx,tz+s);if(okT(t2)){s2=s;f2=true;break}}
     const t2=along==='x'?gi(tx+s2,tz):gi(tx,tz+s2);tiles=f2?[t0,t2]:[t0];W=def.w;if(along==='x')cx+=s2*0.5;else cz+=s2*0.5}
   const ok=tiles.every(okT);
-  return {tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W}}
+  // se estira o se achica hasta tocar las paredes de los lados (sin huecos)
+  const ax=along==='x'?1:0,az=1-ax,h=W/2,lim=h+0.95,hit=d=>{for(const o of [-0.25,0,0.25])if(wallAt(cx+ax*d+az*o,cz+az*d+ax*o)!==0)return true;return false},
+    scan=sg=>{for(let d=0.04;d<=lim;d+=0.03)if(hit(sg*d))return d;return null};
+  let dl=scan(-1),dr=scan(1);const L=dl!=null?dl:h,R=dr!=null?dr:h;let wid=Math.max(0.6,Math.min(W+1.6,L+R)),mid=(R-L)/2;
+  cx+=ax*mid;cz+=az*mid;
+  // la puerta no se estira (la hoja se deformaría al abrirla): se rellena a los lados
+  if(def.id==='puerta'){const ext=Math.max(0,wid-1.06);wid=Math.max(1.06,wid);return {tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W,sx:wid/W,ext,gs:1}}
+  return {tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W,sx:wid/W}}
 function infBuildOpen(){invOpen()}
 function infStartPlace(def){invOpen(false);if(CB.st!=='off')cbPut();const gm=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.4,depthWrite:false,toneMapped:false});
   INF.place={def,g:null,gm,W:0};infPlaceTick();$('bPlace').hidden=false;$('bCancel').hidden=false;msg('Apunta al hueco y pulsa COLOCAR (E o clic). Luego ármala pieza por pieza con la madera en la mano.',3)}
 function infCancel(){if(!INF.place)return;if(INF.place.g)infRoot.remove(INF.place.g);INF.place=null;$('bPlace').hidden=true;$('bCancel').hidden=true}
 function infPlaceTick(){const pl=INF.place;if(!pl)return;const p=infBarPose(pl.def);pl.p=p;
-  if(pl.W!==p.W){if(pl.g)infRoot.remove(pl.g);pl.g=barGroup(pl.def,pl.gm,pl.gm,p.W);infRoot.add(pl.g);pl.W=p.W;}
-  pl.g.position.set(p.cx,curF*FH,p.cz);pl.g.rotation.y=p.ry;pl.gm.color.set(p.ok?0x4aa8ff:0xff4a3d)}
+  const key=p.W+'/'+(p.ext||0).toFixed(1);if(pl.W!==key){if(pl.g)infRoot.remove(pl.g);pl.g=barGroup(pl.def,pl.gm,pl.gm,p.W,p.ext);infRoot.add(pl.g);pl.W=key;}
+  pl.g.position.set(p.cx,curF*FH,p.cz);pl.g.rotation.y=p.ry;pl.g.scale.x=p.gs||p.sx;pl.gm.color.set(p.ok?0x4aa8ff:0xff4a3d)}
 function infPlace(){const pl=INF.place;if(!pl||!pl.p)return;const p=pl.p,def=pl.def;
   if(!p.ok){msg('No cabe ahí.',1.5);return}
   const mw=barMat(),mm=new THREE.MeshStandardMaterial({map:metalTex,color:0xffffff,metalness:0.6,roughness:0.5,emissive:new THREE.Color(0xffffff),emissiveMap:metalTex,emissiveIntensity:0.18});
-  const g=barGroup(def,mw,mm,p.W);g.position.set(p.cx,curF*FH,p.cz);g.rotation.y=p.ry;
+  const g=barGroup(def,mw,mm,p.W,p.ext);g.position.set(p.cx,curF*FH,p.cz);g.rotation.y=p.ry;g.scale.x=p.gs||p.sx;
   // plano azul: cada pieza empieza transparente y se arma con madera (o metal)
   for(const q of g.userData.parts){q.me.material=BP_MAT;q.me.userData.ghost=true}
   for(const q of g.userData.refs){q.me.userData.ghost=true}
   const hb=barHpBase(def,p.W);
   const o={g,kind:'bar',def,W:p.W,f:curF,hp:0,hpBase:hb,hpMax:hb,cx:p.cx,cz:p.cz,y0:curF*FH,sh:0,drs:[],mats:[mw,mm],lk:0.2,tiles:p.tiles,parts:g.userData.parts,refs:g.userData.refs,rb:0,built:0,door:def.id==='puerta'?{open:false,a:0}:null,leaf:g.userData.leaf||null};
   infLight(o);g.traverse(m=>{if(m.isMesh)m.userData.io=o});infRoot.add(g);INF.objs.push(o);INF.bars.push(o);
-  const hx=p.along==='x'?p.W/2:0.13,hz=p.along==='x'?0.13:p.W/2;o.box={x0:p.cx-hx,x1:p.cx+hx,z0:p.cz-hz,z1:p.cz+hz,o};
+  const hw=p.W*p.sx/2,hx=p.along==='x'?hw:0.13,hz=p.along==='x'?0.13:hw;o.box={x0:p.cx-hx,x1:p.cx+hx,z0:p.cz-hz,z1:p.cz+hz,o};
   sfxClick();infCancel();msg('Plano puesto: con la MADERA en la mano, mira la barricada azul y pulsa E (o PONER) para armarla.',3.5)}
 // barra de vida de la barricada más cercana (o la que miras)
 function infBarHP(){const el=$('barHP');let o=INF.aim&&INF.aim.o.kind==='bar'?INF.aim.o:null;
