@@ -2077,6 +2077,7 @@ function sfxPick(){if(!AC)return;const t=AC.currentTime;[660,990].forEach((f,i)=
 
 var WH={sel:(()=>{try{return localStorage.getItem('whSel')==='2'?1:0}catch(e){return 0}})(),buf:[],dec:false};
 function whDecode(ctx,cb){try{ctx.decodeAudioData(Uint8Array.from(atob(SND_WH[WH.sel]),c=>c.charCodeAt(0)).buffer,cb,()=>{})}catch(e){}}
+function sfxWhistleAt(d){if(!AC||d>40)return;const k=Math.max(0.12,1-d/40),m0=master.gain.value;const g=AC.createGain();g.gain.value=k;g.connect(master);const save=master;master=g;try{sfxWhistle()}finally{master=save}}
 function sfxWhistle(){if(!AC)return;if(WH.buf[WH.sel]){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=WH.buf[WH.sel];g.gain.value=0.9;s.connect(g);g.connect(master);s.start();return}
   {const k=WH.sel;whDecode(AC,b=>{WH.buf[k]=b;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=0.9;s.connect(g);g.connect(master);s.start()});return}
   const t=AC.currentTime,o=AC.createOscillator(),v=AC.createOscillator(),vg=AC.createGain();
@@ -2124,7 +2125,7 @@ function toggleView(){if(view3)camFree(false);view3=!view3;$('bFree').hidden=!vi
 $('cam').addEventListener('change',()=>{view3=$('cam').value==='3';if(!view3)camFree(false);$('bFree').hidden=!view3});
 function whistle(){
   if(state!=='play'||whT>0||E.state==='caught')return;
-  whT=6;sfxWhistle();$('bWh').classList.add('cd');
+  whT=6;sfxWhistle();$('bWh').classList.add('cd');netPush({t:'wh'});
   if(E.state!=='chase'){E.state='hunt';E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(P.x),tileOf(P.z));E.lostT=0}
   msg('Has silbado. Clark te ha oído y viene directo hacia ti…',3);
 }
@@ -2511,6 +2512,8 @@ function netEvent(e){
   const mine=e.u===NET.user.id;
   if(e.t==='n'){const n=notes[e.k];if(n&&!mine)takeNote(n,e.nm)}
   const old=e.ts&&MP.t0&&e.ts<MP.t0-3000;
+  // un compañero silbó: se le ve la silueta verde unos segundos (si está lejos) y se oye más bajo según la distancia
+  if(e.t==='wh'&&!mine&&!old){const r=MP.remotes[e.u];if(r){r.whT=6;sfxWhistleAt(Math.hypot(r.x-P.x,r.z-P.z))}}
   if(e.t==='jreq'){if(!mine&&!old&&state==='play'&&Date.now()-(e.ts||Date.now())<20000)jvShow(e);return}
   if(old&&(e.t==='dead'||e.t==='win'||e.t==='rev'))return;
   else if(e.t==='dead'&&!mine)msg(`Clark atrapó a ${e.nm}…`,3);
@@ -2531,7 +2534,9 @@ function netTick(dt){
       // fin de ronda: nadie sigue vivo
       const alive=(P.alive!==false?1:0)+Object.values(MP.remotes).filter(r=>r.alive).length;
       if(!alive&&!MP.ended){MP.ended=true;setTimeout(()=>netPush({t:'end'}),2500)}}}
-  for(const r of Object.values(MP.remotes)){animRemote(r,dt);if(INF.on)remoteHeld(r,dt)}
+  for(const r of Object.values(MP.remotes)){animRemote(r,dt);if(INF.on)remoteHeld(r,dt);
+    // silueta verde a través de paredes: solo unos segundos después de que silba y si está a más de 8 m
+    r.whT=Math.max(0,(r.whT||0)-dt);const xv=r.whT>0&&r.alive&&Math.hypot(r.x-P.x,r.z-P.z)>8;if(r.xr&&r.xv!==xv){r.xv=xv;r.xr.forEach(x=>x.visible=xv)}}
 }
 function roomGone(was){
   if(MP.active&&state==='play'){msg('El anfitrión cerró la sala. Sigues jugando sin conexión.',4);netStop()}
@@ -2550,7 +2555,7 @@ function remoteUpdate(id,p){
 }
 // compañeros a través de las paredes: silueta verde que solo se dibuja donde algo la tapa (depthFunc Greater)
 const XRAY_MAT=new THREE.MeshBasicMaterial({color:0x4dff7a,transparent:true,opacity:0.42,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,toneMapped:false});
-function xrayAdd(r){r.xr=[];r.rig.root.traverse(m=>{if(!m.isMesh||m.userData.xr)return;const x=new THREE.Mesh(m.geometry,XRAY_MAT);x.userData.xr=1;x.renderOrder=6;x.frustumCulled=false;m.add(x);r.xr.push(x)})}
+function xrayAdd(r){r.xr=[];r.rig.root.traverse(m=>{if(!m.isMesh||m.userData.xr)return;const x=new THREE.Mesh(m.geometry,XRAY_MAT);x.userData.xr=1;x.renderOrder=6;x.frustumCulled=false;x.visible=!!r.xv;m.add(x);r.xr.push(x)})}
 function remoteRemove(id){const r=MP.remotes[id];if(!r)return;if(r.tpm)for(const k in r.tpm)if(r.tpm[k])scene.remove(r.tpm[k]);scene.remove(r.g);delete MP.remotes[id]}
 function remoteHeld(r,dt){const h=r.hp,st=r.tpm||(r.tpm={});
   if(!h||!r.alive||!r.rig){for(const k in st)if(st[k])st[k].visible=false;r.hs=null;return}
