@@ -2099,10 +2099,17 @@ function look(dx,dy,s=0.0022){if(view3&&CAM.free){CAM.yaw-=dx*s;CAM.pitch=Math.m
 const CAM={free:false,yaw:0,pitch:0};
 function camFree(on){on=on===undefined?!CAM.free:on;if(on&&!view3)return;if(on){CAM.yaw=P.yaw;CAM.pitch=P.pitch}else if(CAM.free){P.yaw=CAM.yaw;P.pitch=CAM.pitch}CAM.free=on;const b=$('bFree');if(b)b.classList.toggle('on',on)}
 // cabeza: mira hacia donde mira el jugador (arriba/abajo y, con cámara libre, a los lados)
+// cabeza = la cabeza y todo lo que sobresale por encima del torso (pelo, capucha, orejas…), para que se mueva junto
+function headSet(c){if(c.hset)return c.hset;const ms=c.P0.children.filter(o=>o.isMesh&&o.userData.m0),bb=new THREE.Box3();let tor=null,best=-1;
+  for(const o of ms){if(o.userData.pp!=='t'||!/^Player/i.test(o.name))continue;o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.userData.m0);const sz=bb.getSize(new THREE.Vector3()),v=sz.x*sz.y*sz.z;if(v>best){best=v;tor=bb.clone()}}
+  let H=c.head.slice();if(tor){const th=tor.max.y-tor.min.y;for(const o of ms){if(H.includes(o)||o===undefined)continue;o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.userData.m0);if(bb.max.y>tor.max.y+th*0.15&&bb.getCenter(new THREE.Vector3()).y>tor.max.y-th*0.45)H.push(o)}}
+  return c.hset={H,T:ms.filter(o=>!H.includes(o)),tor}}
 function headLook(c,pitch,yaw){if(!c||!c.head||!c.head.length)return;
-  if(!c.hb){c.root.updateMatrixWorld(true);const bb=new THREE.Box3();for(const o of c.head)bb.expandByObject(o);const P0=c.P0;const nk=P0.worldToLocal(new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2));
-    c.hb={nk,b:c.head.map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}))}}
-  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.max(-0.6,Math.min(0.6,pitch)),Math.max(-1.1,Math.min(1.1,yaw)),0,'YXZ')),nk=c.hb.nk;
+  if(!c.hb){const hs=headSet(c),bb=new THREE.Box3();for(const o of c.head){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.userData.m0||o.matrix))}
+    // cuello: base de la cabeza, un poco hacia dentro del torso
+    const nk=new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.min.y-(bb.max.y-bb.min.y)*0.08,(bb.min.z+bb.max.z)/2);
+    c.hb={nk,b:hs.H.map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}))}}
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.max(-0.4,Math.min(0.4,pitch*0.7)),Math.max(-0.9,Math.min(0.9,yaw)),0,'YXZ')),nk=c.hb.nk;
   for(const h of c.hb.b){if(h.o.matrixAutoUpdate===false)continue;h.o.position.copy(h.p).sub(nk).applyQuaternion(q).add(nk);h.o.quaternion.copy(q).multiply(h.q)}}
 addEventListener('mousemove',e=>{if(state!=='play')return;if(document.pointerLockElement===cv||dragLook)look(e.movementX,e.movementY)});
 cv.addEventListener('mousedown',e=>{if(state!=='play')return;if(INF.on&&e.button===0&&document.pointerLockElement===cv){if(INF.place){infPlace();return}if(CB.st!=='off'){cbSwing();return}}if(e.button===2&&PHC.want){phAim(!PHC.aimWant);return}if(PHC.view&&document.pointerLockElement===cv&&e.button===0)phShoot();if(KN.want&&document.pointerLockElement===cv&&e.button===0)knStab();if(RV.want&&document.pointerLockElement===cv){if(e.button===0)rvFireDown();if(e.button===2)rvAim(true)}dragLook=true;if(document.pointerLockElement!==cv)lock()});
@@ -4438,7 +4445,7 @@ function wl3Frame(t,D){D=D||WL3;const F=D.A,W=D.W,n=F.length/W,x=Math.max(0,Math
 function t3Rig(c){if(c.t3c)return c.t3c;const ms=c.P0.children.filter(o=>o.isMesh&&o.userData.m0);let tor=null,best=-1;const bb=new THREE.Box3();
   for(const o of ms){if(o.userData.pp!=='t'||!/^Player/i.test(o.name))continue;o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.userData.m0);const sz=bb.getSize(new THREE.Vector3()),vol=sz.x*sz.y*sz.z;if(vol>best){best=vol;tor=bb.clone()}}
   if(!tor){tor=new THREE.Box3();ms.forEach(o=>{if(o.userData.pp==='t'){o.geometry.computeBoundingBox();tor.union(o.geometry.boundingBox.clone().applyMatrix4(o.userData.m0))}})}
-  return c.t3c={gc:tor.getCenter(new THREE.Vector3()),gh:tor.max.y-tor.min.y,T:ms.filter(o=>o.userData.pp==='t'),H:ms.filter(o=>o.userData.pp==='h')}}
+  const hs=headSet(c);return c.t3c={gc:tor.getCenter(new THREE.Vector3()),gh:tor.max.y-tor.min.y,T:hs.T,H:hs.H}}
 function t3Reset(c){const r=c&&c.t3c;if(!r)return;for(const o of r.T.concat(r.H))if(!o.matrixAutoUpdate){o.matrixAutoUpdate=true;o.updateMatrix()}}
 function tpModel(id,st){st=st||TP.m;if(st[id])return st[id];const g=new THREE.Group(),T=INF.tpl||{};let ok=true;
   const centre=(o,up)=>{const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3());o.position.sub(c);if(up)o.position.y+=up*(bb.max.y-bb.min.y)};
