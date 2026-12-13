@@ -627,7 +627,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="chatPanel" hidden><div class="chd"><span>CHAT</span><button class="sq" id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatSlot"></div></div>
 <div class="ov" id="cfg" hidden>
   <div class="card cfgcard">
-    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 5</p>
+    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 6</p>
     <div class="cfggrid">
       <section>
         <p class="lbl">GRÁFICOS</p>
@@ -1363,6 +1363,8 @@ let lamps=[];
 function buildLevel(){
   seed=forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0;
   if(!infMode())infStop();setWorldSize(infMode()?96:64);
+  // los muebles/barricadas de la partida anterior (fb) bloquean el bfs de la generación: si quedan, la misma semilla da OTRO mapa (en línea, cada uno veía uno distinto)
+  for(const F of FLD){F.fb.fill(0);F.obs.length=0}
   genLevel();buildWorld();setCur(0);
 }
 function genLevel(){
@@ -2384,7 +2386,7 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();$(
   $('again').textContent=NET.room?'VOLVER A LA SALA':'OTRA VEZ';netStop();
   $('overT').textContent=win?'HAS SALIDO':why==='void'?'CAÍSTE AL VACÍO':'CLARK TE ENCONTRÓ';
   $('overS').textContent=win?`Tiempo: ${t}. Al otro lado de la puerta hay… otro pasillo amarillo.`:`Aguantaste ${t} y bajaste ${P.notes} de ${NOTES} palancas.`;
-  if(INF.on&&!win){const best=Math.max(INF.done,+(localStorage.infBest||0));try{localStorage.infBest=best}catch(e){}$('overS').textContent=`Aguantaste ${t} y sobreviviste ${INF.done} ${INF.done===1?'noche':'noches'} (récord: ${best}).`;infCancel();$('bldP').hidden=true}
+  if(INF.on&&!win){const best=Math.max(INF.done,+(localStorage.infBest||0));try{localStorage.infBest=best}catch(e){}$('overS').textContent=`Aguantaste ${t} y sobreviviste ${INF.done} ${INF.done===1?'noche':'noches'} (récord: ${best}).`;infCancel()}
   if(droneGain)droneGain.gain.value=0;
   if(document.pointerLockElement)document.exitPointerLock();
 }
@@ -2448,13 +2450,13 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
     return out.sort((a,b)=>a.count>=a.max?1:-1)},
   async createRoom(name,max){const F=NET.F,u=NET.user,rr=F.push(F.ref(F.db,'rooms')),id=rr.key;
     // primero la sala; los avisos de desconexión se validan al registrarlos, así que van después
-    await F.set(rr,{name:name.slice(0,24),host:u.id,hostName:u.name,max,created:F.serverTimestamp(),round:0,seed:0,playing:false,players:{[u.id]:{name:u.name,char:pick,ic:PROF.icon}}});
+    await F.set(rr,{name:name.slice(0,24),host:u.id,hostName:u.name,max,created:F.serverTimestamp(),round:0,seed:0,playing:false,v:GAME_VER,players:{[u.id]:{name:u.name,char:pick,ic:PROF.icon,v:GAME_VER}}});
     await F.onDisconnect(F.ref(F.db,'game/'+id)).remove().catch(()=>{});await F.onDisconnect(F.ref(F.db,'chat/'+id)).remove().catch(()=>{});await F.onDisconnect(rr).remove().catch(()=>{});
     NET.watch(id)},
   async joinRoom(id){const F=NET.F,u=NET.user,sn=await F.get(F.ref(F.db,'rooms/'+id));const r=sn.val();
-    if(!r)throw new Error('La sala ya no existe.');if(Object.keys(r.players||{}).length>=(r.max||4))throw new Error('La sala está llena.');
+    if(!r)throw new Error('La sala ya no existe.');if(r.v!==GAME_VER)throw new Error(verErr(r.v));if(Object.keys(r.players||{}).length>=(r.max||4))throw new Error('La sala está llena.');
     const pr=F.ref(F.db,'rooms/'+id+'/players/'+u.id);
-    await F.set(pr,{name:u.name,char:pick,ic:PROF.icon});
+    await F.set(pr,{name:u.name,char:pick,ic:PROF.icon,v:GAME_VER});
     await F.onDisconnect(pr).remove().catch(()=>{});await F.onDisconnect(F.ref(F.db,'game/'+id+'/p/'+u.id)).remove().catch(()=>{});NET.watch(id)},
   watch(id){const F=NET.F;NET.unsub.forEach(f=>f());NET.unsub=[];
     NET.unsub.push(F.onValue(F.ref(F.db,'rooms/'+id),sn=>{const r=sn.val();
@@ -2466,6 +2468,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
     if(r.host===NET.user.id){await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});await F.remove(F.ref(F.db,'rooms/'+r.id)).catch(()=>{})}
     else{await F.remove(F.ref(F.db,'game/'+r.id+'/p/'+NET.user.id)).catch(()=>{});await F.remove(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id)).catch(()=>{})}},
   async startGame(){const F=NET.F,r=NET.room;if(!r||r.host!==NET.user.id)return;
+    const bad=r.players.filter(p=>p.v!==GAME_VER);if(bad.length){$('roomMsg').textContent='No se puede iniciar: '+bad.map(p=>p.name).join(', ')+' tiene otra versión del juego. Que recargue la página.';return 'ver'}
     await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});
     const cl=chunkList();await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true,np:r.players.length,chunks:cl?JSON.stringify(cl):null})},
   async setName(n){const F=NET.F;n=n.replace(/[<>]/g,'').trim().slice(0,20);if(!n)throw new Error('Escribe un nombre.');
@@ -2498,13 +2501,16 @@ function becomeGhost(won){
   netSendMe();netPush({t:won?'win':'dead'});
 }
 function netNote(k){netPush({t:'n',k})}
-function netPush(ev){if(!MP.active||!NET.F)return;const F=NET.F;F.push(F.ref(F.db,'game/'+MP.rid+'/ev'),{...ev,u:NET.user.id,nm:NET.user.name,r:MP.round,ts:F.serverTimestamp()}).catch(()=>{})}
+function netPush(ev){if(!MP.active||!NET.F)return;const F=NET.F;
+  // la clave se reserva antes de escribir: así se sabe qué eventos mandó ESTA sesión (los de antes de volver a entrar sí se aplican)
+  const nr=F.push(F.ref(F.db,'game/'+MP.rid+'/ev'));(MP.myk=MP.myk||new Set()).add(nr.key);
+  F.set(nr,{...ev,u:NET.user.id,nm:NET.user.name,r:MP.round,ts:F.serverTimestamp()}).catch(()=>{})}
 function netSendMe(){if(!MP.active)return;const F=NET.F;
   F.set(F.ref(F.db,'game/'+MP.rid+'/p/'+NET.user.id),{L:curF,h:+P.y.toFixed(2),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),c:+P.cw.toFixed(2),f:FL.on?1:0,fe:fel()?1:0,nv:NV.on?1:0,no:+(P.noise||0).toFixed(2),ch:pick,a:P.alive===false?0:1,nm:NET.user.name,r:MP.round,hp:(INF.on&&tpPack())||null,pi:+(AV.hp??P.pitch).toFixed(2),hy:+(AV.hy||0).toFixed(2)}).catch(()=>{})}
 function startOnline(r){
   if(MP.active&&MP.round===r.round&&MP.rid===r.id)return;
   netStop();
-  Object.assign(MP,{active:true,ended:false,host:r.host===NET.user.id,round:r.round,rid:r.id,sendT:0,clark:null,evSeen:new Set(),mode:r.mode==='inf'?'inf':'esc',np:r.np||(r.players||[]).length||1,t0:Date.now()});
+  Object.assign(MP,{active:true,ended:false,host:r.host===NET.user.id,round:r.round,rid:r.id,sendT:0,clark:null,evSeen:new Set(),myk:new Set(),mode:r.mode==='inf'?'inf':'esc',np:r.np||(r.players||[]).length||1,t0:Date.now()});
   CHUNK_SINGLE=false;try{CHUNKS_ACTIVE=r.chunks?JSON.parse(r.chunks).map(normCh):null}catch(e){CHUNKS_ACTIVE=null}
   GM=MP.mode==='inf'?'inf':'esc';if(GM==='inf')CHUNKS_ACTIVE=null;
   forcedSeed=r.seed;state='menu';start();forcedSeed=null;
@@ -2515,12 +2521,12 @@ function startOnline(r){
     for(const [id,p] of Object.entries(v)){if(id===NET.user.id||p.r!==MP.round)continue;seen.add(id);remoteUpdate(id,p)}
     for(const id of Object.keys(MP.remotes))if(!seen.has(id))remoteRemove(id,1)}));
   if(!MP.host)MP.unsub.push(F.onValue(F.ref(F.db,base+'/clark'),sn=>{const c=sn.val();if(c&&c.r===MP.round)MP.clark=c}));
-  MP.unsub.push(F.onChildAdded(F.ref(F.db,base+'/ev'),sn=>{const e=sn.val();if(!e||e.r!==MP.round||MP.evSeen.has(sn.key))return;MP.evSeen.add(sn.key);netEvent(e)}));
+  MP.unsub.push(F.onChildAdded(F.ref(F.db,base+'/ev'),sn=>{const e=sn.val();if(!e||e.r!==MP.round||MP.evSeen.has(sn.key))return;MP.evSeen.add(sn.key);netEvent(e,sn.key)}));
   chatSys('Partida en línea iniciada.');
 }
-function netEvent(e){
-  const mine=e.u===NET.user.id;
-  if(e.t==='n'){const n=notes[e.k];if(n&&!mine)takeNote(n,e.nm)}
+function netEvent(e,key){
+  const mine=e.u===NET.user.id,self=mine&&!!MP.myk&&MP.myk.has(key);
+  if(e.t==='n'){const n=notes[e.k];if(n&&!self)takeNote(n,e.nm)}
   const old=e.ts&&MP.t0&&e.ts<MP.t0-3000;
   // un compañero silbó: se le ve la silueta verde unos segundos (si está lejos) y se oye más bajo según la distancia
   if(e.t==='wh'&&!mine&&!old){const r=MP.remotes[e.u];if(r){r.whT=6;sfxWhistleAt(Math.hypot(r.x-P.x,r.z-P.z))}}
@@ -2529,12 +2535,12 @@ function netEvent(e){
   else if(e.t==='dead'&&!mine)msg(`Clark atrapó a ${e.nm}…`,3);
   else if(e.t==='rev'&&!mine)msg(`${e.nm} volvió a la vida.`,2.5);
   else if(e.t==='win'&&!mine)msg(`${e.nm} encontró la salida.`,3);
-  else if(e.t==='end'&&state==='play'){endGame(P.escaped===true)}
+  else if(e.t==='end'&&state==='play'){const wasMP=MP.active&&P.escaped!==true;endGame(P.escaped===true);if(wasMP){fading=false;goHub()}}
   else if(e.t==='apg'){if(!MP.host)apgSet(!!e.on,e.d)}
   else if(e.t==='stun'){if(MP.host)clarkStun(!!e.w);if(!mine)msg(e.nm+(e.w?' le disparó a Clark.':' apuñaló a Clark.'),2.5)}
   else if(e.t==='alert'){if(MP.host)clarkAlert()}
   else if(e.t==='blind'){if(MP.host)clarkBlind();if(!mine)msg(e.nm+' dejó ciego a Clark con el flash.',2.5)}
-  else if(e.t==='ix'){if(!mine||e.k==='sm')infNet(e)}
+  else if(e.t==='ix'){if(!self||e.k==='sm')infNet(e)}
 }
 function netStop(){MP.unsub.forEach(f=>{try{f()}catch(e){}});MP.unsub=[];for(const id of Object.keys(MP.remotes))remoteRemove(id);MP.active=false;MP.clark=null}
 function netTick(dt){
@@ -2598,7 +2604,10 @@ $('gLogin').onclick=async()=>{try{await NET.signIn();if(!HUB.entered){if(NET.use
 $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=false;MS.mode='intro';showMenu('scMain')};
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
-async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
+// versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
+const GAME_VER='13-DIC · 6';
+function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
+async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
   JQ={q,id};const who=$('whoAmI'),set=t=>{who.textContent=t;if(btn)btn.textContent=t.length<26?t:'VOTANDO…'};
   const off=F.onChildAdded(F.ref(F.db,'game/'+id+'/ev'),sn=>{const e=sn.val();if(!e||e.t!=='jvote'||e.to!==NET.user.id||e.q!==q)return;votes[e.u]=e.y?1:0;check()});
@@ -2636,9 +2645,10 @@ function showRoom(){showMenu('scRoom');renderRoom()}
 function renderRoom(){const r=NET.room;if(!r)return;
   $('roomTitle').textContent='SALA · '+r.name;
   const l=$('roomPlayers');l.innerHTML='';
-  for(const p of r.players){const d=document.createElement('div');d.className='it';d.innerHTML='<span><img alt="" src="'+icSrc(p.ic)+'" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">'+(p.id===r.host?'👑 ':'')+escH(p.name)+(p.id===NET.user.id?' <small>(tú)</small>':'')+'</span><small>'+escH(CHAR_NAME[p.char]||'Mewtty')+'</small>';l.appendChild(d)}
+  for(const p of r.players){const d=document.createElement('div');d.className='it';d.innerHTML='<span><img alt="" src="'+icSrc(p.ic)+'" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">'+(p.id===r.host?'👑 ':'')+escH(p.name)+(p.id===NET.user.id?' <small>(tú)</small>':'')+(p.v!==GAME_VER?' <small style="color:#ff6b6b">⚠ otra versión</small>':'')+'</span><small>'+escH(CHAR_NAME[p.char]||'Mewtty')+'</small>';l.appendChild(d)}
   const host=r.host===NET.user.id;$('rStart').hidden=!host;$('rMode').textContent='MODO: '+(r.mode==='inf'?'INFINITO':'NORMAL')+(host?' ⇄':'');$('rMode').disabled=!host;$('rStart').textContent=r.round?'NUEVA RONDA':'INICIAR PARTIDA';
-  $('roomMsg').textContent=host?'Eres el anfitrión: inicia cuando estén todos.':'Esperando a que el anfitrión inicie la partida…';
+  const bad=r.players.some(p=>p.v!==GAME_VER);
+  $('roomMsg').textContent=bad?'Hay jugadores con otra versión del juego (⚠). Deben recargar la página para jugar juntos.':host?'Eres el anfitrión: inicia cuando estén todos.':'Esperando a que el anfitrión inicie la partida…';
 }
 NET.onRoom=r=>{renderRoom();if(r.playing&&(r.round>MP.round||MP.rid!==r.id)&&(state==='menu'||state==='over')&&!$('scRoom').hidden)startOnline(r)};
 $('rLeave').onclick=async()=>{await NET.leaveRoom();showMenu('scLobby');refreshRooms()};
