@@ -627,7 +627,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="chatPanel" hidden><div class="chd"><span>CHAT</span><button class="sq" id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatSlot"></div></div>
 <div class="ov" id="cfg" hidden>
   <div class="card cfgcard">
-    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 8</p>
+    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 9</p>
     <div class="cfggrid">
       <section>
         <p class="lbl">GRÁFICOS</p>
@@ -2542,7 +2542,7 @@ function netEvent(e,key){
   else if(e.t==='stun'){if(MP.host)clarkStun(!!e.w);if(!mine)msg(e.nm+(e.w?' le disparó a Clark.':' apuñaló a Clark.'),2.5)}
   else if(e.t==='alert'){if(MP.host)clarkAlert()}
   else if(e.t==='blind'){if(MP.host)clarkBlind();if(!mine)msg(e.nm+' dejó ciego a Clark con el flash.',2.5)}
-  else if(e.t==='ix'){if(!self||e.k==='sm')infNet(e)}
+  else if(e.t==='ix'){if(!self||e.k==='sm')infNet(e.ro!=null?{...e,r:e.ro}:{...e,r:undefined})}
 }
 function netStop(){MP.unsub.forEach(f=>{try{f()}catch(e){}});MP.unsub=[];for(const id of Object.keys(MP.remotes))remoteRemove(id);MP.active=false;MP.clark=null}
 function netTick(dt){
@@ -2608,7 +2608,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='13-DIC · 8';
+const GAME_VER='13-DIC · 9';
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4807,7 +4807,8 @@ function infUse(){if(!INF.on||state!=='play'||P.alive===false)return false;if(IN
   if(pzEat()||cnDrink()||wlPut())return true;
   return infAct(f)}
 /* ---- infinito en línea: todo lo que cambia el mundo se manda como evento 'ix' ---- */
-function ix(e){if(MP.active&&INF.on)netPush({t:'ix',...e})}
+// OJO: netPush usa 'r' para la ronda; la rotación viaja como 'ro' (antes la pisaba la ronda: los demás veían cofres/focos/bolsas girados a 1 rad)
+function ix(e){if(MP.active&&INF.on){const o={t:'ix',...e};if(o.r!=null){o.ro=o.r;delete o.r}netPush(o)}}
 // id único: usuario + sesión (si vuelves a entrar el contador parte de 0 y antes se repetían los ids: los demás ignoraban tu cofre/foco nuevo o giraban el viejo)
 function netId(c){if(!MP.sid)MP.sid=Math.random().toString(36).slice(2,6);return c+(NET.user?NET.user.id.slice(0,6):'l')+MP.sid+'_'+(INF.nid=(INF.nid||0)+1)}
 // candidatos para Clark: tú y los demás vivos (con su linterna)
