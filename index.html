@@ -1992,7 +1992,7 @@ function animateAvatar(dist,dt,speed,firstPerson,cw=0,run=false,slide=false){
   // el menú esconde el avatar mientras se ve el modelo de Prisma: en partida siempre vuelve a verse
   if(state!=='menu'&&!c.root.visible)c.root.visible=true;
   c.head.forEach(o=>o.visible=!firstPerson);
-  {const hide=firstPerson&&(cw>=0.08||(fel()&&NV.k>0.02));c.L.forEach(o=>o.visible=!hide);(c.rest||[]).forEach(o=>o.visible=!hide);
+  {const hide=firstPerson&&(cw>=0.08||(fel()&&NV.k>0.02)||CB.st!=='off'||HI.st!=='off');c.L.forEach(o=>o.visible=!hide);(c.rest||[]).forEach(o=>o.visible=!hide);
    if(c.A[0])c.A[0].visible=!hide||FL.wL>0.02||PHC.w>0.02||KN.t>0.01||RV.t>0.01;if(c.A[1])c.A[1].visible=!hide||FL.wR>0.02||PHC.w>0.02||KN.t>0.01||RV.t>0.01}
   AV.rw=(AV.rw||0)+((run?1:0)-(AV.rw||0))*Math.min(1,dt*6);
   const amp=(0.6+0.35*AV.rw)*(1-cw*0.5);
