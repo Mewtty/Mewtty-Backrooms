@@ -4178,7 +4178,7 @@ const pzHeld=()=>{const s=INV.eq>=0?INV.hot[INV.eq]:null;return s&&s.id==='pizza
 // E con la pizza en la mano: empieza el mordisco (el trozo cambia a mordido o se acaba a mitad de la animación)
 function pzEat(){if(!pzHeld())return false;if(PZH.st==='hold'){PZH.st='bite';PZH.t=PZA.B0;PZH.bit=false}return true}
 function pzhTick(dt){if(CB.st!=='off'&&PZH.st!=='off'){pzhReset();return}
-  const s=pzHeld(),want=!!s&&CB.st==='off'&&state==='play'&&!INF.place&&!view3&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.slice);
+  const s=pzHeld(),want=!!s&&CB.st==='off'&&state==='play'&&!INF.place&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.slice);
   if(PZH.st==='off'){if(!want)return;if(FL.on&&!FL.mode)flToggle();if(PHC.want)phToggle();if(SN.st==='draw'||SN.st==='hold')snPut();PZH.st='draw';PZH.t=0;PZH.gone=false}
   if(!want&&PZH.st!=='put'&&PZH.st!=='bite')PZH.st='put';
   if(PZH.st==='draw'){PZH.t+=dt;if(PZH.t>=PZA.D1){PZH.t=PZA.D1;PZH.st='hold'}}
@@ -4231,7 +4231,7 @@ function cnReset(){if(CN.st!=='off'){CN.st='off';prsReset(AV.cur)}if(CN.m)CN.m.v
 function cnDrink(){const c=cnHeld();if(!c)return false;if(CN.st==='hold'&&c.s>0){CN.st='act';CN.t=c.op?CNA.O1:CNA.C1;CN.sip=false;CN.snd=!!c.op}return true}
 function sfxCanOpen(){sndB64(CAN_SND,0.9)}
 function cnTick(dt){if(CB.st!=='off'&&CN.st!=='off'){cnReset();return}
-  const s=cnHeld(),want=!!s&&s.s>0&&CB.st==='off'&&state==='play'&&!INF.place&&!view3&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.can);
+  const s=cnHeld(),want=!!s&&s.s>0&&CB.st==='off'&&state==='play'&&!INF.place&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.can);
   if(CN.st==='off'){if(!want)return;if(FL.on&&!FL.mode)flToggle();if(PHC.want)phToggle();if(SN.st==='draw'||SN.st==='hold')snPut();CN.it=s;CN.st='draw';CN.t=s.op?CNA.P1:0}
   const it=CN.it,op=it&&it.op;
   if((!want||s!==it)&&CN.st!=='put'&&CN.st!=='act')CN.st='put';
@@ -4263,7 +4263,7 @@ var WLA={"fps":30,"fov":40.19957,"W":26,"D1":1,"P0":2,"PUT":3,"P1":5,"A":[0.0031
 const WL_S=1.5;
 async function wlLoad(tpl){const g=await loadGLB('wlData');g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene);
   tpl.wl={raw:g.scene,y0:-bb.min.y}}
-// foco en el mundo: base en el piso; el lente mira a -z del modelo
+// foco en el mundo: base en el piso; el lente mira a +z del modelo
 function wlMake(x,y,z,yaw,f){const T=INF.tpl&&INF.tpl.wl;if(!T)return null;const g=new THREE.Group(),m=T.raw.clone(true);m.position.y=T.y0;g.add(m);g.scale.setScalar(WL_S);g.position.set(x,y,z);g.rotation.y=yaw;
   const mats=infMats(g);let glass=null;g.traverse(o=>{if(o.isMesh){o.userData.wl=1;if(/Glass/i.test(o.material.name)){glass=o.material;glass.transparent=true}}});
   let body=null;m.traverse(o=>{if(o.name==='WorkLight_Body_0')body=o});
@@ -4271,7 +4271,7 @@ function wlMake(x,y,z,yaw,f){const T=INF.tpl&&INF.tpl.wl;if(!T)return null;const
 function wlToggle(w){wlSet(w,!w.on);sfxWlOn()}
 function wlTakeKey(){const w=INF.on&&state==='play'&&WL.st==='off'?wlNear():null;if(!w||!w.placed)return false;wlTake(w);return true}
 // sube o baja el enfoque (gira la cabeza del foco sobre su soporte)
-function wlTiltKey(d){const w=INF.on&&state==='play'&&WL.st==='off'?wlNear():null;if(!w||!w.placed)return false;w.tilt=Math.max(-0.45,Math.min(0.5,w.tilt+d*0.12));if(w.body)w.body.rotation.x=w.tilt;sfxSlide();return true}
+function wlTiltKey(d){const w=INF.on&&state==='play'&&WL.st==='off'?wlNear():null;if(!w||!w.placed)return false;w.tilt=Math.max(-0.45,Math.min(0.5,w.tilt+d*0.12));if(w.body)w.body.rotation.x=-w.tilt;sfxSlide();return true}
 function wlSet(w,on){w.on=on;if(w.glass){w.glass.emissive=new THREE.Color(on?0xfff1c8:0x222222);w.glass.emissiveMap=null;w.glass.emissiveIntensity=on?2.2:0.2;w.glass.needsUpdate=true}}
 function wlFree(x,z){return !wallAt(x,z)&&!obsHit(x,z)&&!wallAt(x+0.15,z)&&!wallAt(x-0.15,z)&&!wallAt(x,z+0.15)&&!wallAt(x,z-0.15)&&!INF.wls.some(w=>Math.hypot(w.g.position.x-x,w.g.position.z-z)<0.5)}
 // al lado de un mueble (en el piso); A = dirección hacia la pared si se conoce
@@ -4297,7 +4297,7 @@ function wlTake(w){const it={id:'wlight',n:1};let k=INV.hot.indexOf(null);if(k>=
 const WLP=[];
 function wlLights(){if(!WLP.length){for(let k=0;k<3;k++){const l=new THREE.SpotLight(0xfff0d0,0,16,0.8,0.75,2);l.castShadow=false;scene.add(l);scene.add(l.target);WLP.push(l)}}
   const L=INF.on?INF.wls.filter(w=>w.on&&w.f===curF).map(w=>[w,Math.hypot(w.g.position.x-P.x,w.g.position.z-P.z)]).filter(a=>a[1]<34).sort((a,b)=>a[1]-b[1]):[];
-  for(let k=0;k<WLP.length;k++){const l=WLP[k],e=L[k];if(!e){l.intensity=0;continue}const w=e[0],g=w.g,ct=Math.cos(w.tilt),st=Math.sin(w.tilt);const fx=-Math.sin(g.rotation.y)*ct,fz=-Math.cos(g.rotation.y)*ct;
+  for(let k=0;k<WLP.length;k++){const l=WLP[k],e=L[k];if(!e){l.intensity=0;continue}const w=e[0],g=w.g,ct=Math.cos(w.tilt),st=Math.sin(w.tilt);const fx=Math.sin(g.rotation.y)*ct,fz=Math.cos(g.rotation.y)*ct;
     l.position.set(g.position.x+fx*0.2,g.position.y+0.25,g.position.z+fz*0.2);l.target.position.set(g.position.x+fx*6,g.position.y+0.25+st*6-0.15,g.position.z+fz*6);l.target.updateMatrixWorld();l.intensity=34}
   for(const w of INF.wls)if(w.fall){w.fall.vy-=9.8*0.016;w.g.position.y+=w.fall.vy*0.016;if(w.g.position.y<=w.fall.fy){w.g.position.y=w.fall.fy;w.fall=null}}}
 // en la mano (Prisma PonerLuz): sacar 0–1, quieto, poner 2–5 (se suelta en el piso a los 3 s)
@@ -4311,16 +4311,16 @@ function wlMesh(){if(WL.m)return WL.m;const r=INF.tpl.wl.raw.clone(true);r.trave
 function wlReset(){if(WL.st!=='off'){WL.st='off';prsReset(AV.cur)}if(WL.m)WL.m.visible=false;WL.it=null;wlGhost(false)}
 function wlPut(){const s=wlHeld();if(!s)return false;if(WL.st==='hold'){WL.st='act';WL.t=WLA.P0;WL.put=false}return true}
 function wlPlace(){const it=WL.it;for(const a of [INV.hot,INV.bag]){const j=a.indexOf(it);if(j>=0){a[j]=null;if(a===INV.hot&&j===INV.eq)INV.eq=-1}}invDraw();
-  const q=wlSpot(),w=wlMake(q.x,P.y,q.z,P.yaw+Math.PI,curF);if(w){w.placed=true;sfxSlide()}}
-// dónde quedará: delante tuyo, mirándote
+  const q=wlSpot(),w=wlMake(q.x,P.y,q.z,P.yaw,curF);if(w){w.placed=true;sfxSlide()}}
+// dónde quedará: delante tuyo, con el lente mirándote (alumbra hacia ti)
 function wlSpot(){const fw=camFwd(),l=Math.hypot(fw.x,fw.z)||1,fx=fw.x/l,fz=fw.z/l;let x=P.x+fx*1.2,z=P.z+fz*1.2;if(!wlFree(x,z)){x=P.x+fx*0.7;z=P.z+fz*0.7}return {x,z}}
 // plano azul del foco en el piso mientras lo tienes en la mano (como las barricadas)
 function wlGhost(on){let g=WL.ghost;if(!on){if(g)g.visible=false;return}
   if(!g){const T=INF.tpl.wl;g=new THREE.Group();const m=T.raw.clone(true);m.position.y=T.y0;m.traverse(o=>{if(o.isMesh){o.material=BP_MAT;o.castShadow=false}});g.add(m);g.scale.setScalar(WL_S);scene.add(g);WL.ghost=g}
-  const q=wlSpot();g.position.set(q.x,P.y+0.002,q.z);g.rotation.y=P.yaw+Math.PI;g.visible=true}
+  const q=wlSpot();g.position.set(q.x,P.y+0.002,q.z);g.rotation.y=P.yaw;g.visible=true}
 function sfxWlOn(){if(!AC)return;const t=AC.currentTime;const o=AC.createOscillator();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(700,t+0.03);env(o,t,0.12,0.05);o.start(t);o.stop(t+0.06)}
 function wlTick(dt){if(CB.st!=='off'&&WL.st!=='off'){wlReset();return}
-  const s=wlHeld(),want=!!s&&CB.st==='off'&&state==='play'&&!INF.place&&!view3&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.wl);
+  const s=wlHeld(),want=!!s&&CB.st==='off'&&state==='play'&&!INF.place&&E.state!=='caught'&&!cbBusy()&&!!(INF.tpl&&INF.tpl.wl);
   if(WL.st==='off'){if(!want)return;if(FL.on&&!FL.mode)flToggle();if(PHC.want)phToggle();if(SN.st==='draw'||SN.st==='hold')snPut();WL.it=s;WL.st='draw';WL.t=0}
   if((!want||s!==WL.it)&&WL.st!=='put'&&WL.st!=='act')WL.st='put';
   if(WL.st==='draw'){WL.t+=dt;if(WL.t>=WLA.D1){WL.t=WLA.D1;WL.st='hold'}}
@@ -4338,6 +4338,45 @@ function wlTick(dt){if(CB.st!=='off'&&WL.st!=='off'){wlReset();return}
     const place=(obj,rel)=>{const gg=prsGeo(c,obj),w=mk(rel,new THREE.Matrix4().makeScale(gg.s,gg.s,gg.s).multiply(new THREE.Matrix4().makeTranslation(-gg.top.x,-gg.top.y,-gg.top.z)));
       obj.parent.updateWorldMatrix(true,false);obj.matrix.copy(new THREE.Matrix4().copy(obj.parent.matrixWorld).invert().multiply(w));obj.matrixAutoUpdate=false;obj.matrixWorldNeedsUpdate=true;obj.updateMatrixWorld(true);obj.visible=true};
     place(c.A[1],fr.r);if(c.A[0])place(c.A[0],fr.l)}}
+/* ---- 3ª persona: animaciones PROVISIONALES de los objetos (las de 1ª persona son las de Prisma y no se tocan) ----
+   usa el estado y el tiempo de cada animación de 1ª persona para mover los brazos del avatar y poner el objeto en la mano */
+const TP={m:{},cur:null};
+function tpModel(id){if(TP.m[id])return TP.m[id];const g=new THREE.Group(),T=INF.tpl||{};let ok=true;
+  const centre=(o,up)=>{const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3());o.position.sub(c);if(up)o.position.y+=up*(bb.max.y-bb.min.y)};
+  if(id==='crowbar'&&CB.tpl){const m=CB.tpl.children[0].clone();m.rotation.set(-Math.PI/2,0,0);m.scale.setScalar(1.5);const w=new THREE.Group();w.add(m);centre(m,0.38);g.add(w)}
+  else if(id==='wood'||id==='metal'){const mat=id==='wood'?barMat():new THREE.MeshStandardMaterial({map:metalTex,metalness:0.15,roughness:0.55,emissive:new THREE.Color(0xffffff),emissiveMap:metalTex,emissiveIntensity:0.5});
+    for(let k=0;k<3;k++){const b=new THREE.Mesh(id==='wood'?new THREE.BoxGeometry(0.6,0.035,0.09):new THREE.BoxGeometry(0.22,0.02,0.18),mat);b.position.set((k-1)*0.02,k*(id==='wood'?0.037:0.022),(k-1)*0.03);b.rotation.y=(k-1)*0.08;g.add(b)}}
+  else if(id==='pizza'&&T.slice){for(const b of [0,1]){const m=pzSlice(!!b);m.position.y=0.01;m.visible=false;m.userData.b=b;g.add(m)}}
+  else if(id==='can'&&T.can){const m=new THREE.Mesh(T.can.geo,T.can.mat);m.position.y=-0.075;g.add(m)}
+  else if(id==='wlight'&&T.wl){const m=T.wl.raw.clone(true);m.position.y=T.wl.y0;const w=new THREE.Group();w.add(m);w.scale.setScalar(WL_S*0.8);w.rotation.y=Math.PI;w.position.y=-0.12;g.add(w)}
+  else ok=false;
+  if(!ok)return null;infMats(g);g.matrixAutoUpdate=false;g.visible=false;g.traverse(o=>{o.frustumCulled=false});scene.add(g);return TP.m[id]=g}
+const tpSm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function tpTick(dt){const c=AV.cur;
+  let id=null,k=0,R=[0.85,0],L=null,two=false,show=true,pz=0;
+  if(view3&&c&&c.A[1]&&state==='play'){
+    if(CB.st!=='off'){id='crowbar';k=Math.min(1,CB.t/CBA.D1);
+      if(CB.st==='hit'){const u=(CB.t-CBA.H0)/(CBA.H1-CBA.H0);k=1;R=[u<0.3?0.85+2.1*tpSm(0,0.3,u):u<0.42?2.95-2.65*tpSm(0.3,0.42,u):0.3+0.55*tpSm(0.42,1,u),0]}
+      else R=[1.0,0]}
+    else if(HI.st!=='off'&&HI.k){id=HI.k;k=Math.min(1,HI.t/HIA.D1);two=true;R=[0.95,-0.28];L=[0.95,0.28]}
+    else if(PZH.st!=='off'){id='pizza';k=Math.min(1,PZH.t/PZA.D1);const s=pzHeld();pz=s&&s.b?1:0;show=!PZH.gone;
+      if(PZH.st==='bite'){k=1;const e=tpSm(2.0,2.4,PZH.t)*(1-tpSm(2.9,3.5,PZH.t));R=[0.85+1.75*e,-0.55*e]}}
+    else if(CN.st!=='off'){id='can';const op=CN.it&&CN.it.op;k=op?Math.min(1,(CNA.P1-Math.max(CN.t,CNA.S1))/(CNA.P1-CNA.S1)):Math.min(1,CN.t/CNA.C1);
+      if(CN.st==='act'){k=1;const o=tpSm(1.0,1.2,CN.t)*(1-tpSm(1.7,1.95,CN.t)),e=tpSm(2.2,2.7,CN.t)*(1-tpSm(4.2,4.9,CN.t));R=[0.85+1.8*e,-0.5*e];if(o>0)L=[0.95*o,0.35*o]}}
+    else if(WL.st!=='off'){id='wlight';two=true;show=!WL.put;k=WL.st==='act'?1-tpSm(3.2,5,WL.t):Math.min(1,WL.t/WLA.D1);const d=WL.st==='act'?tpSm(2,3,WL.t)*(1-tpSm(3,4,WL.t)):0;R=[0.9-0.55*d,-0.25];L=[0.9-0.55*d,0.25]}}
+  if(TP.cur&&TP.cur!==id&&TP.m[TP.cur])TP.m[TP.cur].visible=false;TP.cur=id;
+  if(!id)return;const M=tpModel(id);
+  // brazos: de la pose de caminar a la de sostener según k (sacar/guardar), con un poco del vaivén del paso
+  prsReset(c);const A1=c.A[1],A0=c.A[0];
+  const arm=(a,p,kk)=>{if(!a)return;a.rotation.x=a.rotation.x*(1-kk*0.85)+p[0]*kk;a.rotation.z=a.rotation.z*(1-kk)+p[1]*kk;a.updateMatrixWorld(true)};
+  arm(A1,R,k);if(L)arm(A0,L,two?k:1);
+  if(!M)return;
+  const hand=a=>a.localToWorld(new THREE.Vector3(0,-c.armLen*0.92,0));
+  const q=new THREE.Quaternion();let pos;
+  if(two){pos=hand(A1).add(hand(A0)).multiplyScalar(0.5);AV.g.getWorldQuaternion(q)}
+  else{pos=hand(A1);A1.getWorldQuaternion(q);q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)))}
+  if(id==='pizza')M.children.forEach(m=>m.visible=m.userData.b===pz);
+  M.matrix.compose(pos,q,new THREE.Vector3(1,1,1));M.matrixWorldNeedsUpdate=true;M.visible=show&&k>0.15}
 // materiales propios de cada mueble: la luz horneada del lugar se imita con brillo propio (se apaga en el apagón)
 function infMats(g){const L=[];g.traverse(o=>{if(o.isMesh){o.material=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const n=m.clone();n.envMapIntensity=0.4;if(n.map){n.emissive=new THREE.Color(0xffffff);n.emissiveMap=n.map}else n.emissive=n.color.clone();n.emissiveIntensity=0.2;L.push(n);return n});if(o.material.length===1)o.material=o.material[0];o.castShadow=false}});return L}
 function infLight(o){const A=FLD[o.f].lmF;let v=0.6;if(A){const M=N*LR,ix=Math.max(0,Math.min(M-1,((o.cx+0.5)*LR)|0)),iz=Math.max(0,Math.min(M-1,((o.cz+0.5)*LR)|0)),i=(iz*M+ix)*3;v=A[i]+A[i+1]+A[i+2]}o.lk=0.05+INF_LK*Math.min(1.3,v)}
@@ -4458,7 +4497,7 @@ function infDebris(dt){const q=new THREE.Quaternion(),ax=new THREE.Vector3();
       if(wallAt(d.m.position.x,d.m.position.z)){d.v.x*=-0.4;d.v.z*=-0.4;d.m.position.x+=d.v.x*dt*2;d.m.position.z+=d.v.z*dt*2}
       if(d.m.position.y<d.fy+d.r){d.m.position.y=d.fy+d.r;if(Math.abs(d.v.y)<0.6){d.v.set(0,0,0);d.w.multiplyScalar(0);d.rest=true}else{d.v.y*=-0.32;d.v.x*=0.55;d.v.z*=0.55;d.w.multiplyScalar(0.5)}}}
     if(d.t>d.life){const k2=Math.max(0,1-(d.t-d.life)/0.8);d.m.scale.setScalar(Math.max(0.001,k2));if(k2<=0){infRoot.remove(d.m);if(!d.keep&&d.m.geometry)d.m.geometry.dispose();INF.deb.splice(k,1)}}}}
-function infReward(o){let w=0,m=0;if(o.kind==='desk'){w=8+Math.floor(rng()*5);m=2+Math.floor(rng()*2)}else if(o.kind==='crate'){w=3+Math.floor(rng()*3);m=rng()<0.25?1:0}else return;
+function infReward(o){let w=0,m=0;if(o.kind==='desk'){w=8+Math.floor(rng()*7);m=2+Math.floor(rng()*3)}else if(o.kind==='crate'){w=3+Math.floor(rng()*4);m=rng()<0.25?1:0}else return;
   invGiveWood(w);INF.metal+=m;infHud();msg(`+${w} MADERA`+(m?` · +${m} METAL`:''),2.2);sfxPick()}
 function camFwd(){camera.updateMatrixWorld();return camera.getWorldDirection(new THREE.Vector3())}
 const infRay=new THREE.Raycaster();
@@ -4603,7 +4642,7 @@ function infClarkIn(){const f=curF;setF(f);const d0=bfs(tileOf(P.x),tileOf(P.z))
   let es=reach[0]??gi(START.x,START.y);const eu=i=>Math.hypot((i%N)*T-P.x,((i/N)|0)*T-P.z),sc=i=>Math.min(d0[i],eu(i)*1.4);for(const i of reach)if(sc(i)>sc(es))es=i;
   let far=reach.filter(i=>d0[i]>=50&&eu(i)>=35);if(!far.length)far=reach.filter(i=>sc(i)>=sc(es)*0.8);if(far.length)es=far[Math.floor(rng()*far.length)];
   Object.assign(E,{x:es%N,z:(es/N)|0,y:f*FH,f,sw:null,state:'hunt',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0,stun:0,blind:0,limp:0});
-  E.path=pathTo(es%N,(es/N)|0,tileOf(P.x),tileOf(P.z));INF.clark=true;INF.hunt=12;holder.visible=true}
+  {const px=tileOf(P.x),pz=tileOf(P.z),near=reach.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14}),t=near.length?near[Math.floor(rng()*near.length)]:gi(px,pz);E.path=pathTo(es%N,(es/N)|0,t%N,(t/N)|0)}INF.clark=true;INF.hunt=16;holder.visible=true}
 function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();scene.add(infRoot);INF.on=true;INF.ph='col';INF.t=INF.COL;INF.night=0;INF.done=0;INF.metal=0;INF.deb.length=0;INF.bars.length=0;INF.aim=null;INF.place=null;
   $('infMat').hidden=false;$('hot').hidden=false;$('bHit').hidden=true;$('bPlace').hidden=true;$('bCancel').hidden=true;$('bag').hidden=true;INF.ui=false;
   cbReset();invReset();infGen();infBuildObjs();infDropCrowbars();infClarkAway();apgSet(false);APG.k=0;infHud()}
@@ -4615,7 +4654,16 @@ function infTick(dt){if(!INF.on)return;
   if(INF.ph==='col'&&INF.t<=10&&!INF.warn){INF.warn=true;msg('Las luces parpadean… ya casi se van.',3)}
   if(INF.ph==='col'&&INF.t<=0){INF.ph='night';INF.t=INF.NIGHT;INF.night++;INF.warn=false;apgSet(true,INF.NIGHT+1);infClarkIn();msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
   else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4);setTimeout(()=>{if(INF.on&&state==='play')infSpawnMore()},4500)}
-  if(INF.clark){INF.hunt-=dt;if(INF.hunt<=0){INF.hunt=14;if(E.state==='wander'&&E.f===curF){E.state='hunt';E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(P.x),tileOf(P.z))}}}
+  if(INF.clark){INF.hunt-=dt;if(INF.hunt<=0){INF.hunt=10+rng()*6;if(E.state==='wander'&&E.f===curF){
+      // ya no va directo al jugador: elige un punto al azar CERCA (6–14 m) y deambula por ahí
+      const px=tileOf(P.x),pz=tileOf(P.z),near=floorTiles.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14&&!fb[i]});
+      const t=near[Math.floor(rng()*near.length)];if(t!=null)E.path=pathTo(tileOf(E.x),tileOf(E.z),t%N,(t/N)|0)}}
+    // va directo solo si hace ruido (eso ya lo oye en updateEntity) o si ve luz: linterna encendida o un foco de trabajo encendido
+    INF.lookT=(INF.lookT||0)-dt;if(INF.lookT<=0&&E.f===curF&&(E.state==='wander'||E.state==='hunt')){INF.lookT=0.5;let go=null;
+      const dp=Math.hypot(P.x-E.x,P.z-E.z);if(FL.lightOn&&dp<24&&los(E.x,E.z,P.x,P.z,false))go=[P.x,P.z];
+      if(!go)for(const w of INF.wls){if(!w.on||w.f!==E.f)continue;const g=w.g.position;if(Math.hypot(g.x-E.x,g.z-E.z)<22&&los(E.x,E.z,g.x,g.z,false)){go=[g.x,g.z];break}}
+      if(go&&!(E.state==='hunt'&&E.goT>0)){E.state='hunt';E.goT=4;E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(go[0]),tileOf(go[1]))}}
+    if(E.goT>0)E.goT-=dt}
   INF.hudT=(INF.hudT||0)-dt;if(INF.hudT<=0){INF.hudT=0.25;infHud();INF.lmT=0}
   // brillo de los muebles: la luz del lugar, que se va en el apagón; a lo lejos no se dibujan
   const dk=1-0.93*APG.k;
@@ -4625,7 +4673,7 @@ function infTick(dt){if(!INF.on)return;
     else{o.bx=o.g.position.x;o.bz=o.g.position.z}
     if(o.fall){const tg=o.on?o.on.g.position.y+0.348*INF_CRATE_S:o.f*FH;o.vy-=9.8*dt;o.g.position.y+=o.vy*dt;if(o.g.position.y<=tg){o.g.position.y=tg;o.vy=0;o.fall=false;sfxWood(false)}}
     for(const dr of o.drs){if(dr.k!==dr.tg){dr.k+=(dr.tg?1:-1)*dt*3.2;dr.k=Math.max(0,Math.min(1,dr.k));const e2=dr.k*dr.k*(3-2*dr.k);dr.n.position.copy(dr.base).addScaledVector(dr.od,e2)}}}
-  infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);wlLights();infBarHP();
+  infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();infBarHP();
   for(const o of INF.bars)if(o.leaf){const tg=o.door.open?-1.75:0;o.door.a+=(tg-o.door.a)*Math.min(1,dt*6);o.leaf.rotation.y=o.door.a}
   for(const o of INF.objs)if(o.popping&&o.popping.length){for(const q of o.popping){q.pop=Math.min(1,q.pop+dt*5);const e=1+Math.sin(q.pop*Math.PI)*0.12;q.me.scale.setScalar(Math.max(0.01,q.pop)*e)}o.popping=o.popping.filter(q=>q.pop<1);if(!o.popping.length)o.popping.length=0}
   if(INF.place)infPlaceTick();else infPick();
@@ -4766,7 +4814,7 @@ function hiFrame(k,t){const D=HIA[k],F=D.A,W=D.W,n=F.length/W,x=Math.max(0,Math.
 let HI_K=0.3,HI_UP=0,HI_DX=0,HI_S=1;
 function hiReset(){if(HI.st!=='off'){HI.st='off';prsReset(AV.cur)}for(const k in HI.m)HI.m[k].g.visible=false;HI.k=null}
 function wdTick(dt){if(CB.st!=='off'&&HI.st!=='off'){hiReset();return}const cur=INV.eq>=0&&INV.hot[INV.eq]&&STK(INV.hot[INV.eq].id)?INV.hot[INV.eq].id:null;
-  const want=cur&&CB.st==='off'&&state==='play'&&!INF.place&&!view3&&E.state!=='caught'&&!cbBusy()?cur:null;
+  const want=cur&&CB.st==='off'&&state==='play'&&!INF.place&&E.state!=='caught'&&!cbBusy()?cur:null;
   if(HI.st==='off'){if(!want)return;if(FL.on&&!FL.mode)flToggle();if(PHC.want)phToggle();if(SN.st==='draw'||SN.st==='hold')snPut();HI.k=want;HI.st='draw';HI.t=0}
   if(HI.st!=='put'&&want!==HI.k){HI.st='put'}
   if(HI.st==='draw'){HI.t+=dt;if(HI.t>=HIA.D1){HI.t=HIA.D1;HI.st='hold'}}
