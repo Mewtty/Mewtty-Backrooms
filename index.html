@@ -2679,9 +2679,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 24';
+const GAME_VER='14-DIC · 25';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=24;
+const GAME_VN=25;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -5494,7 +5494,8 @@ function adapt(dt){return;
    Sala cuadrada (texturas de Mewtty: pared, piso de madera y guardapolvo) con una ventanilla al frente:
    ahí está Morrow sentada en un mesón de madera y detrás su tienda. A la izquierda, la puerta para jugar.
    Todos los que están en el menú se ven: cada uno escribe su posición en lobby/{uid} (Firebase) y se borra al salir. */
-const LBW=3.5,LBH=2.6,LBT=0.3,LBK=0.5,LB_DZ=1.0,LB_WT=1.55,LB_SW=2.3,LB_SD=2.6;
+// LBK: tamaño de Morrow; LB_MY: cuánto se sube Morrow con su mesón (v25: más grande y el mesón más alto, ~0,72 m)
+const LBW=3.5,LBH=2.6,LBT=0.3,LBK=0.62,LB_MY=0.12,LB_DZ=1.0,LB_WT=1.55,LB_SW=2.3,LB_SD=2.6;
 const LB={scene:null,ready:false,loading:false,want:false,act:false,spawn:'start',p:{x:0,z:2.2,yaw:0},cam:{yaw:0,pitch:-0.16},
   mw:null,door:null,cin:null,talk:null,others:{},net:null,unsub:[],off:0,greet:false,hw:0.725,zc:-3.615,dz:0.165,top:0.483,
   joy:null,look:null,drag:null,camP:new THREE.Vector3(),camL:new THREE.Vector3(),near:null,sp:0};
@@ -5520,7 +5521,7 @@ function lbLoad(){if(LB.loading)return;LB.loading=true;
   LB.M.woodD=LB.M.wood.clone();LB.M.woodD.color=new THREE.Color(0x8d7663);
   S.add(new THREE.HemisphereLight(0xfff1d6,0x3a2c1c,2.0));
   loadGLB('morrowData').then(lbMorrow).catch(e=>{console.warn('Morrow',e);lbRoom()})}
-async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.scale.setScalar(LBK);G.rotation.y=-Math.PI/2;LB.scene.add(G);
+async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.scale.setScalar(LBK);G.rotation.y=-Math.PI/2;G.position.y=LB_MY;LB.scene.add(G);
   let slab=null,head=null;root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(!slab&&/^Cubo/.test(o.name))slab=o;if(!head&&/^Cabeza/.test(o.name))head=o});
   const clip=g.animations[0],mixer=new THREE.AnimationMixer(root),a1=mixer.clipAction(clip),a2=mixer.clipAction(clip.clone());
   for(const a of [a1,a2]){a.play();a.time=0;a.setEffectiveWeight(a===a1?1:0)}mixer.update(0);G.updateMatrixWorld(true);
@@ -5529,7 +5530,7 @@ async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.
     G.position.x-=c.x;G.position.z+=-LBW+0.05-dz-c.z;G.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(slab);slab.visible=false;
     LB.hw=(bb.max.x-bb.min.x)/2;LB.dz=dz;LB.zc=(bb.min.z+bb.max.z)/2;LB.top=bb.max.y;LB.slabB=bb.min.y}
   // taburete bajo Morrow (en las unidades del modelo de Prisma)
-  lbBox(-1.32,0,-3.9,-0.66,0.27,-3.15,LB.M.woodD,0.8,G);
+  lbBox(-1.32,-LB_MY/LBK,-3.9,-0.66,0.27,-3.15,LB.M.woodD,0.8,G);
   LB.mw={G,root,head,mixer,a1,a2,st:'idle',t1:0,t2:0,b:0,far:0,hy:0,hw:0,fw:new THREE.Vector3(0,0,1)};
   lbRoom()}
 function lbRoom(){const S=LB.scene,M=LB.M,W=LBW,hw=LB.hw,zc=LB.zc,dz=LB.dz,top=LB.top,bot=LB.slabB!=null?LB.slabB:top-0.03,zf=-W-LBT,zb=zf-LB_SD,SW=LB_SW;
@@ -5617,12 +5618,12 @@ function lbShopSay(it){if(!HUB.on)return;const mw=(it.k==='pack'&&it.o.cid==='me
   // mientras carga la voz se espera hasta 4 s; cuando se sabe cuánto dura, se espera justo eso
   lbSayMark(4000);if(!lbVoice(k,sub,rate,d=>lbSayMark(d*1000+150)))lbSayMark(0)}
 /* --- hablar con Morrow: COMPRAR / HACER PREGUNTAS (menú flotando en el aire, al lado de ella) --- */
-function lbTalkOpen(){if(LB.talk||!LB.mw)return;LB.talk={mode:'main'};lbTalkUI();$('lbTalk').hidden=false;$('lbAct').hidden=true}
+function lbTalkOpen(){if(LB.talk||!LB.mw)return;LB.talk={mode:'main',t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('lbAct').hidden=true;lbTalkPos()}
 function lbTalkClose(quiet){if(!LB.talk)return;LB.talk=null;$('lbTalk').hidden=true}
 function lbTalkUI(){const T=LB.talk;if(!T)return;const O=$('lbTalkOpt'),tx=$('lbTalkTxt');O.innerHTML='';
   const cn=$('lbTalkCoin');if(cn){const im=cn.querySelector('img');if(im&&!im.getAttribute('src'))im.src=ICONS.coin;const nb=cn.querySelector('b');if(nb)nb.textContent=(PROF.coins||0).toLocaleString('es-CL')}
   const btn=(ic,t,sub,f,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.innerHTML='<span class="oi">'+ic+'</span><span class="ot"><b></b>'+(sub?'<small></small>':'')+'</span>';
-    b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=f;O.appendChild(b);return b};
+    b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=e=>{if(performance.now()-(T.t0||0)<400)return;f(e)};O.appendChild(b);return b};
   if(T.mode==='main'){tx.textContent=T.a||'¿Qué necesitas?';
     btn('<img src="'+ICONS.shop+'" alt="">','COMPRAR','Paquetes, personajes y animaciones',()=>{lbTalkClose();openShop()},'big');
     btn('?','HACER PREGUNTAS','Dudas sobre el juego',()=>{T.mode='ask';T.a='';lbTalkUI()},'big');btn('✕','ADIÓS','',()=>lbTalkClose(),'dim')}
@@ -5664,9 +5665,10 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
 function lbNear(){if(!lbInputOK())return null;const p=LB.p;
   if(LB.mw&&Math.abs(p.x)<LB.hw+0.55&&p.z<-LBW+1.45)return 'mw';
   if(LB.door&&Math.hypot(p.x+LBW,p.z-LB_DZ)<1.15)return 'door';return null}
+function lbTalkPos(){const el=$('lbTalk'),v=_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
+  let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
 function lbUI(){const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':'JUGAR')}
-  if(LB.talk){const el=$('lbTalk'),v=_lv1.set(0.95,1.2,LB.zc+0.1).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
-    let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
+  if(LB.talk)lbTalkPos();
   const n2=1+Object.values(LB.others).filter(r=>r.g.visible).length,on=$('lbOn');on.hidden=!LB.net;if(LB.net)on.textContent='EN LA SALA: '+n2}
 function lbTick(dt){if(!LB.act)lbSwitch(true);lbDoor();renderer.toneMappingExposure=1.1;
   if(LB.cin){if(DR.cin)lbDoorTick(dt);lbMorrowTick(dt);lbOthers(dt);lbNetTick(dt);return}
@@ -5710,7 +5712,10 @@ cv.addEventListener('touchmove',e=>{if(!LB.act)return;for(const t of e.changedTo
 function lbTend(e){for(const t of e.changedTouches){if(LB.joy&&t.identifier===LB.joy.id){LB.joy=null;const j=$('lbJoy');j.classList.remove('on');j.style.left='';j.style.top='';j.style.bottom='';lbKnob()}if(LB.look&&t.identifier===LB.look.id)LB.look=null}}
 cv.addEventListener('touchend',lbTend);cv.addEventListener('touchcancel',lbTend);
 function lbKnob(){const j=LB.joy,k=$('lbJoy').firstElementChild;if(!j){k.style.transform='';return}const m=Math.hypot(j.dx,j.dy),s=m>55?55/m:1;k.style.transform='translate('+(j.dx*s)+'px,'+(j.dy*s)+'px)'}
-$('lbAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lbAct()});
+// el botón actúa con el clic completo: si actuara al apoyar el dedo, el mismo toque caía después sobre el panel recién abierto
+// (a veces justo en ADIÓS) y lo cerraba al tiro
+$('lbAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
+$('lbAct').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();lbAct()});
 
 function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=0}
   requestAnimationFrame(loop);
