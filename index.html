@@ -546,8 +546,9 @@ body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12p
 #tip{margin:0;min-height:2.8em;font-size:15px;color:#cfc59a;transition:opacity .8s ease;max-width:560px}#tip b{color:var(--y);font-weight:400;font-family:VT323,monospace;font-size:19px;letter-spacing:1px}
 body.mobile #tip{font-size:13px;min-height:2.6em}
 #status{font-size:14px;color:#cfc59a;min-height:1.4em;margin:0}
-#joy{position:fixed;width:110px;height:110px;border-radius:50%;border:2px solid rgba(236,236,236,.35);display:none;pointer-events:none}
-#joy i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(214,214,214,.6)}
+#joy{position:fixed;left:0;top:0;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);pointer-events:none;opacity:0;transition:opacity .25s}
+#joy.on{opacity:1;transition:opacity .08s}
+#joy i{position:absolute;left:51px;top:51px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.28)}
 @media(max-width:600px){#hud{font-size:21px}.keys{font-size:14px}}
 </style>
 </head>
@@ -2432,13 +2433,15 @@ cv.addEventListener('mousedown',e=>{if(state!=='play')return;if(INF.on&&e.button
 addEventListener('mouseup',e=>{dragLook=false;if(e.button===0)rvFireUp();if(e.button===2&&RV.aimWant)rvAim(false)});
 function lock(){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===cv)hadLock=true;else if(hadLock&&state==='play'){hadLock=false;if(!INF.ui)pause()}});
+// joystick izquierdo estilo Roblox: invisible hasta tocar, aparece donde pones el dedo y la base te sigue
+const JOY_R=75;function joyDraw(start){const m=touchMove,j=$('joy');if(!m)return;j.style.transform='translate('+(m.ox-75)+'px,'+(m.oy-75)+'px)';const d=Math.hypot(m.dx,m.dy),s=d>0?Math.min(d,JOY_R)/JOY_R*51/d:0;j.firstElementChild.style.transform='translate('+(m.dx*s)+'px,'+(m.dy*s)+'px)';if(start)j.classList.add('on')}
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(state!=='play')return;for(const t of e.changedTouches){
-  if(t.clientX<innerWidth/2&&!touchMove){touchMove={id:t.identifier,ox:t.clientX,oy:t.clientY,dx:0,dy:0};const j=$('joy');j.style.display='block';j.style.left=(t.clientX-55)+'px';j.style.top=(t.clientY-55)+'px'}
+  if(t.clientX<innerWidth/2&&!touchMove){touchMove={id:t.identifier,ox:t.clientX,oy:t.clientY,dx:0,dy:0};joyDraw(true)}
   else if(!touchLook)touchLook={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
-  if(touchMove&&t.identifier===touchMove.id){touchMove.dx=t.clientX-touchMove.ox;touchMove.dy=t.clientY-touchMove.oy;const l=Math.min(1,Math.hypot(touchMove.dx,touchMove.dy)/45),a=Math.atan2(touchMove.dy,touchMove.dx);$('joy').firstElementChild.style.transform=`translate(${Math.cos(a)*l*35}px,${Math.sin(a)*l*35}px)`}
+  if(touchMove&&t.identifier===touchMove.id){const m=touchMove;let dx=t.clientX-m.ox,dy=t.clientY-m.oy;const d=Math.hypot(dx,dy);if(d>JOY_R){/* como Roblox: la base sigue al dedo */const k=(d-JOY_R)/d;m.ox+=dx*k;m.oy+=dy*k;dx=t.clientX-m.ox;dy=t.clientY-m.oy}m.dx=dx;m.dy=dy;joyDraw(false)}
   if(touchLook&&t.identifier===touchLook.id){look(t.clientX-touchLook.x,t.clientY-touchLook.y,0.005);touchLook.x=t.clientX;touchLook.y=t.clientY}}},{passive:false});
-const tend=e=>{for(const t of e.changedTouches){if(touchMove&&t.identifier===touchMove.id){touchMove=null;$('joy').style.display='none'}if(touchLook&&t.identifier===touchLook.id)touchLook=null}};
+const tend=e=>{for(const t of e.changedTouches){if(touchMove&&t.identifier===touchMove.id){touchMove=null;$('joy').classList.remove('on')}if(touchLook&&t.identifier===touchLook.id)touchLook=null}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 
 /* ---------- Estado ---------- */
@@ -2923,9 +2926,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 31';
+const GAME_VER='14-DIC · 32';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=31;
+const GAME_VN=32;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
