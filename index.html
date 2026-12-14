@@ -31,7 +31,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .ib{position:fixed;z-index:12;pointer-events:auto;font:19px/1 VT323,monospace;letter-spacing:.12em;min-height:0;background:rgba(0,0,0,.5);color:#f3ecc8;outline:2px solid rgba(243,236,200,.5);border:0;border-radius:40px;padding:13px 18px;touch-action:none}
 #bHit{right:22px;bottom:226px;padding:16px 22px}#bHit.on{background:rgba(232,212,122,.88);color:#1a1606}#bPlace{right:22px;bottom:226px;background:rgba(74,168,255,.88);color:#04192b}#bCancel{right:150px;bottom:226px}#bRot{right:22px;bottom:300px}#bSnap{right:22px;bottom:300px;font-size:13px}
 #oldVer{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:rgba(0,0,0,.92);color:#f1e2c0;text-align:center}#oldVer[hidden]{display:none}#oldVer b{font-size:22px;letter-spacing:.1em}#oldVer p{margin:12px 20px 18px;font-size:14px}#oldVer button{font:inherit;font-weight:700;letter-spacing:.12em;padding:10px 26px;background:#e8d27a;color:#111;border:0;border-radius:6px}
-#maint{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(0,0,0,.95);color:#f1e2c0;text-align:center}#maint[hidden]{display:none}#maint b{font-size:24px;letter-spacing:.12em;color:#e8d27a}#maint p{margin:12px 20px 18px;font-size:14px;max-width:440px}#maint button{font:inherit;font-size:12px;letter-spacing:.1em;padding:8px 18px;background:transparent;color:#f1e2c0;border:1px solid rgba(241,226,192,.45);border-radius:6px}#maint small{display:block;margin-top:10px;font-size:12px;opacity:.6}
 #powLv{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:12;padding:5px 12px;border-radius:6px;background:rgba(0,0,0,.55);color:#f1e2c0;font-weight:600;font-size:13px;letter-spacing:.08em;pointer-events:none;white-space:nowrap}#powLv[hidden]{display:none}body.mobile #powLv{bottom:78px;font-size:11px}
 #hot{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:12;display:flex;gap:6px;pointer-events:auto}#hot[hidden]{display:none}body:has(#bag:not([hidden])) #hot{z-index:31}
 #hot .hs,#bBag{position:relative;width:58px;height:58px;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.5);color:#f3ecc8;border:0;outline:2px solid rgba(243,236,200,.35);border-radius:8px;font:13px/1 VT323,monospace;touch-action:none}
@@ -456,7 +455,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="tl"><div id="notes">PALANCAS 0/5</div><div id="infMat" hidden></div><div id="stam"><i></i></div><div id="phBar" hidden><span>FLASH</span><b><i id="phBarI"></i></b></div><div id="nvBar" hidden><span>VISIÓN</span><b><i id="nvBarI"></i></b></div><div id="snBar" hidden><span>SENSOR</span><b><i id="snBarI"></i></b></div><div id="knBar" class="hb" hidden><span>NAVAJA</span><b><i id="knBarI"></i></b></div><div id="noBar" class="hb"><span>RUIDO</span><b><i id="noBarI"></i></b></div><div id="anBar" class="hb"><span>ANSIEDAD</span><b><i id="anBarI"></i></b></div><div id="huBar" class="hb" hidden><span>HAMBRE</span><b><i id="huBarI"></i></b></div><div id="thBar" class="hb" hidden><span>SED</span><b><i id="thBarI"></i></b></div></div>
   <div id="tr"><div id="rec">● REC</div><div id="time">00:00:00</div></div>
   <div id="topc"><button id="bAdj" class="sq" title="Configuración" aria-label="Configuración">⚙</button><button id="bChat" class="sq" title="Chat" aria-label="Chat">💬</button><button id="bFs" class="sq" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
-  <canvas id="radar" width="420" height="78"></canvas><div id="exitInd"></div><button id="lvBtn" hidden>✋ INTERACTUAR <small>E</small></button><button id="infBtn" hidden></button><div id="tbL"></div><div id="dragG" hidden></div><button id="bRot" class="ib" hidden>↻ GIRAR <small>R</small></button><div id="wlUI" hidden><button id="wlT">✋ TOMAR <small>T</small></button><button id="wlR">↻ GIRAR <small>R</small></button><button id="wlU">▲ SUBIR <small>X</small></button><button id="wlD">▼ BAJAR <small>Z</small></button></div><button id="bHit" class="ib" hidden>GOLPEAR</button><button id="bPlace" class="ib" hidden>COLOCAR</button><button id="bCancel" class="ib" hidden>✕</button><button id="bSnap" class="ib" hidden>🧲 ACOPLAR: SÍ</button><div id="barHP" hidden></div><div id="powLv" hidden></div><div id="maint" hidden><div><b>JUEGO EN MANTENIMIENTO</b><p>Estamos haciendo cambios en el juego. Esta pantalla se quita sola cuando terminemos; no hace falta recargar.</p><button id="maintIn" hidden>SOY ADMIN: ENTRAR</button><small id="maintMsg"></small></div></div><div id="oldVer" hidden><div><b>HAY UNA VERSIÓN NUEVA</b><p>Esta versión del juego ya no sirve para jugar en línea. Recarga para usar la nueva.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">RECARGAR</button></div></div><div id="hot" hidden><button class="hs"></button><button class="hs"></button><button class="hs"></button><button class="hs"></button><button id="bBag">🎒<span>MOCHILA</span></button></div><div id="bag" hidden><div class="bh">MOCHILA <span id="bagAct" hidden><button id="bMv">↔ MOVER</button><button id="bDrop">⬇ SOLTAR</button></span><button id="bagX">✕</button></div><div class="bagC"><div class="bagA"><div id="bagM"></div><div id="bagG"></div><p class="bt">Toca un objeto para pasarlo a la barra rápida (y uno de la barra para guardarlo). Arrástralos para cambiarlos de lugar; si los sueltas fuera de la mochila, los botas al piso.</p></div><div class="bagB"><div id="chS" hidden><p class="lb">🧰 COFRE <button id="chSort">⇅ ORDENAR</button></p><div id="chG"></div><p class="bt">Toca o arrastra para guardar y sacar.</p></div><p class="lb">CONSTRUIR</p><button class="bldI" id="bldCh"><b>COFRE DE MADERA</b><span>6 MADERA</span><small>Guarda hasta 12 cosas. Queda delante de ti.</small></button><div id="bldRvW" hidden><p class="lb">FABRICAR</p><button class="bldI" id="bldRv"><b>3 BALAS DE REVÓLVER</b><span>1 USO DEL TARRO DE PÓLVORA + 1 METAL</span><small id="bldRvS">Van a la mano izquierda (hasta 6).</small></button></div><p class="lb">CONSTRUIR BARRICADA</p><div id="bldL"></div><p class="bt">Pones el plano azul y lo armas pieza por pieza: cada pieza gasta 1 de madera (o de metal).</p></div></div></div><div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bFree" class="rd" aria-label="Cámara libre" hidden>🔓<span>LIBRE</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bSn" class="rd" aria-label="Sensor" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.3"/></svg><small>SENSOR</small></button><button id="bSnFix" class="rd" aria-label="Arreglar" hidden disabled><small>ARREGLAR</small></button><button id="bNV" class="rd" aria-label="Visión nocturna" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><ellipse cx="12" cy="12" rx="1.6" ry="4"/></svg><span>VISIÓN</span></button><button id="bKn" class="rd" aria-label="Karambit" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a3 3 0 1 1 3-3l8-11c-1 6-4 9-8 11"/></svg><span>NAVAJA</span></button><button id="bStab" class="rd" aria-label="Apuñalar" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 18 6M14 4l6 6"/></svg><span>APUÑALAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bAim" class="rd" aria-label="Apuntar" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>APUNTAR</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button><button id="bRv" class="rd" aria-label="Revólver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l2 2v2H11l-1 2H8l-1 5H4l1-6-2-1z"/><circle cx="12" cy="10" r="1"/></svg><span>REVÓLVER</span></button><button id="bRvAim" class="rd" aria-label="Apuntar revólver" hidden><span>APUNTAR</span></button><button id="bRvFire" class="rd" aria-label="Disparar (mantener)" hidden><span>DISPARAR</span><small>MANTÉN</small></button><button id="bRvRl" class="rd" aria-label="Recargar" hidden><span>RECARGAR</span></button></div>
+  <canvas id="radar" width="420" height="78"></canvas><div id="exitInd"></div><button id="lvBtn" hidden>✋ INTERACTUAR <small>E</small></button><button id="infBtn" hidden></button><div id="tbL"></div><div id="dragG" hidden></div><button id="bRot" class="ib" hidden>↻ GIRAR <small>R</small></button><div id="wlUI" hidden><button id="wlT">✋ TOMAR <small>T</small></button><button id="wlR">↻ GIRAR <small>R</small></button><button id="wlU">▲ SUBIR <small>X</small></button><button id="wlD">▼ BAJAR <small>Z</small></button></div><button id="bHit" class="ib" hidden>GOLPEAR</button><button id="bPlace" class="ib" hidden>COLOCAR</button><button id="bCancel" class="ib" hidden>✕</button><button id="bSnap" class="ib" hidden>🧲 ACOPLAR: SÍ</button><div id="barHP" hidden></div><div id="powLv" hidden></div><div id="oldVer" hidden><div><b>HAY UNA VERSIÓN NUEVA</b><p>Esta versión del juego ya no sirve para jugar en línea. Recarga para usar la nueva.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">RECARGAR</button></div></div><div id="hot" hidden><button class="hs"></button><button class="hs"></button><button class="hs"></button><button class="hs"></button><button id="bBag">🎒<span>MOCHILA</span></button></div><div id="bag" hidden><div class="bh">MOCHILA <span id="bagAct" hidden><button id="bMv">↔ MOVER</button><button id="bDrop">⬇ SOLTAR</button></span><button id="bagX">✕</button></div><div class="bagC"><div class="bagA"><div id="bagM"></div><div id="bagG"></div><p class="bt">Toca un objeto para pasarlo a la barra rápida (y uno de la barra para guardarlo). Arrástralos para cambiarlos de lugar; si los sueltas fuera de la mochila, los botas al piso.</p></div><div class="bagB"><div id="chS" hidden><p class="lb">🧰 COFRE <button id="chSort">⇅ ORDENAR</button></p><div id="chG"></div><p class="bt">Toca o arrastra para guardar y sacar.</p></div><p class="lb">CONSTRUIR</p><button class="bldI" id="bldCh"><b>COFRE DE MADERA</b><span>6 MADERA</span><small>Guarda hasta 12 cosas. Queda delante de ti.</small></button><div id="bldRvW" hidden><p class="lb">FABRICAR</p><button class="bldI" id="bldRv"><b>3 BALAS DE REVÓLVER</b><span>1 USO DEL TARRO DE PÓLVORA + 1 METAL</span><small id="bldRvS">Van a la mano izquierda (hasta 6).</small></button></div><p class="lb">CONSTRUIR BARRICADA</p><div id="bldL"></div><p class="bt">Pones el plano azul y lo armas pieza por pieza: cada pieza gasta 1 de madera (o de metal).</p></div></div></div><div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bFree" class="rd" aria-label="Cámara libre" hidden>🔓<span>LIBRE</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bSn" class="rd" aria-label="Sensor" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.3"/></svg><small>SENSOR</small></button><button id="bSnFix" class="rd" aria-label="Arreglar" hidden disabled><small>ARREGLAR</small></button><button id="bNV" class="rd" aria-label="Visión nocturna" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><ellipse cx="12" cy="12" rx="1.6" ry="4"/></svg><span>VISIÓN</span></button><button id="bKn" class="rd" aria-label="Karambit" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a3 3 0 1 1 3-3l8-11c-1 6-4 9-8 11"/></svg><span>NAVAJA</span></button><button id="bStab" class="rd" aria-label="Apuñalar" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 18 6M14 4l6 6"/></svg><span>APUÑALAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bAim" class="rd" aria-label="Apuntar" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>APUNTAR</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button><button id="bRv" class="rd" aria-label="Revólver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l2 2v2H11l-1 2H8l-1 5H4l1-6-2-1z"/><circle cx="12" cy="10" r="1"/></svg><span>REVÓLVER</span></button><button id="bRvAim" class="rd" aria-label="Apuntar revólver" hidden><span>APUNTAR</span></button><button id="bRvFire" class="rd" aria-label="Disparar (mantener)" hidden><span>DISPARAR</span><small>MANTÉN</small></button><button id="bRvRl" class="rd" aria-label="Recargar" hidden><span>RECARGAR</span></button></div>
   <div id="dot"></div>
   <div id="msg"></div>
   <div id="vsub"></div>
@@ -589,6 +588,8 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
     <p id="tip" aria-live="polite"></p>
     <div id="scMain" class="stack">
       <button id="play">INGRESAR</button>
+      <p class="sub" id="maintNote" hidden style="color:#e8d27a">🔧 El juego está en mantenimiento. Vuelve a intentarlo más rato.</p>
+      <button class="ghost small" id="maintOut" hidden>USAR OTRA CUENTA</button>
       <button class="ghost" id="restart" hidden>REINICIAR</button>
       <button class="ghost" id="toHub" hidden>MENÚ PRINCIPAL</button>
       <p class="apgh" id="apgHint" hidden></p>
@@ -630,7 +631,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="chatPanel" hidden><div class="chd"><span>CHAT</span><button class="sq" id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatSlot"></div></div>
 <div class="ov" id="cfg" hidden>
   <div class="card cfgcard">
-    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 14-DIC · 21</p>
+    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 14-DIC · 22</p>
     <div class="cfggrid">
       <section>
         <p class="lbl">GRÁFICOS</p>
@@ -2192,7 +2193,7 @@ function menuCam(dt,onlyAvatar){
   MV.c.set(cx+side+0.22,0,cz-dist+0.12+drift);MV.d.set(cx+side,0.66,cz);MV.c.lerp(MV.d,k);
   const sw=Math.min(1,Math.max(0,t-3.9));
   if(!onlyAvatar){camera.position.x+=Math.sin(t*0.53)*0.02*sw;camera.position.y+=Math.sin(t*0.81)*0.01*sw;camera.lookAt(MV.c)}
-  renderer.toneMappingExposure=MS.mode==='hub'?0.36:MS.mode==='cls'?(INSP.on&&INSP.kind==='obj'?0.55:0.3):0.42;
+  renderer.toneMappingExposure=MS.mode==='hub'||MS.mode==='intro'&&entryCin()?0.36:MS.mode==='cls'?(INSP.on&&INSP.kind==='obj'?0.55:0.3):0.42;
   if(AV.cur){const c=AV.cur;AV.g.visible=true;AV.g.position.set(cx,0,cz);AV.g.rotation.y=MS.mode==='cls'?CLS_ROT:0;animateAvatar(0,dt,0,false);
     // animación de inactividad: respira, mueve un poco los brazos y balancea el peso
     const T=performance.now()/1000,br=Math.sin(T*1.7)*(MS.mode==='cls'?0.4:1);
@@ -2213,6 +2214,7 @@ function openHub(){HUB.on=true;HUB.entered=true;$('menu').hidden=true;$('hub').h
   if(MS.mode!=='hub'){MS.mode='hub';HUB.shot=-1;HUB.t0=0}}
 function closeHub(){HUB.on=false;$('hub').hidden=true;closeMorrow()}
 function enterGame(){ // después de tener cuenta
+  if(maintBlock())return;
   cineFade(()=>{$('menu').hidden=true;openHub()})}
 let fading=false;
 function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('xfade');c.style.transition='opacity '+ms+'ms ease';c.style.opacity=1;
@@ -2220,7 +2222,7 @@ function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('xfade');c.s
 $('play').onclick=()=>{if(state==='pause'){start();return}
   if(NET.user||HUB.guest){enterGame();return}
   showMenu('scLogin');const ok=NET.available;$('gLogin').hidden=!ok;$('gGuest').hidden=ok;
-  $('loginMsg').textContent=ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
+  $('loginMsg').textContent=ok&&MAINT.on?'El juego está en mantenimiento: solo pueden entrar los administradores.':ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
 $('gGuest').onclick=()=>{HUB.guest=true;enterGame()};
 $('hubMorrow').onclick=openMorrow;$('mwX').onclick=closeMorrow;
 $('hubPlay').onclick=()=>cineFade(()=>{closeHub();$('menu').hidden=false;showMenu('scMode')});
@@ -2618,9 +2620,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 21';
+const GAME_VER='14-DIC · 22';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=21;
+const GAME_VN=22;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -2707,30 +2709,42 @@ const CMD_ALIAS={mantenientoon:'mantenimientoon',mantenientooff:'mantenimientoof
    Un interruptor en Firebase (cfg/maint) que todos los juegos abiertos miran. Prendido: los que no son admins
    quedan en la pantalla "JUEGO EN MANTENIMIENTO" y salen de la sala o partida en que estén; las reglas de Firebase
    además les niegan salas, partidas, chat y tienda aunque modifiquen el juego. Los admins juegan normal. */
-const MAINT={on:false,shown:false};
+const MAINT={on:false,pend:false};
 function maintWatch(){const F=NET.F;if(!F)return;
   F.onValue(F.ref(F.db,'cfg/maint'),sn=>{MAINT.on=sn.val()===true;maintUI()},e=>console.warn('maint',e))}
+const maintAdminKnown=()=>!NET.user||PROF.adminKnown||NET.user.id===ADMIN_UID;
+// ¿se le impide entrar? (si todavía no se sabe si es admin, espera y vuelve a intentar solo)
+function maintBlock(){if(!MAINT.on||!NET.user||!NET.F)return false;
+  if(!maintAdminKnown()){MAINT.pend=true;maintNote('Revisando tu cuenta…');return true}
+  if(isAdmin())return false;maintNote();return true}
+function maintNote(t){$('menu').hidden=false;showMenu('scMain');$('maintNote').textContent=t||'🔧 El juego está en mantenimiento. Vuelve a intentarlo más rato.';$('maintNote').hidden=false;$('maintOut').hidden=!NET.user||!!t}
 function maintUI(){
-  // espera a saber quién es (y si es admin) antes de mostrar la pantalla, así a los admins no les parpadea
-  const known=NET.authKnown&&(!NET.user||PROF.adminKnown||NET.user.id===ADMIN_UID);
-  const show=MAINT.on&&known&&!isAdmin();
-  $('maintIn').hidden=!!NET.user;$('maintMsg').textContent=NET.user?'Conectado como '+NET.user.name+'.':'';
-  if(show===MAINT.shown)return;MAINT.shown=show;$('maint').hidden=!show;
-  if(show)maintKick();
+  if(!MAINT.on){$('maintNote').hidden=true;$('maintOut').hidden=true;MAINT.pend=false;return}
+  if(!NET.authKnown||!maintAdminKnown())return;
+  if(MAINT.pend){MAINT.pend=false;if(!HUB.entered){if(isAdmin()){$('maintNote').hidden=true;enterGame()}else maintNote()}}
+  if(NET.user&&!isAdmin()&&(HUB.entered||state!=='menu'||NET.room||MP.active))maintKick();
 }
+// los que ya estaban adentro vuelven al menú de ingreso
 function maintKick(){
   try{closeChat()}catch(e){}if(!$('cfg').hidden)try{closeCfg()}catch(e){}
-  if(NET.room){NET.leaveRoom().catch(()=>{});if(!$('scRoom').hidden)showMenu('scLobby')}
-  if(state==='play'||state==='pause'||state==='over'||MP.active)goHub();
-  else if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  if(NET.room)NET.leaveRoom().catch(()=>{});
+  if(state==='play'||state==='pause'||state==='over'||MP.active)goHub(true);else cineFade(maintEntry);
 }
+function maintEntry(){
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  try{if(INSP.on){cinStop();inspObjHide();INSP.on=false;INSP.kind=null}}catch(e){}
+  try{cinStop();SHOP.open=null;charApply()}catch(e){}
+  try{closeHub();closeProf();closeMorrow()}catch(e){}
+  ['hub','cls','shop','cust','insp','prof','m2','cfg','over','hud'].forEach(k=>{const el=$(k);if(el)el.hidden=true});
+  $('cine').style.opacity=0;HUB.entered=false;HUB.on=false;state='menu';MS.mode='intro';MS.started=false;HPM.st0=0;
+  $('play').textContent='INGRESAR';$('restart').hidden=true;$('toHub').hidden=true;maintNote()}
 async function maintSet(on){
   if(!NET.user||!NET.F){chatSys('Entra con tu cuenta de Google para usar este comando.');return}
   try{await NET.F.set(NET.F.ref(NET.F.db,'cfg/maint'),on);
-    chatSys(on?'Mantenimiento ACTIVADO: los que no son admins ven la pantalla de mantenimiento y no pueden jugar. Usa /MantenimientoOff para abrir el juego.':'Mantenimiento DESACTIVADO: todos pueden volver a jugar.')}
-  catch(e){chatSys('No se pudo '+(on?'activar':'desactivar')+' el mantenimiento ('+(e.code||e.message)+'). Revisa que estén publicadas las reglas nuevas de Firebase.')}
+    chatSys(on?'Mantenimiento ACTIVADO: los que no son admins vuelven al menú de ingreso y no pueden entrar. Usa /MantenimientoOff para abrir el juego.':'Mantenimiento DESACTIVADO: todos pueden volver a entrar.')}
+  catch(e){chatSys('No se pudo '+(on?'activar':'desactivar')+' el mantenimiento ('+(e.code||e.message)+'). Revisa que estén publicadas las reglas de Firebase.')}
 }
-$('maintIn').onclick=async()=>{$('maintMsg').textContent='';try{await NET.signIn()}catch(e){$('maintMsg').textContent=e.message}};
+$('maintOut').onclick=async()=>{try{await NET.signOut()}catch(e){}HUB.guest=false;$('maintOut').hidden=true;$('maintNote').hidden=true};
 // todos los comandos son solo para administradores (pedido: otros jugadores los estaban usando)
 function verCheck(u){const F=NET.F;F.get(F.ref(F.db,'cfg/minv')).then(sn=>{const m=+sn.val()||0;
   if(m>GAME_VN){$('oldVer').hidden=false;return}
@@ -3152,15 +3166,23 @@ function pmCamSafe(p,q,fov,M){const top=H-0.14,fw=new THREE.Vector3(0,0,-1).appl
 function pmSetFov(f){if(Math.abs(camera.fov-f)>0.01){camera.fov=f;camera.updateProjectionMatrix()}}
 /* Menú principal con Mewtty o Zyra: el modelo de Prisma respira y la cámara recorre los planos del proyecto (Mewtty 80: 3→6 s; Zyra 82: 2→5,75 s) */
 const HPM={t0:0,shot:0,st0:0,st:{}},HPM_FADE=0.45;
-function hubWanted(){return MS.mode==='hub'&&!(ADM.on&&ADM.tab==='menu')&&((AV.cur===AV.chars.mewtty&&!!PM.g)||(!!AV.chars.zyra&&AV.cur===AV.chars.zyra&&!!PZ.g))}
-function hubPMCam(){const M=pmCur(),D=M.hw[1]-M.hw[0],now=performance.now()/1000;if(!HPM.st0||HPM.M!==M){HPM.st0=now;HPM.shot=0;HPM.M=M}
-  let t=now-HPM.st0;if(t>=D){HPM.shot=(HPM.shot+1)%M.hubCams.length;HPM.st0=now;t=0}
+/* Menú de ingreso: se turnan los personajes con visualización propia (Mewtty y Zyra), con fundido entre cada plano,
+   sin importar qué personaje tenga el jugador. Cada uno recorre todos sus planos y luego entra el otro. */
+const ENTRY={M:null};
+function entryM(){if(!ENTRY.M||!ENTRY.M.g)ENTRY.M=PM.g?PM:PZ.g?PZ:null;return ENTRY.M}
+function entryCin(){return MS.mode==='intro'&&!(ADM.on&&ADM.tab==='menu')&&!!entryM()}
+const hubM=()=>MS.mode==='intro'?entryM():pmCur();
+function hubWanted(){if(MS.mode==='intro')return entryCin();return MS.mode==='hub'&&!(ADM.on&&ADM.tab==='menu')&&((AV.cur===AV.chars.mewtty&&!!PM.g)||(!!AV.chars.zyra&&AV.cur===AV.chars.zyra&&!!PZ.g))}
+function hubPMCam(){const M=hubM(),D=M.hw[1]-M.hw[0],now=performance.now()/1000;if(!HPM.st0||HPM.M!==M){HPM.st0=now;HPM.shot=0;HPM.M=M}
+  let t=now-HPM.st0;if(t>=D){HPM.shot=(HPM.shot+1)%M.hubCams.length;HPM.st0=now;t=0;
+    // en el menú de ingreso, al terminar los planos de uno entra el otro (el fundido del plano ya está en negro)
+    if(HPM.shot===0&&MS.mode==='intro'){const O=M===PM?PZ:PM;if(O.g)ENTRY.M=O}}
   if(HPM.fix!=null){HPM.shot=HPM.fix[0];t=HPM.fix[1]}
   pmPlace(M);if(M===PM){PM.act.time=M.hw[0]+t;PM.mix.update(0)}else pzPose(M.hw[0]+t,now);M.g.updateMatrixWorld(true);
   const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();M.hubCams[HPM.shot].matrixWorld.decompose(p,q,sc);
   const f=pmCamSafe(p,q,30,M);camera.position.copy(p);camera.quaternion.copy(q);pmSetFov(f);
-  const fo=Math.max(0,1-t/HPM_FADE,1-(D-t)/HPM_FADE);if(!fading&&HUB.on&&$('cfg').hidden&&$('prof').hidden){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}}
-function hubPMBody(dt){const M=pmCur(),O=M===PM?PZ:PM;if(O.g)O.g.visible=false;if(!HPM.t0)HPM.t0=performance.now();M.g.visible=true;pmPlace(M);
+  const fo=Math.max(0,1-t/HPM_FADE,1-(D-t)/HPM_FADE);if(!fading&&(HUB.on&&$('cfg').hidden&&$('prof').hidden||MS.mode==='intro'&&!$('menu').hidden)){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}}
+function hubPMBody(dt){const M=hubM(),O=M===PM?PZ:PM;if(O.g)O.g.visible=false;if(!HPM.t0)HPM.t0=performance.now();M.g.visible=true;pmPlace(M);
   const tt=(performance.now()-HPM.t0)/1000;if(M===PM)pmIdle(tt,dt,HPM.st,false);else pzPose(PZ.T+1,performance.now()/1000,HPM.st,dt);M.g.updateMatrixWorld(true)}
 function cinCh(){if(INSP.on)return INSP.kind==='char'?INSP.id:null;if($('shop').hidden||!SHOP.open)return null;const it=shItem(SHOP.open);return it&&it.k==='pack'?it.o.cid:null}
 const cinPan=()=>INSP.on?$('inCard'):$('shDet');
@@ -3749,14 +3771,14 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 
 $('hubClass').onclick=openClasses;
 /* volver al menú principal desde la partida (pausa, configuración o fin) */
-function goHub(){felReset();vhs.uniforms.uNV.value=0;cineFade(()=>{
+function goHub(toEntry){toEntry=toEntry===true;felReset();vhs.uniforms.uNV.value=0;cineFade(()=>{
   if(NET.room)NET.leaveRoom().catch(()=>{});if(MP.active)netStop();
   TEST=false;fadeEl.style.opacity=0;$('redfx').style.opacity=0;danger=0;vhs.uniforms.uDanger.value=0;
   PHC.want=false;PHC.aimWant=false;PHC.t=-PRS.L;PHC.w=0;PHC.aim=0;if(PHC.view){PHC.view=false;phViewUI()}PHC.dp=PHC.dy=0;flReset();
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
   state='menu';cfgFromGame=false;menuWas=false;hubWas=false;
   ['hud','over','cfg','menu'].forEach(k=>$(k).hidden=true);showMenu('scMain');$('play').textContent='INGRESAR';$('restart').hidden=true;$('toHub').hidden=true;
-  try{menuScene()}catch(e){}holder.visible=true;openHub()})}
+  if(toEntry)HUB.entered=false;try{menuScene()}catch(e){}holder.visible=true;if(toEntry)maintEntry();else openHub()})}
 $('toHub').onclick=goHub;$('toHub2').onclick=goHub;$('toHub3').onclick=goHub;
 $('again').onclick=()=>{if(NET.room){$('over').hidden=true;$('menu').hidden=false;showRoom();return}state='over';start()};
 
@@ -5418,7 +5440,7 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
     // en línea la partida no se detiene: Clark y los demás siguen
     if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
   }else if(state==='edit'){admTick(dt);
-  }else if(state==='menu'&&MS.on){if(ADM.on&&ADM.tab==='menu'){admMenuTick(dt);menuCam(dt,true)}else{if(MS.mode==='hub')hubCam(dt);else if(MS.mode==='cls')clsCam(dt);menuCam(dt,MS.mode==='hub'||MS.mode==='cls')}if(!$('shop').hidden&&AV.g)AV.g.visible=!!SHOP.show;if(INSP.on&&INSP.kind==='obj'&&AV.g)AV.g.visible=false;
+  }else if(state==='menu'&&MS.on){if(ADM.on&&ADM.tab==='menu'){admMenuTick(dt);menuCam(dt,true)}else{const ec=entryCin();if(MS.mode==='hub'||ec)hubCam(dt);else if(MS.mode==='cls')clsCam(dt);menuCam(dt,MS.mode==='hub'||MS.mode==='cls'||ec)}if(!$('shop').hidden&&AV.g)AV.g.visible=!!SHOP.show;if(INSP.on&&INSP.kind==='obj'&&AV.g)AV.g.visible=false;
   }else if(state==='menu'){
     camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
