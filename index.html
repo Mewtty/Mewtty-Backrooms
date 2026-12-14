@@ -628,7 +628,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="chatPanel" hidden><div class="chd"><span>CHAT</span><button class="sq" id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatSlot"></div></div>
 <div class="ov" id="cfg" hidden>
   <div class="card cfgcard">
-    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 13</p>
+    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 14</p>
     <div class="cfggrid">
       <section>
         <p class="lbl">GRÁFICOS</p>
@@ -1259,7 +1259,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.type=THREE.P
 const scene=new THREE.Scene();
 const FOGC=new THREE.Color(0x0b0904);
 scene.background=FOGC;scene.fog=new THREE.Fog(FOGC,3.5,24);
-const camera=new THREE.PerspectiveCamera(75,1,0.05,60);camera.rotation.order='YXZ';
+const camera=new THREE.PerspectiveCamera(75,1,0.05,30);camera.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xfff2c0,0x4a3c18,1);scene.add(hemi);
 const exitLight=new THREE.PointLight(0x5dff8a,0,10,1.2);scene.add(exitLight);
 
@@ -1294,12 +1294,14 @@ const VHS={uniforms:{tDiffuse:{value:null},uTime:{value:0},uDanger:{value:0},uNV
   float lum=dot(col,vec3(.3,.59,.11));col=mix(col,vec3(.25,1.,.35)*(lum*2.6+.03),uNV);
   col*=smoothstep(.85,.2,r2*1.6+uNV*.25);
   col=mix(col,col*vec3(1.25,.55,.45),uDanger*.45);
-  gl_FragColor=vec4(col,1.);}`};
+  gl_FragColor=vec4(col,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }`};
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),0.55,0.5,0.75);composer.addPass(bloom);
 const vhs=new ShaderPass(VHS);composer.addPass(vhs);
-composer.addPass(new OutputPass());
 function applyQuality(){
   const q=+$('q').value;bloom.enabled=q===2;
   // sombras de la linterna solo en calidad Alta
@@ -2610,7 +2612,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='13-DIC · 13';
+const GAME_VER='13-DIC · 14';
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3398,8 +3400,12 @@ function rvTick(dt){
   // balas en la mano izquierda = las que te quedan de reserva (después de recargar la mano queda vacía)
   RV.b.forEach((m,i)=>{m.visible=i<RV.res;if(m.visible)place(m,fr.b[i],sc(fr.b[i].s),two)});
   if(RV.b.length&&!RV.b2){RV.b2=RV.b.map(m=>{const k=new THREE.Mesh(m.geometry,m.material);k.matrixAutoUpdate=false;k.frustumCulled=false;k.visible=false;RV.root.add(k);return k});const g=RV.b[0].geometry;g.computeBoundingBox();const sz=g.boundingBox.getSize(new THREE.Vector3());
-    const ax=sz.x<=sz.y&&sz.x<=sz.z?'x':sz.y<=sz.z?'y':'z';RV.boff=new THREE.Vector3();RV.boff[ax]=-sz[ax]*1.1}
-  if(RV.b2)RV.b2.forEach((m,i)=>{const j=i%RV.b.length;m.visible=i+3<RV.res;if(m.visible)place(m,fr.b[j],sc(fr.b[j].s).multiply(new THREE.Matrix4().makeTranslation(RV.boff.x,RV.boff.y,RV.boff.z)),two)})}
+    RV.bax=sz.x>=sz.y&&sz.x>=sz.z?'x':sz.y>=sz.z?'y':'z'}
+  // balas 4–6: siguen la fila de las 3 primeras (antes quedaban dentro del puño y no se veían)
+  if(RV.b2&&RV.b.length>1){const n=RV.b.length,st=fr.b[n-1].p.clone().sub(fr.b[0].p).divideScalar(n-1),ax=new THREE.Vector3(0,0,0);ax[RV.bax]=1;ax.applyQuaternion(fr.b[0].q);
+    let pr=new THREE.Vector3().crossVectors(st,ax).normalize();if(RV.bmode!=='perp')pr=null;else if(pr.z<0)pr.negate();
+    const off=pr?pr.multiplyScalar(st.length()*(RV.bk||1.05)):st.clone().multiplyScalar(n);
+    RV.b2.forEach((m,i)=>{const j=i%n;m.visible=i+3<RV.res;if(m.visible)place(m,{p:fr.b[j].p.clone().add(off),q:fr.b[j].q},sc(fr.b[j].s),two)})}}
 // HUD: tambor de 6 abajo a la izquierda (las balas aparecen una a una al recargar) + reserva; carga del disparo en la mira
 // 1 pólvora + 1 metal = 3 balas (reserva en la mano izquierda, máximo 6)
 const RV_MAX=6;
@@ -5318,9 +5324,9 @@ function resize(){
 }
 addEventListener('resize',resize);
 
-// resolución adaptativa: si baja de ~45 fps, reduce la resolución interna
+// resolución adaptativa QUITADA (pedido: al bajar los fps se veía pixeleado); la resolución la decide solo la calidad elegida
 let fpsAcc=0,fpsN=0;
-function adapt(dt){
+function adapt(dt){return;
   fpsAcc+=dt;fpsN++;
   if(fpsAcc>2){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;
     const cap=Math.min(devicePixelRatio,[0.7,1,1.25][+$('q').value]);
