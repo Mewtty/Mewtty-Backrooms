@@ -170,7 +170,10 @@ body.mobile .keys{font-size:13px}
 /* fundido a negro (después de las cargas y entre planos de cámara) */
 #cine{position:fixed;inset:0;background:#000;pointer-events:none;z-index:29;opacity:0}
 #cineBg{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0}
-#pwUI{position:fixed;left:0;right:0;bottom:7%;z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;font:19px/1.1 VT323,monospace;color:#d6d6d6;text-shadow:0 0 6px rgba(255,255,255,.35)}#pwUI[hidden]{display:none}#pwTx{background:rgba(0,0,0,.55);padding:6px 14px;text-align:center;max-width:90vw;letter-spacing:.06em}#pwTx:empty{display:none}#pwTx.bad{color:#ff8a7a}#pwSk{width:150px;height:150px}#pwSk[hidden]{display:none}#pwBar{position:relative;width:min(420px,80vw);height:22px;background:rgba(18,18,20,.72);outline:1px solid rgba(214,214,214,.75)}#pwFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#e8e8e8,#9a9a9a);box-shadow:0 0 10px rgba(255,255,255,.6)}#pwPct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;mix-blend-mode:difference;letter-spacing:.1em}#pwBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}#pwBtns button{font:21px/1 VT323,monospace;letter-spacing:.1em;padding:11px 16px;background:rgba(18,18,20,.72);color:#d6d6d6;outline:1px solid rgba(214,214,214,.75);border:0;cursor:pointer;touch-action:manipulation}#pwBtns button[hidden]{display:none}#pwBtns small{font-size:13px;opacity:.7;margin-left:6px}#pwHit{min-width:170px}#pwHit.on{background:rgba(230,230,230,.9);color:#111;box-shadow:0 0 16px rgba(255,255,255,.7)}
+#pwUI{position:fixed;left:0;right:0;bottom:7%;z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;font:19px/1.1 VT323,monospace;color:#d6d6d6;text-shadow:0 0 6px rgba(255,255,255,.35)}#pwUI[hidden]{display:none}#pwTx{background:rgba(0,0,0,.55);padding:6px 14px;text-align:center;max-width:90vw;letter-spacing:.06em}#pwTx:empty{display:none}
+#pwWarn{background:rgba(120,0,0,.75);color:#fff;padding:6px 16px;font-size:26px;letter-spacing:.12em;outline:2px solid #ff4a3d;animation:pwWarnB .6s steps(2) infinite}
+#pwWarn[hidden]{display:none}
+@keyframes pwWarnB{50%{opacity:.35}}#pwTx.bad{color:#ff8a7a}#pwSk{width:150px;height:150px}#pwSk[hidden]{display:none}#pwBar{position:relative;width:min(420px,80vw);height:22px;background:rgba(18,18,20,.72);outline:1px solid rgba(214,214,214,.75)}#pwFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#e8e8e8,#9a9a9a);box-shadow:0 0 10px rgba(255,255,255,.6)}#pwPct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;mix-blend-mode:difference;letter-spacing:.1em}#pwBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}#pwBtns button{font:21px/1 VT323,monospace;letter-spacing:.1em;padding:11px 16px;background:rgba(18,18,20,.72);color:#d6d6d6;outline:1px solid rgba(214,214,214,.75);border:0;cursor:pointer;touch-action:manipulation}#pwBtns button[hidden]{display:none}#pwBtns small{font-size:13px;opacity:.7;margin-left:6px}#pwHit{min-width:170px}#pwHit.on{background:rgba(230,230,230,.9);color:#111;box-shadow:0 0 16px rgba(255,255,255,.7)}
 #lvBtn{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:12;font:22px/1 VT323,monospace;letter-spacing:.12em;padding:10px 18px;background:rgba(18,18,20,.72);color:var(--y,#d6d6d6);outline:1px solid rgba(214,214,214,.75);border:0;cursor:pointer;pointer-events:auto}#lvBtn small{font-size:15px;opacity:.75;margin-left:6px;border:1px solid currentColor;padding:1px 5px}#lvBtn[hidden]{display:none}body.mobile #lvBtn small{display:none}
 #radar{position:fixed;left:50%;top:58px;transform:translateX(-50%);width:min(420px,62vw);height:auto;z-index:9;pointer-events:none;opacity:.92}
 .exm{position:fixed;left:0;top:0;z-index:11;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font:16px/1.1 VT323,monospace;letter-spacing:.14em;color:#ff4a3d;text-shadow:0 0 6px rgba(255,40,30,.9),0 0 2px #000}.exm b{display:block;font-size:26px;line-height:.9}.exm.edge b{font-size:30px}
@@ -582,7 +585,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 </div>
 <div id="joy"><i></i></div>
 
-<div id="cine"></div><div id="xfade"></div><div id="pwUI" hidden><div id="pwTx"></div><canvas id="pwSk" width="180" height="180" hidden></canvas><div id="pwBar"><i id="pwFill"></i><span id="pwPct">0%</span></div><div id="pwBtns"><button id="pwGo">COMENZAR A REPARAR <small>E</small></button><button id="pwHit">REPARAR <small>ESPACIO</small></button><button id="pwStop">LEVANTARSE <small>Q</small></button></div></div><div id="phFlash"></div><div id="phFade"></div><div id="phVF" hidden><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="fc"></i><span class="tx">● FOTO</span><span class="tx tx2">FLASH</span></div>
+<div id="cine"></div><div id="xfade"></div><div id="pwUI" hidden><div id="pwWarn" hidden>⚠ ¡CLARK ESTÁ CERCA!</div><div id="pwTx"></div><canvas id="pwSk" width="180" height="180" hidden></canvas><div id="pwBar"><i id="pwFill"></i><span id="pwPct">0%</span></div><div id="pwBtns"><button id="pwGo">COMENZAR A REPARAR <small>E</small></button><button id="pwHit">REPARAR <small>ESPACIO</small></button><button id="pwStop">LEVANTARSE <small>Q</small></button></div></div><div id="phFlash"></div><div id="phFade"></div><div id="phVF" hidden><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="fc"></i><span class="tx">● FOTO</span><span class="tx tx2">FLASH</span></div>
 <div id="adm" hidden>
   <div class="ahd"><b>EDITOR (ADMIN)</b><button class="ab" id="admFree">🎥 CÁMARA LIBRE</button><button class="ab x" id="admMin" title="Minimizar" aria-label="Minimizar">▁</button><button class="ab x" id="admClose" aria-label="Cerrar">✕</button></div>
   <div id="admTools">
@@ -811,6 +814,9 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <script type="text/plain" id="lobbyTex">0ba80ea289</script>
 <script type="application/octet-stream" id="genData">url:assets/gen_s.glb?v=8e8042c19a</script>
 <script type="application/octet-stream" id="pboxData">url:assets/pbox_s.glb?v=65ee8af6ea</script>
+<script type="application/octet-stream" id="wlampData">url:assets/wlamp_s.glb?v=2ca2ff714b</script>
+<script type="application/octet-stream" id="clothesAData">url:assets/clothes_a.glb?v=e52f5eff4d</script>
+<script type="application/octet-stream" id="clothesBData">url:assets/clothes_b.glb?v=b81410dc5f</script>
 <script type="application/octet-stream" id="bloodAtlas">assets/blood_a.jpg?v=14bbbcacfa</script>
 <script type="application/octet-stream" id="doorData">url:assets/door_s.glb?v=b11f8f7036</script>
 <script type="application/octet-stream" id="sensorData">url:assets/sensor_s.glb?v=9549e0e746</script>
@@ -997,24 +1003,42 @@ const ctrIn=(f,i,pad=0)=>CTR.on&&f===0&&Math.abs(i%N-CTR.c)<=CTR.R+pad&&Math.abs
 function centerRoom(){const c=CTR.c=N>>1,R=CTR.R;
   for(let y=c-R-1;y<=c+R+1;y++)for(let x=c-R-1;x<=c+R+1;x++){const i=gi(x,y),ax=Math.abs(x-c),ay=Math.abs(y-c),r=Math.max(ax,ay);lint[i]=0;hallLamp[i]=0;
     if(r===R){const door=(y===c+R&&ax<=1)||(ax===R&&ay<=1);grid[i]=door?0:1}else grid[i]=0}}
-const PW={gm:null,bm:null,bclip:null,tex:null,root:null,gg:null,bg:null,bmix:null,bact:null,cut:false,prog:0,FULL:35,lock:null,cin:null,mats:[],dm:[],lk:0.2,sendT:0,box:null};
+const PWL=new THREE.PointLight(0xffffff,0,10,2);
+const PW={xobs:[],lampM:[],wl:null,cl:[],fixN:-1,cutT:0,gm:null,bm:null,bclip:null,tex:null,root:null,gg:null,bg:null,bmix:null,bact:null,cut:false,prog:0,FULL:35,lock:null,cin:null,mats:[],dm:[],lk:0.2,sendT:0,box:null};
 async function loadPower(){
   try{const g=await loadGLB('genData');g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});PW.gm=g.scene}catch(e){console.warn('generador',e)}
   try{const g=await loadGLB('pboxData');g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});PW.bm=g.scene;PW.bclip=g.animations[0]||null}catch(e){console.warn('caja de luz',e)}
   try{const el=document.getElementById('bloodAtlas'),u=el?el.textContent.trim():'';PW.tex=await new Promise((ok,no)=>new THREE.TextureLoader().load(u,ok,undefined,no))}catch(e){console.warn('sangre',e)}
+  try{const g=await loadGLB('wlampData');PW.wl=g.scene}catch(e){console.warn('luz de obra',e)}
+  for(const id of ['clothesAData','clothesBData'])try{const g=await loadGLB(id);PW.cl.push(g.scene)}catch(e){console.warn('ropa',e)}
   if(INF.on&&infRoot)pwBuild()}
+// luces de obra en las esquinas (blancas de día, más rojas de noche) y montones de ropa en el piso (salen de la semilla: todos ven lo mismo)
+const PW_WL=[[43.9,43.85],[52.1,43.85],[43.9,52.15],[52.1,52.15]];
+function pwProps(R){const F=FLD[0],c=CTR.c,o0=c-48;for(const b of PW.xobs){const j=F.obs.indexOf(b);if(j>=0)F.obs.splice(j,1)}PW.xobs=[];PW.lampM=[];
+  if(PW.wl)for(const [x0,z0] of PW_WL){const x=x0+o0,z=z0+o0,m=PW.wl.clone(true);m.position.set(x,0,z);m.rotation.y=Math.atan2(c-x,c-z);R.add(m);
+    m.traverse(o=>{if(!o.isMesh)return;const nm=(o.material&&o.material.name)||'';if(nm==='lamp'){o.material=o.material.clone();o.material.toneMapped=false;PW.lampM.push(o.material)}else if(nm==="body"){PW.mats.push(...infMats(o))}});
+    const b={x0:x-0.3,x1:x+0.3,z0:z-0.3,z1:z+0.3,y1:1.5};F.obs.push(b);PW.xobs.push(b)}
+  if(PW.cl.length){let s=(INF.sd^0xc10e5)|0;const rn=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const ok=(x,z)=>{const u=x-c,v=z-c;if(Math.abs(u)>4.3||Math.abs(v)>4.3)return false;
+      if(v<-2&&Math.abs(u)<2.2)return false;// frente al generador
+      if(u>2.8&&Math.abs(v+3)<1.5)return false;// frente a la caja de luz
+      if(v>2.6&&Math.abs(u)<1.9||Math.abs(v)<1.9&&Math.abs(u)>2.6)return false;// entradas
+      for(const [a,b] of PW_WL)if(Math.hypot(x-a-o0,z-b-o0)<1.1)return false;return true};
+    const put=[];const kinds=[1,1,0,0,0,0];
+    for(const kd of kinds){const src=PW.cl[Math.min(kd,PW.cl.length-1)];for(let t=0;t<60;t++){const x=c-4.3+rn()*8.6,z=c-4.3+rn()*8.6;if(!ok(x,z)||put.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5))continue;put.push([x,z]);
+      const m=src.clone(true),sc=kd?0.9+rn()*0.35:0.22+rn()*0.1;m.scale.setScalar(sc);m.rotation.y=rn()*Math.PI*2;const g=new THREE.Group();g.add(m);
+      m.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(m),ce=bx.getCenter(new THREE.Vector3());m.position.set(-ce.x,-bx.min.y-0.005,-ce.z);g.position.set(x,0,z);R.add(g);
+      PW.mats.push(...infMats(m));break}}}}
+// color de las luces de obra: blanco de día, rojizo de noche o sin luz
+const PWC=[new THREE.Color(1,1,1),new THREE.Color(1,0.4,0.32),new THREE.Color()];
+function pwWorkLight(){const on=CTR.on&&INF.on&&PW.lampM.length&&curF===0;if(!on){if(PWL.intensity)PWL.intensity=0;return}const k=APG.k;PWC[2].copy(PWC[0]).lerp(PWC[1],k);
+  for(const m of PW.lampM){m.emissive.copy(PWC[2]);m.emissiveIntensity=2.4-0.6*k}
+  PWL.color.copy(PWC[2]);PWL.intensity=3.2-0.9*k;PWL.position.set(CTR.c,1.9,CTR.c)}
 function pwBoxT(t){if(!PW.bact)return;PW.bact.time=Math.max(0,Math.min(PW.bclip.duration,t));PW.bmix.update(0)}
 // generador, caja de luz y manchas de sangre (las manchas salen de la semilla: todos ven las mismas)
-// signo de electricidad (rayo): flota sobre el generador mientras está averiado; si estás lejos (o en otro piso) sale arriba, en el radar de sonidos
+// signo de electricidad (rayo): mientras el generador está averiado sale arriba, en el radar de sonidos, apuntando al generador (a cualquier distancia)
 function boltPath(x,cx,cy,h){const k=h/24;x.beginPath();[[2,-12],[-7,2],[-1,2],[-3,12],[7,-3],[1,-3],[4,-12]].forEach(([a,b],i)=>i?x.lineTo(cx+a*k,cy+b*k):x.moveTo(cx+a*k,cy+b*k));x.closePath()}
-let BOLT_T=null;function boltTex(){if(BOLT_T)return BOLT_T;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  x.shadowColor='rgba(255,214,60,.95)';x.shadowBlur=22;x.fillStyle='#ffd23c';boltPath(x,64,64,100);x.fill();x.shadowBlur=0;x.lineWidth=4;x.strokeStyle='#fff6c8';x.stroke();
-  BOLT_T=new THREE.CanvasTexture(c);BOLT_T.colorSpace=THREE.SRGBColorSpace;return BOLT_T}
-const PW_BOLT_FAR=14;
-function pwBoltOn(){return CTR.on&&INF.on&&PW.cut&&!!PW.gg}
-function pwBoltTick(dt){const b=PW.bolt;if(!b)return;const on=pwBoltOn()&&curF===0;b.visible=on;if(!on)return;
-  const fix=!!(PW.lock||PW.cin),t=performance.now()/1000;b.position.y=PW.boltY+Math.sin(t*2)*0.06;b.material.opacity=fix?0.55+0.45*Math.abs(Math.sin(t*6)):0.9;b.scale.setScalar(fix?0.5+0.05*Math.sin(t*6):0.5)}
-function pwBolt(){return pwBoltOn()?PW.gg.position:null}
+function pwBolt(){return CTR.on&&INF.on&&PW.cut&&PW.gg?PW.gg.position:null}
 function pwBuild(){if(!infRoot||!CTR.on)return;if(PW.root&&PW.root.parent)PW.root.parent.remove(PW.root);
   const F=FLD[0];if(PW.box){const j=F.obs.indexOf(PW.box);if(j>=0)F.obs.splice(j,1);PW.box=null}
   const R=new THREE.Group();PW.root=R;infRoot.add(R);PW.mats=[];PW.dm=[];const c=CTR.c,RR=CTR.R,k=GNA.k;
@@ -1026,7 +1050,7 @@ function pwBuild(){if(!infRoot||!CTR.on)return;if(PW.root&&PW.root.parent)PW.roo
   if(PW.bm){const m=PW.bm.clone(true);m.scale.setScalar(k);bg.add(m);PW.mats.push(...infMats(m));
     if(PW.bclip){PW.bmix=new THREE.AnimationMixer(m);PW.bact=PW.bmix.clipAction(PW.bclip);PW.bact.play();PW.bact.paused=true;pwBoxT(PW.cut?0:PW.bclip.duration)}}
   {const o={f:0,cx:c,cz:c};infLight(o);PW.lk=o.lk}
-  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:boltTex(),transparent:true,depthWrite:false,fog:false,toneMapped:false}));const y=PW.box?PW.box.y1+0.55:1.9;sp.position.set(gg.position.x,y,gg.position.z);sp.scale.setScalar(0.5);sp.renderOrder=5;sp.visible=false;R.add(sp);PW.bolt=sp;PW.boltY=y}
+  pwProps(R);
   if(PW.tex)pwBlood(R);pwLight()}
 // celdas del atlas (4×4, en el orden de los archivos 17,24,25,26,29,44,45,46,74,79,80,86,90,101,131,132): ancho y alto relativos de cada mancha
 const BLD=[[.395,1],[.371,1],[.996,.798],[.625,1],[.996,.863],[.714,1],[.665,1],[1,.831],[.685,1],[.649,1],[1,.956],[.823,1],[.69,1],[.625,1],[.653,1],[.738,1]];
@@ -1052,16 +1076,17 @@ function pwBlood(R){let s=(INF.sd^0x51a7)|0;const rn=()=>{s=s+0x6D2B79F5|0;let t
       if(sx){me.position.set(c+sx*off,y,along);me.rotation.set(0,-sx*Math.PI/2,0)}else{me.position.set(along,y,c+sz*off);me.rotation.set(0,sz===1?Math.PI:0,0)}
       me.rotateZ((rn()-0.5)*0.6);R.add(me);ok=true}}}
 // brillo: la luz del lugar, que se va en el apagón (como los muebles)
-function pwLight(){const dk=1-0.93*APG.k,e=PW.lk*dk;for(const m of PW.mats)m.emissiveIntensity=e;for(const d of PW.dm)d.m.emissiveIntensity=e*d.b}
-function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.bolt=null;PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
-// noche 2 en adelante (anfitrión): el generador se avería; la noche 2 siempre, después la mitad de las veces
-function pwNight(){if(!CTR.on||PW.cut||INF.night<2)return;if(INF.night>2&&Math.random()>=0.5)return;pwCutSet(true)}
-function pwCutSet(on){if(PW.cut===on)return;PW.cut=on;if(on){PW.prog=0;pwBoxT(0);sfxPwFail(0.5);setTimeout(()=>{if(INF.on&&PW.cut&&state==='play')msg('Algo reventó en el centro del mapa: el generador se averió. Al amanecer la luz no volverá sola.',6)},4500)}}
+function pwLight(){pwWorkLight();const dk=1-0.93*APG.k,e=PW.lk*dk;for(const m of PW.mats)m.emissiveIntensity=e;for(const d of PW.dm)d.m.emissiveIntensity=e*d.b}
+function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.xobs=[];PW.lampM=[];PW.fixN=-1;PWL.intensity=0;PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
+// justo cuando iba a volver la luz (amanecer después de la noche 2 en adelante; la noche 2 siempre, después la mitad de las veces) el generador revienta (anfitrión)
+function pwDawnCut(){if(!CTR.on||PW.cut||INF.night<2||PW.fixN===INF.night)return;if(INF.night>2&&Math.random()>=0.5)return;pwCutSet(true)}
+function pwCutSet(on){if(PW.cut===on)return;PW.cut=on;if(on){PW.prog=0;PW.cutT=performance.now();pwBoxT(0);sfxPwFail(0.5)}}
 // amanecer con el generador averiado: sigue oscuro y Clark se queda
-function pwDawnDark(){apgSet(true,9999);INF.clark=true;holder.visible=true;msg(`Amaneció (noche ${INF.night} superada), pero la luz no volvió. Repara el generador del centro y activa la caja de luz.`,6)}
+function pwDawnDark(){apgSet(true,9999);INF.clark=true;holder.visible=true;const nw=performance.now()-PW.cutT<4000;if(nw){APG.k=0.55;sfxPwFail(1)}
+  msg(nw?`Noche ${INF.night} superada… la luz iba a volver, pero el generador del centro reventó. Repáralo y activa la caja de luz.`:`Amaneció (noche ${INF.night} superada), pero la luz no volvió. Repara el generador del centro y activa la caja de luz.`,6)}
 // vuelve la luz (alguien activó la caja). De día se va Clark; de noche la luz vuelve al amanecer
-function pwRestore(who){if(!PW.cut)return;PW.cut=false;PW.prog=0;PW.lock=null;pwBoxT(PW.bclip?PW.bclip.duration:0);
-  if(INF.ph==='col'){apgSet(false);if(MP.active&&!MP.host){INF.clark=false;holder.visible=false}else infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;
+function pwRestore(who){if(!PW.cut)return;PW.cut=false;PW.prog=0;PW.lock=null;if(!(PW.cin&&PW.cin.kind==='box'))pwBoxT(PW.bclip?PW.bclip.duration:0);if(INF.ph!=='col')PW.fixN=INF.night;
+  if(INF.ph==='col'){apgSet(false);APG.k=0;if(MP.active&&!MP.host){INF.clark=false;holder.visible=false}else infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;
     msg(who?`${who} activó la caja de luz: volvió la luz.`:'Volvió la luz.',4)}
   else msg(who?`${who} reparó la luz: volverá al amanecer.`:'Listo: la luz volverá al amanecer.',4)}
 function pwMyId(){return NET.user?NET.user.id:'yo'}
@@ -1105,11 +1130,13 @@ function pwPose(){const C=PW.cin;if(!C)return;const gen=C.kind==='gen',D=gen?GNA
     c.A[1].visible=true;place(c.A[1],fr.r,armPost(prsGeo(c,c.A[1])));if(c.A[0]){c.A[0].visible=true;place(c.A[0],fr.l,armPost(prsGeo(c,c.A[0])))}}}
 // tramos de la animación del generador: 0–1 s arrodillarse, 1–3 s quieto, 3–6,33 s reparar (vuelve a la misma pose: se repite sin salto)
 const PWG={K1:1.0,IDLE:2.0,W0:3.0,W1:GNA.T};
+// la luz vuelve justo cuando suben los interruptores (EncenderLuz: la palanca sube entre 4,03 y 4,10 s; a los 4,07 s va a medio camino, cuadro 122 a 30 fps)
+const PW_SW=4.07;
 function pwCin(dt){const C=PW.cin;if(!C)return;
   if(E.state==='caught'){pwEnd(true);return}
   C.fx=Math.max(0,C.fx-dt*2.5);if(C.txT>0)C.txT-=dt;
   if(C.kind==='box'){C.t+=dt;
-    if(!C.sw&&C.t>=4.05){C.sw=true;lvZap();sfxThump(0.3);ix({k:'pwon'});pwRestore(null)}
+    if(!C.sw&&C.t>=PW_SW){C.sw=true;lvZap();sfxThump(0.3);ix({k:'pwon'});pwRestore(null)}
     if(!C.out&&C.t>=PBA.T+0.1){C.out=true;cineFade(()=>pwEnd(false),200)}
     pwPose();return}
   if(C.st==='in'){C.t+=dt;if(C.t>=PWG.K1){C.t=PWG.IDLE;C.st='idle'}}
@@ -1127,7 +1154,7 @@ function pwCin(dt){const C=PW.cin;if(!C)return;
 function pwSay(t,s){const C=PW.cin;if(C){C.tx=t;C.txT=s}}
 // prueba de reflejos: la línea da una vuelta; hay que apretar REPARAR cuando pasa por la zona marcada
 function pwSkill(hit){const C=PW.cin;if(!C||!C.sk)return;const a=C.sk.t/C.sk.D,ok=hit&&a>=C.sk.z0&&a<=C.sk.z0+C.sk.zw;C.sk=null;
-  if(ok){sfxPwOk(false);pwSay('¡Bien!',1.2)}
+  if(ok){PW.prog=Math.min(PW.FULL,PW.prog+PW.FULL*0.1);sfxPwOk(false);pwSay('¡Bien! +10%',1.2);ix({k:'pwg',v:+PW.prog.toFixed(1)});PW.sendT=0.5}
   else{PW.prog=Math.max(0,PW.prog-15);C.fx=1;sfxPwFail(1);pwSay(hit?'¡Fallaste! La barra bajó 15 s.':'¡No reparaste a tiempo! La barra bajó 15 s.',2.2);ix({k:'pwg',v:+PW.prog.toFixed(1)});PW.sendT=0.5}}
 function pwPress(){const C=PW.cin;if(!C||C.kind!=='gen'||C.st!=='work')return;if(C.sk)pwSkill(true)}
 function pwGo(){const C=PW.cin;if(C&&C.kind==='gen'&&C.st==='idle'&&PW.prog<PW.FULL){C.st='work';C.t=PWG.W0;C.clk=0;C.wt=0}}
@@ -1143,7 +1170,9 @@ function pwEnd(abort){const C=PW.cin;if(!C)return;PW.cin=null;
   $('hud').style.visibility='';camera.fov=C.fov0||75;camera.updateProjectionMatrix();(PW.hide||[]).forEach(o=>o.visible=true);PW.hide=[];prsReset(AV.cur);$('pwUI').hidden=true;
   if(abort&&C.kind==='gen'&&E.state!=='caught')msg('Dejaste de reparar. El avance quedó guardado.',2.5)}
 // panel: barra, prueba de reflejos y botones (fuera del HUD, que se esconde en la animación)
+const PW_NEAR=12;
 function pwUI(){const C=PW.cin,ui=$('pwUI'),show=!!(C&&C.kind==='gen'&&C.st!=='in'&&C.st!=='out');if(ui.hidden===show)ui.hidden=!show;if(!show)return;
+  {const w=$('pwWarn'),nr=INF.clark&&holder.visible&&E.f===0&&E.state!=='caught'&&Math.hypot(E.x-P.x,E.z-P.z)<PW_NEAR;if(w.hidden===nr)w.hidden=!nr}
   const p=PW.prog/PW.FULL;$('pwFill').style.width=(p*100).toFixed(1)+'%';$('pwPct').textContent=Math.floor(p*100)+'%';
   $('pwGo').hidden=C.st!=='idle';$('pwHit').hidden=C.st!=='work';$('pwStop').innerHTML=C.st==='idle'?'LEVANTARSE <small>Q</small>':'DEJAR DE REPARAR <small>Q</small>';$('pwStop').hidden=C.st==='end';
   $('pwHit').classList.toggle('on',!!C.sk);
@@ -1596,7 +1625,7 @@ function levelMat(kind,maps,tint,uvScale){
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,1.25);renderer.setPixelRatio(pr);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;let shF=0;renderer.toneMappingExposure=0.85;
-const scene=new THREE.Scene();
+const scene=new THREE.Scene();setTimeout(()=>{PWL.position.set(0,-20,0);scene.add(PWL)});
 const FOGC=new THREE.Color(0x0b0904);
 scene.background=FOGC;scene.fog=new THREE.Fog(FOGC,3.5,24);
 const camera=new THREE.PerspectiveCamera(75,1,0.05,30);camera.rotation.order='YXZ';
@@ -2984,9 +3013,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 37';
+const GAME_VER='14-DIC · 38';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=37;
+const GAME_VN=38;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4631,7 +4660,7 @@ function radarUpdate(dt){const cv=RAD.c||(RAD.c=$('radar'));if(!cv)return;const 
     if(L>0.03)src.push({x:E.x,z:E.z,L,col:'255,58,48',f:E.f})}
   for(const n of notes){if(n.taken||!n.g)continue;const p=n.g.position,d=Math.hypot(p.x-P.x,p.z-P.z);let L=Math.max(0,1-d/9);if(n.f!==curF)L*=0.55;L*=0.75;
     if(L>0.04)src.push({x:p.x,z:p.z,L,col:'255,255,255',f:n.f})}
-  {const g=typeof pwBolt==='function'&&pwBolt();if(g&&(curF!==0||Math.hypot(g.x-P.x,g.z-P.z)>PW_BOLT_FAR))src.push({x:g.x,z:g.z,L:1,col:'255,210,60',f:0,bolt:true})}
+  {const g=typeof pwBolt==='function'&&pwBolt();if(g)src.push({x:g.x,z:g.z,L:1,col:'255,210,60',f:0,bolt:true})}
   for(const s_ of src){const b=Math.atan2(-(s_.x-P.x),-(s_.z-P.z));let r=b-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));const deg=-r*180/Math.PI;
     let sx=W/2+deg*pxd;const edge=sx<14||sx>W-14;sx=Math.max(14,Math.min(W-14,sx));
     if(s_.bolt){const fix=!!(PW.lock||PW.cin);x.globalAlpha=(edge?0.6:1)*(fix?0.55+0.45*Math.abs(Math.sin(RAD.ph*6)):1);x.shadowColor='rgba(255,210,60,.9)';x.shadowBlur=8;x.fillStyle='#ffd23c';boltPath(x,sx,46,26);x.fill();x.shadowBlur=0;x.globalAlpha=1;
@@ -5554,8 +5583,8 @@ function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==
   INF.t-=dt;INF.hitCd=Math.max(0,INF.hitCd-dt);
   if(INF.ph==='col'&&INF.t<=10&&!INF.warn){INF.warn=true;msg('Las luces parpadean… ya casi se van.',3)}
   const cli=MP.active&&!MP.host;if(cli)infCliPhase();
-  if(cli){}else if(INF.ph==='col'&&INF.t<=0){INF.ph='night';INF.night++;INF.t=infNightLen(INF.night);INF.warn=false;apgSet(true,INF.t+1);if(!INF.clark)infClarkIn();pwNight();msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
-  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(INF.skip){INF.skip=false;INF.warn=true;INF.t=0.05}if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
+  if(cli){}else if(INF.ph==='col'&&INF.t<=0){INF.ph='night';INF.night++;INF.t=infNightLen(INF.night);INF.warn=false;apgSet(true,INF.t+1);if(!INF.clark)infClarkIn();msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
+  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(INF.skip){INF.skip=false;INF.warn=true;INF.t=0.05}pwDawnCut();if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
   if(INF.clark&&!cli){const TG=infTarget();INF.hunt-=dt;if(INF.hunt<=0){INF.hunt=10+rng()*6;if(E.state==='wander'&&E.f===TG.f){
       // ya no va directo al jugador: elige un punto al azar CERCA (6–14 m) y deambula por ahí
       const px=tileOf(TG.x),pz=tileOf(TG.z),near=floorTiles.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14&&!fb[i]});
@@ -5575,7 +5604,7 @@ function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==
     else{o.bx=o.g.position.x;o.bz=o.g.position.z}
     if(o.fall){const tg=o.on?o.on.g.position.y+0.348*INF_CRATE_S:o.f*FH;o.vy-=9.8*dt;o.g.position.y+=o.vy*dt;if(o.g.position.y<=tg){o.g.position.y=tg;o.vy=0;o.fall=false;sfxWood(false)}}
     for(const dr of o.drs){if(dr.k!==dr.tg){dr.k+=(dr.tg?1:-1)*dt*3.2;dr.k=Math.max(0,Math.min(1,dr.k));const e2=dr.k*dr.k*(3-2*dr.k);dr.n.position.copy(dr.base).addScaledVector(dr.od,e2)}}}
-  pwLight();pwBoltTick(dt);infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
+  pwLight();infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
   for(const o of INF.bars)if(o.leaf){const tg=o.door.open?-1.75:0;o.door.a+=(tg-o.door.a)*Math.min(1,dt*6);o.leaf.rotation.y=o.door.a}
   for(const o of INF.objs)if(o.popping&&o.popping.length){for(const q of o.popping){q.pop=Math.min(1,q.pop+dt*5);const e=1+Math.sin(q.pop*Math.PI)*0.12;q.me.scale.setScalar(Math.max(0.01,q.pop)*e)}o.popping=o.popping.filter(q=>q.pop<1);if(!o.popping.length)o.popping.length=0}
   {const sh=state==='play'&&(WL.st==='hold'||WL.st==='draw'||!!(INF.place&&INF.place.chest));if($('bRot').hidden===sh)$('bRot').hidden=!sh}
