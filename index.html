@@ -169,6 +169,7 @@ body.mobile .keys{font-size:13px}
 #loadScr .lbox{z-index:1}
 /* fundido a negro (después de las cargas y entre planos de cámara) */
 #cine{position:fixed;inset:0;background:#000;pointer-events:none;z-index:29;opacity:0}
+#cineBg{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0}
 #lvBtn{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:12;font:22px/1 VT323,monospace;letter-spacing:.12em;padding:10px 18px;background:rgba(18,18,20,.72);color:var(--y,#d6d6d6);outline:1px solid rgba(214,214,214,.75);border:0;cursor:pointer;pointer-events:auto}#lvBtn small{font-size:15px;opacity:.75;margin-left:6px;border:1px solid currentColor;padding:1px 5px}#lvBtn[hidden]{display:none}body.mobile #lvBtn small{display:none}
 #radar{position:fixed;left:50%;top:58px;transform:translateX(-50%);width:min(420px,62vw);height:auto;z-index:9;pointer-events:none;opacity:.92}
 .exm{position:fixed;left:0;top:0;z-index:11;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font:16px/1.1 VT323,monospace;letter-spacing:.14em;color:#ff4a3d;text-shadow:0 0 6px rgba(255,40,30,.9),0 0 2px #000}.exm b{display:block;font-size:26px;line-height:.9}.exm.edge b{font-size:30px}
@@ -685,6 +686,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <p id="inHint"></p>
 </div>
 <div id="tapScr"><p>Toca en cualquier lugar para comenzar</p></div>
+<div id="cineBg"></div>
 <div class="ov" id="menu">
   <button class="ghost fsmini" id="fs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
   <div class="card">
@@ -1330,20 +1332,29 @@ function levelMat(kind,maps,tint,uvScale){
     #ifdef LV_WALL
     {vec3 gg=texture2D(uGrime,vec2(vWP.x+vWP.z,vWP.y*0.85)*0.21).rgb;grm=max(gg.r,gg.g);}
     grm=max(grm,(1.-smoothstep(0.,0.55,vWP.y))*0.7);
+    #ifdef LV_CLEAN
+    diffuseColor.rgb*=mix(0.86,1.,smoothstep(${H.toFixed(2)},${(H-0.5).toFixed(2)},vWP.y));
+    if(vWP.y<0.13&&vWN.y<0.5)diffuseColor.rgb=vec3(.80,.77,.71);
+    #else
     diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.53,.34),clamp(grm*0.85,0.,1.));
     diffuseColor.rgb*=mix(0.72,1.,smoothstep(${H.toFixed(2)},${(H-0.5).toFixed(2)},vWP.y));
     if(vWP.y<0.09&&vWN.y<0.5)diffuseColor.rgb=vec3(.13,.1,.06);
     #endif
+    #endif
     #ifdef LV_FLOOR
     grm=smoothstep(0.25,0.85,texture2D(uGrime,vWP.xz*0.085).r);
+    #ifndef LV_CLEAN
     diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.36,.2),grm);
+    #endif
     #endif
     #ifdef LV_CEIL
     grm=smoothstep(0.35,0.9,texture2D(uGrime,vWP.xz*0.12+0.37).r);
+    #ifndef LV_CLEAN
     diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.5,.3),grm);
+    #endif
     #endif`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    #ifdef LV_FLOOR
+    #if defined(LV_FLOOR)&&!defined(LV_CLEAN)
     roughnessFactor=mix(roughnessFactor,0.22,grm);
     #endif
     #ifdef LV_WALL
@@ -2492,7 +2503,7 @@ function newGame(){
   signMat.map=signShut;$('notes').textContent='PALANCAS 0/'+NOTES;
   if(infMode())infStart();else infStop();
 }
-function start(){
+function start(){try{menuLook(false)}catch(e){}
   initAudio();
   if((state==='menu'||state==='over')&&!TEST)setTimeout(voxGame,1600);
   if((state==='menu'||state==='over')&&!MP.active&&!TEST){CHUNKS_ACTIVE=GM==='inf'?null:chunkList();CHUNK_SINGLE=false}
@@ -2732,9 +2743,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 29';
+const GAME_VER='14-DIC · 30';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=29;
+const GAME_VN=30;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3325,7 +3336,10 @@ function hubPMCam(){const M=hubM(),now=performance.now()/1000,R=k=>M===PM?PM.hub
   pmPlace(M);if(M===PM){PM.act.time=M.hw[0]+at;PM.mix.update(0)}else pzPose(M.hw[0]+at,now);M.g.updateMatrixWorld(true);
   const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();M.hubCams[HPM.shot].matrixWorld.decompose(p,q,sc);
   const f=pmCamSafe(p,q,30,M);camera.position.copy(p);camera.quaternion.copy(q);pmSetFov(f);
-  const fo=Math.max(0,1-t/HPM_FADE,1-(D-t)/HPM_FADE);if(!fading&&(HUB.on&&$('cfg').hidden&&$('prof').hidden||MS.mode==='intro'&&!$('menu').hidden)){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}}
+  const fo=Math.max(0,1-t/HPM_FADE,1-(D-t)/HPM_FADE);
+  // en el menú de ingreso el fundido va detrás del menú (los botones y textos no se oscurecen)
+  if(MS.mode==='intro'&&!HUB.on&&!$('menu').hidden){$('cineBg').style.opacity=Math.min(1,fo).toFixed(3);if(!fading&&$('cine').style.opacity!=='0'){$('cine').style.transition='none';$('cine').style.opacity=0}}
+  else if(!fading&&HUB.on&&$('cfg').hidden&&$('prof').hidden){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}}
 function hubPMBody(dt){const M=hubM(),O=M===PM?PZ:PM;if(O.g)O.g.visible=false;if(!HPM.t0)HPM.t0=performance.now();M.g.visible=true;pmPlace(M);
   const tt=(performance.now()-HPM.t0)/1000;if(M===PM)pmIdle(tt,dt,HPM.st,false);else pzPose(PZ.T+1,performance.now()/1000,HPM.st,dt);M.g.updateMatrixWorld(true)}
 function cinCh(){if(INSP.on)return INSP.kind==='char'?INSP.id:null;if($('shop').hidden||!SHOP.open)return null;const it=shItem(SHOP.open);return it&&it.k==='pack'?it.o.cid:null}
@@ -5694,15 +5708,22 @@ const LB_MH={mh1:'What are you looking for?',mh2:'What do you need today?',mh3:'
 function lbTalkHello(){const k=lbHello?voxPick('mwHello',['mh1','mh3']):'mh2';lbHello=true;lbVoice(k,LB_MH[k])}
 function lbTalkOpen(){if(LB.talk||!LB.mw)return;LB.talk={mode:'main',t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos();lbTalkHello()}
 function lbTalkClose(quiet){if(!LB.talk)return;LB.talk=null;$('lbTalk').hidden=true;$('hub').classList.remove('talk')}
-function lbTalkUI(){const T=LB.talk;if(!T)return;const O=$('lbTalkOpt'),tx=$('lbTalkTxt');O.innerHTML='';
+function lbTalkUI(){const T=LB.talk;if(!T)return;const O=$('lbTalkOpt'),tx=$('lbTalkTxt');O.innerHTML='';O.classList.remove('say');
   const cn=$('lbTalkCoin');if(cn){const im=cn.querySelector('img');if(im&&!im.getAttribute('src'))im.src=ICONS.coin;const nb=cn.querySelector('b');if(nb)nb.textContent=(PROF.coins||0).toLocaleString('es-CL')}
   const btn=(ic,t,sub,f,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.innerHTML='<span class="oi">'+ic+'</span><span class="ot"><b></b>'+(sub?'<small></small>':'')+'</span>';
     b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=e=>{if(performance.now()-(T.t0||0)<400)return;f(e)};O.appendChild(b);return b};
   if(T.mode==='main'){tx.textContent=T.a||'¿Qué necesitas?';
     btn('<img src="'+ICONS.shop+'" alt="">','COMPRAR','Paquetes, personajes y animaciones',()=>{lbTalkClose();openShop()},'big');
     btn('?','HACER PREGUNTAS','Dudas sobre el juego',()=>{T.mode='ask';T.a='';lbTalkUI()},'big');btn('✕','ADIÓS','',()=>lbTalkClose(),'dim')}
-  else{tx.textContent=T.a||'Elige una pregunta.';MORROW.Q.forEach(o=>{btn('?',o.q,'',()=>{T.a=o.a;lbTalkUI();lbVoice(o.v,'')})});btn('◂','VOLVER','',()=>{T.mode='main';T.a='';lbTalkUI()},'dim')}
+  else if(T.say){tx.textContent=T.a;O.classList.add('say')}
+  else{tx.textContent='Elige una pregunta.';MORROW.Q.forEach(o=>{btn('?',o.q,'',()=>lbAsk(T,o))});btn('◂','VOLVER','',()=>{T.mode='main';T.a='';lbTalkUI()},'dim')}
   const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
+// pregunta a Morrow: se ve solo su respuesta mientras habla (las preguntas y VOLVER se esconden); al terminar vuelven
+function lbAsk(T,o){const id=(T.sayId||0)+1;T.sayId=id;T.say=true;T.a=o.a;lbTalkUI();
+  const done=()=>{if(LB.talk!==T||T.sayId!==id||!T.say)return;T.say=false;T.a='';lbTalkUI()};
+  // si la voz no carga, se espera lo que toma leer la respuesta
+  const rd=Math.max(2500,Math.min(9000,o.a.length*55));let tm=setTimeout(done,rd+4000);
+  if(!lbVoice(o.v,'',1,d=>{clearTimeout(tm);tm=setTimeout(done,Math.max(d*1000+500,1800))})){clearTimeout(tm);setTimeout(done,rd)}}
 function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scr')lbScrJoin(LB.scrHov)}
 /* ---------- Sala de partidas (v26) ----------
    Por la abertura de la pared izquierda se pasa a una sala pequeña con 2 cuartos. Al llegar a la entrada de un cuarto
@@ -5824,11 +5845,12 @@ function lbCubUI(){const c=LB.cub,P=$('lbRoomP');$('hub').classList.toggle('cub'
     if(!c.go)bt(acts(),'SALIR',lbCubLeave,'dim')}
   const f=B.querySelector('button.go')||B.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
 /* --- pantalla en la pared: partidas ya iniciadas para unirse (con la misma votación de siempre) --- */
-const LB_SCR={x:LBW-0.03,y:1.45,z:0.4,w:1.9,h:1.07,rows:5,r0:118,rh:74};
+// v30: en la sala de partidas (JUGAR), en la pared larga del lado +z, entre la pared de la entrada y la de los cuartos
+const LB_SCR={x:(LBH_X0+LBH_X1)/2,y:1.45,z:LBH_Z1-0.03,w:1.9,h:1.07,rows:5,r0:118,rh:74};
 function lbScrMake(){const S=LB.scene,s=LB_SCR,sc=LB.scr=lbCanvas(1024,576);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(s.w,s.h),new THREE.MeshBasicMaterial({map:sc.t,toneMapped:false,color:0xd9d9d9}));m.position.set(s.x,s.y,s.z);m.rotation.y=-Math.PI/2;S.add(m);
-  lbBox(LBW-0.025,s.y-s.h/2-0.05,s.z-s.w/2-0.05,LBW,s.y+s.h/2+0.05,s.z+s.w/2+0.05,LB.M.glow||LB.M.lamp);
-  lbBox(LBW-0.028,s.y-s.h/2-0.035,s.z-s.w/2-0.035,LBW-0.026,s.y+s.h/2+0.035,s.z+s.w/2+0.035,new THREE.MeshBasicMaterial({color:0x0b0b0c}));lbScrRows()}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(s.w,s.h),new THREE.MeshBasicMaterial({map:sc.t,toneMapped:false,color:0xd9d9d9}));m.position.set(s.x,s.y,s.z);m.rotation.y=Math.PI;S.add(m);
+  lbBox(s.x-s.w/2-0.05,s.y-s.h/2-0.05,LBH_Z1-0.025,s.x+s.w/2+0.05,s.y+s.h/2+0.05,LBH_Z1,LB.M.glow||LB.M.lamp);
+  lbBox(s.x-s.w/2-0.035,s.y-s.h/2-0.035,LBH_Z1-0.028,s.x+s.w/2+0.035,s.y+s.h/2+0.035,LBH_Z1-0.026,new THREE.MeshBasicMaterial({color:0x0b0b0c}));lbScrRows()}
 function lbScrRows(){LB.scrRows=(LB.rooms||[]).filter(r=>r.started).slice(0,LB_SCR.rows);lbScrDraw()}
 function lbScrDraw(){const sc=LB.scr;if(!sc)return;const g=sc.g,W=1024,s=LB_SCR;
   g.fillStyle='#101113';g.fillRect(0,0,W,576);g.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<576;y+=4)g.fillRect(0,y,W,1);
@@ -5846,8 +5868,9 @@ function lbScrDraw(){const sc=LB.scr;if(!sc)return;const g=sc.g,W=1024,s=LB_SCR;
 const _ls1=new THREE.Vector3(),_ls2=new THREE.Vector3();
 // dónde toca en la pantalla un rayo desde la cámara (ndc: -1..1); null si no le apunta
 function lbScrHit(nx,ny){if(!LB.scr)return null;const s=LB_SCR;camera.updateMatrixWorld();_ls1.copy(camera.position);_ls2.set(nx,ny,0.5).unproject(camera).sub(_ls1);
-  if(_ls2.x<=1e-4)return null;const t=(s.x-_ls1.x)/_ls2.x,y=_ls1.y+_ls2.y*t,z=_ls1.z+_ls2.z*t,d=t*Math.hypot(_ls2.x,_ls2.y,_ls2.z);
-  const u=(z-(s.z-s.w/2))/s.w,v=(s.y+s.h/2-y)/s.h;if(u<0||u>1||v<0||v>1||d>6)return null;
+  // solo desde dentro de la sala de partidas (no a través de la pared)
+  if(_ls1.x>LBH_X1||_ls2.z<=1e-4)return null;const t=(s.z-_ls1.z)/_ls2.z,y=_ls1.y+_ls2.y*t,x=_ls1.x+_ls2.x*t,d=t*Math.hypot(_ls2.x,_ls2.y,_ls2.z);
+  const u=(s.x+s.w/2-x)/s.w,v=(s.y+s.h/2-y)/s.h;if(u<0||u>1||v<0||v>1||d>6)return null;
   const py=v*576,k=Math.floor((py-s.r0)/s.rh);return {u,v,row:k>=0&&k<(LB.scrRows||[]).length&&py-s.r0-k*s.rh<s.rh-10?k:-1}}
 function lbScrAim(){let k=-1;if(lbInputOK()){const h=lbScrHit(0,0);if(h)k=h.row}if(k!==LB.scrHov){LB.scrHov=k;lbScrDraw()}}
 function lbClick(nx,ny){const h=lbScrHit(nx,ny);if(h&&h.row>=0)lbScrJoin(h.row)}
@@ -5925,7 +5948,7 @@ addEventListener('keydown',e=>{if(!LB.act)return;
   if(LB.cub){if(e.code==='Escape'&&!e.repeat){lbCubLeave();return}
     if(e.code==='ArrowDown'||e.code==='ArrowUp'){const bs=[...$('lbRoomP').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.code==='ArrowDown'?1:bs.length-1))%bs.length];if(n){e.preventDefault();n.focus()}}return}
   if(LB.talk&&(e.code==='ArrowDown'||e.code==='ArrowUp')){const bs=[...$('lbTalkOpt').querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.code==='ArrowDown'?1:bs.length-1))%bs.length];if(n){e.preventDefault();n.focus()}return}
-  if(e.repeat)return;if(e.code==='Escape'&&LB.talk){lbTalkClose();return}
+  if(e.repeat)return;if(e.code==='Escape'&&LB.talk){if(LB.talk.say){LB.talk.say=false;LB.talk.a='';lbTalkUI();return}lbTalkClose();return}
   if((e.code==='KeyE'||e.code==='Enter')&&!(e.target&&/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))){if(LB.near&&lbInputOK()){e.preventDefault();lbAct()}}});
 cv.addEventListener('mousedown',e=>{if(lbInputOK()&&e.button===0)LB.drag={x:e.clientX,y:e.clientY,m:0,t:performance.now()}});
 addEventListener('mousemove',e=>{const d=LB.drag;if(!d)return;if(!lbInputOK()){LB.drag=null;return}d.m+=Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y);lbLook(e.clientX-d.x,e.clientY-d.y);d.x=e.clientX;d.y=e.clientY});
@@ -5947,7 +5970,24 @@ function lbKnob(){const j=LB.joy,k=$('lbJoy').firstElementChild;if(!j){k.style.t
 $('lbAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
 $('lbAct').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();lbAct()});
 
+/* menú de ingreso (v30): el mismo lugar de siempre, pero con las paredes, el piso y el techo de la sala del menú (más oficina que backroom).
+   Se cambian las texturas de los materiales del nivel solo mientras se ve el menú de ingreso; al jugar vuelven las de siempre. */
+const MLOOK={on:false,save:null};
+// texturas de la sala del menú para el ingreso (se cargan aunque la sala aún no se haya armado)
+function mlMats(){if(MLOOK.M)return MLOOK.M;const V=$('lobbyTex').textContent.trim(),T=k=>'assets/lobby/'+k+'.jpg?v='+V;
+  const mk=(d,n,ns)=>({map:lbTex(T(d),true),normalMap:lbTex(T(n)),normalScale:new THREE.Vector2(ns,ns)});
+  return MLOOK.M={wall:mk('wall_d','wall_n',0.7),wood:mk('wood_d','wood_n',1),ceil:mk('ceil_d','ceil_n',0.8)}}
+const mlOK=t=>!!(t&&t.image&&(t.image.naturalWidth||t.image.width));
+function menuLook(on){if(on===MLOOK.on)return;let M=null;
+  if(on){M=mlMats();if(!['wall','wood','ceil'].every(k=>mlOK(M[k].map)&&mlOK(M[k].normalMap)))return}MLOOK.on=on;
+  const list=[...WALLM.map(m=>[m,M&&M.wall,2.2,0.95]),[FLOORM,M&&M.wood,1.6,0.78],[CEILM,M&&M.ceil,2.0,0.95]];
+  if(on){MLOOK.save=list.map(([m])=>({m,map:m.map,n:m.normalMap,r:m.roughnessMap,c:m.color.getHex(),s:m.defines.LV_S,ro:m.roughness,ns:m.normalScale.clone()}));
+    for(const [m,src,sc,ro] of list){m.map=src.map;m.normalMap=src.normalMap;m.roughnessMap=null;m.roughness=ro;m.color.setHex(0xffffff);m.normalScale.copy(src.normalScale);
+      m.defines.LV_S=sc.toFixed(3);m.defines.LV_CLEAN='';m.needsUpdate=true}}
+  else for(const o of MLOOK.save||[]){const m=o.m;m.map=o.map;m.normalMap=o.n;m.roughnessMap=o.r;m.color.setHex(o.c);m.roughness=o.ro;m.normalScale.copy(o.ns);m.defines.LV_S=o.s;delete m.defines.LV_CLEAN;m.needsUpdate=true}}
 function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=0}
+  {const intro=state==='menu'&&MS.mode==='intro'&&!MP.active&&!TEST&&!HUB.on;try{menuLook(intro)}catch(e){}
+   if(!(intro&&!$('menu').hidden)){const b=$('cineBg');if(b&&b.style.opacity!=='0')b.style.opacity='0'}}
   requestAnimationFrame(loop);
   const dt=Math.min(clock.getDelta(),0.05);
   if(state==='play'){
