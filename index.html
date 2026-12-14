@@ -2926,9 +2926,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 32';
+const GAME_VER='14-DIC · 33';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=32;
+const GAME_VN=33;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -5881,7 +5881,9 @@ LB.sayUntil=0;let lbSayT=0;
 function lbSpeaking(){return performance.now()<LB.sayUntil}
 function lbSayMark(ms){LB.sayUntil=performance.now()+ms;clearTimeout(lbSayT);document.querySelectorAll('#shop .shc.sel').forEach(x=>x.classList.add('wait'));
   lbSayT=setTimeout(()=>{LB.sayUntil=0;document.querySelectorAll('#shop .shc.wait').forEach(x=>x.classList.remove('wait'))},ms)}
-function lbShopSay(it){if(!HUB.on)return;const mw=(it.k==='pack'&&it.o.cid==='mewtty')||(it.k==='char'&&it.o.id==='mewtty');let k,sub,rate;
+// sin voz para Jvyn, Zyra ni la sujeción táctica (agarre táctico): Morrow no comenta y el producto se ve al tiro
+function lbShopMute(it){const o=it.o||{};return (it.k==='pack'&&(o.id==='jvyn'||o.id==='zyra'))||(it.k==='char'&&(o.id==='tsd'||o.id==='zyra'))||(it.k==='anim'&&o.id==='tactica')}
+function lbShopSay(it){if(!HUB.on)return;if(lbShopMute(it)){lbSayMark(0);return}const mw=(it.k==='pack'&&it.o.cid==='mewtty')||(it.k==='char'&&it.o.id==='mewtty');let k,sub,rate;
   if(mw){k=voxPick('mwMewtty',['mm1','mm2']);sub=LB_MM[k];rate=1}
   else{k=it.k==='pack'?voxPick('mwShopA',['mc1','ms1']):voxPick('mwShopB',['mp1x','ms1']);const q=MORROW.Q.find(o=>o.v===k);sub=q?q.a:'';rate=0.93+Math.random()*0.14}
   // mientras carga la voz se espera hasta 4 s; cuando se sabe cuánto dura, se espera justo eso
