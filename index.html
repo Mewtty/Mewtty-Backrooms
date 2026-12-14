@@ -351,6 +351,22 @@ body.mobile #cls .cli{min-height:36px;font-size:17px}body.mobile #cls .clcard p{
 #m2[hidden]{display:none}#m2 .mh{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(214,214,214,.16);cursor:move;touch-action:none;font-size:20px;letter-spacing:.08em}
 #m2 .mh span{flex:1}#m2 .mb{padding:10px;display:grid;gap:8px;font-size:19px}#m2 .mb .prow{display:flex;gap:6px}#m2 input{flex:1;min-width:0;font:20px VT323,monospace;background:#0e0e10;color:var(--ink);border:1px solid rgba(236,236,236,.35);padding:5px 8px}
 #m2 button.pb{font:19px/1 VT323,monospace;min-height:36px;padding:4px 10px}#m2Msg{min-height:20px;color:var(--y)}
+/* /Mewtty4: menú de admin en la partida */
+#m4{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:60;width:min(94vw,360px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#m4 .mh{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(214,214,214,.16);font-size:20px;letter-spacing:.08em}
+#m4 .mh span{flex:1}
+#m4 .mb{padding:10px;display:grid;gap:8px;font-size:19px}
+#m4Items{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#m4Items button{font:16px/1.1 VT323,monospace;min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#m4Items button b{font-size:22px;font-weight:normal}
+#m4Items button.sel{outline:2px solid var(--y);background:rgba(243,231,168,.18)}
+#m4 .prow{display:flex;gap:6px;align-items:center}
+#m4 .prow button{font:22px/1 VT323,monospace;min-height:40px;min-width:44px;padding:4px 10px}
+#m4 .prow .pb{flex:1;font-size:19px}
+#m4Qty{min-width:36px;text-align:center;font-size:24px}
+#m4Skip{font:19px/1 VT323,monospace;min-height:42px}
+#m4Msg{min-height:20px;color:var(--y)}
+#bMod[hidden]{display:none}
 
 #hubTitle{position:absolute;right:16px;top:12px;font-size:24px;letter-spacing:.12em;color:var(--y);opacity:.85;pointer-events:none}
 .hcol{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:12px;width:min(28vw,250px)}
@@ -558,7 +574,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="rvAmmo" hidden><div id="rvCyl"><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="rvRes">+3</b></div><div id="rvCh" hidden></div>
   <div id="tl"><div id="notes">PALANCAS 0/5</div><div id="infMat" hidden></div><div id="stam"><i></i></div><div id="phBar" hidden><span>FLASH</span><b><i id="phBarI"></i></b></div><div id="nvBar" hidden><span>VISIÓN</span><b><i id="nvBarI"></i></b></div><div id="snBar" hidden><span>SENSOR</span><b><i id="snBarI"></i></b></div><div id="knBar" class="hb" hidden><span>NAVAJA</span><b><i id="knBarI"></i></b></div><div id="noBar" class="hb"><span>RUIDO</span><b><i id="noBarI"></i></b></div><div id="anBar" class="hb"><span>ANSIEDAD</span><b><i id="anBarI"></i></b></div><div id="huBar" class="hb" hidden><span>HAMBRE</span><b><i id="huBarI"></i></b></div><div id="thBar" class="hb" hidden><span>SED</span><b><i id="thBarI"></i></b></div></div>
   <div id="tr"><div id="rec">● REC</div><div id="time">00:00:00</div></div>
-  <div id="topc"><button id="bAdj" class="sq" title="Configuración" aria-label="Configuración">⚙</button><button id="bChat" class="sq" title="Chat" aria-label="Chat">💬</button><button id="bFs" class="sq" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
+  <div id="topc"><button id="bAdj" class="sq" title="Configuración" aria-label="Configuración">⚙</button><button id="bChat" class="sq" title="Chat" aria-label="Chat">💬</button><button id="bMod" class="sq" title="Menú de admin" aria-label="Menú de admin" hidden>🛠</button><button id="bFs" class="sq" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
   <canvas id="radar" width="420" height="78"></canvas><div id="exitInd"></div><button id="lvBtn" hidden>✋ INTERACTUAR <small>E</small></button><button id="infBtn" hidden></button><div id="tbL"></div><div id="dragG" hidden></div><button id="bRot" class="ib" hidden>↻ GIRAR <small>R</small></button><div id="wlUI" hidden><button id="wlT">✋ TOMAR <small>T</small></button><button id="wlR">↻ GIRAR <small>R</small></button><button id="wlU">▲ SUBIR <small>X</small></button><button id="wlD">▼ BAJAR <small>Z</small></button></div><button id="bHit" class="ib" hidden>GOLPEAR</button><button id="bPlace" class="ib" hidden>COLOCAR</button><button id="bCancel" class="ib" hidden>✕</button><button id="bSnap" class="ib" hidden>🧲 ACOPLAR: SÍ</button><div id="barHP" hidden></div><div id="powLv" hidden></div><div id="oldVer" hidden><div><b>HAY UNA VERSIÓN NUEVA</b><p>Esta versión del juego ya no sirve para jugar en línea. Recarga para usar la nueva.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">RECARGAR</button></div></div><div id="hot" hidden><button class="hs"></button><button class="hs"></button><button class="hs"></button><button class="hs"></button><button id="bBag">🎒<span>MOCHILA</span></button></div><div id="bag" hidden><div class="bh">MOCHILA <span id="bagAct" hidden><button id="bMv">↔ MOVER</button><button id="bDrop">⬇ SOLTAR</button></span><button id="bagX">✕</button></div><div class="bagC"><div class="bagA"><div id="bagM"></div><div id="bagG"></div><p class="bt">Toca un objeto para pasarlo a la barra rápida (y uno de la barra para guardarlo). Arrástralos para cambiarlos de lugar; si los sueltas fuera de la mochila, los botas al piso.</p></div><div class="bagB"><div id="chS" hidden><p class="lb">🧰 COFRE <button id="chSort">⇅ ORDENAR</button></p><div id="chG"></div><p class="bt">Toca o arrastra para guardar y sacar.</p></div><p class="lb">CONSTRUIR</p><button class="bldI" id="bldCh"><b>COFRE DE MADERA</b><span>6 MADERA</span><small>Guarda hasta 12 cosas. Queda delante de ti.</small></button><div id="bldRvW" hidden><p class="lb">FABRICAR</p><button class="bldI" id="bldRv"><b>3 BALAS DE REVÓLVER</b><span>1 USO DEL TARRO DE PÓLVORA + 1 METAL</span><small id="bldRvS">Van a la mano izquierda (hasta 6).</small></button></div><p class="lb">CONSTRUIR BARRICADA</p><div id="bldL"></div><p class="bt">Pones el plano azul y lo armas pieza por pieza: cada pieza gasta 1 de madera (o de metal).</p></div></div></div><div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bFree" class="rd" aria-label="Cámara libre" hidden>🔓<span>LIBRE</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bSn" class="rd" aria-label="Sensor" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.3"/></svg><small>SENSOR</small></button><button id="bSnFix" class="rd" aria-label="Arreglar" hidden disabled><small>ARREGLAR</small></button><button id="bNV" class="rd" aria-label="Visión nocturna" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><ellipse cx="12" cy="12" rx="1.6" ry="4"/></svg><span>VISIÓN</span></button><button id="bKn" class="rd" aria-label="Karambit" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a3 3 0 1 1 3-3l8-11c-1 6-4 9-8 11"/></svg><span>NAVAJA</span></button><button id="bStab" class="rd" aria-label="Apuñalar" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 18 6M14 4l6 6"/></svg><span>APUÑALAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bAim" class="rd" aria-label="Apuntar" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>APUNTAR</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button><button id="bRv" class="rd" aria-label="Revólver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l2 2v2H11l-1 2H8l-1 5H4l1-6-2-1z"/><circle cx="12" cy="10" r="1"/></svg><span>REVÓLVER</span></button><button id="bRvAim" class="rd" aria-label="Apuntar revólver" hidden><span>APUNTAR</span></button><button id="bRvFire" class="rd" aria-label="Disparar (mantener)" hidden><span>DISPARAR</span><small>MANTÉN</small></button><button id="bRvRl" class="rd" aria-label="Recargar" hidden><span>RECARGAR</span></button></div>
   <div id="dot"></div>
   <div id="msg"></div>
@@ -663,6 +679,16 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
     <div class="prow"><input id="m2amt" type="number" min="1" max="1000000" value="100" aria-label="Cantidad"><button class="pb" id="m2get">OBTENER</button></div>
     <div class="prow"><input id="m2to" placeholder="@usuario" autocomplete="off" spellcheck="false" aria-label="Usuario"><button class="pb" id="m2give">DAR</button></div>
     <div id="m2Msg"></div>
+  </div>
+</div>
+<div id="m4" hidden>
+  <div class="mh"><span>🛠 MENÚ DE ADMIN</span><button class="sq" id="m4x" aria-label="Cerrar">✕</button></div>
+  <div class="mb">
+    <div>Darte objetos del mapa</div>
+    <div id="m4Items"></div>
+    <div class="prow"><button id="m4Less" aria-label="Menos">−</button><b id="m4Qty">1</b><button id="m4More" aria-label="Más">+</button><button class="pb" id="m4Give">DARME</button></div>
+    <button id="m4Skip">PASAR A LA SIGUIENTE NOCHE</button>
+    <div id="m4Msg"></div>
   </div>
 </div>
 <div id="cls" hidden>
@@ -979,6 +1005,16 @@ async function loadPower(){
   if(INF.on&&infRoot)pwBuild()}
 function pwBoxT(t){if(!PW.bact)return;PW.bact.time=Math.max(0,Math.min(PW.bclip.duration,t));PW.bmix.update(0)}
 // generador, caja de luz y manchas de sangre (las manchas salen de la semilla: todos ven las mismas)
+// signo de electricidad (rayo): flota sobre el generador mientras está averiado; si estás lejos (o en otro piso) sale arriba, en el radar de sonidos
+function boltPath(x,cx,cy,h){const k=h/24;x.beginPath();[[2,-12],[-7,2],[-1,2],[-3,12],[7,-3],[1,-3],[4,-12]].forEach(([a,b],i)=>i?x.lineTo(cx+a*k,cy+b*k):x.moveTo(cx+a*k,cy+b*k));x.closePath()}
+let BOLT_T=null;function boltTex(){if(BOLT_T)return BOLT_T;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.shadowColor='rgba(255,214,60,.95)';x.shadowBlur=22;x.fillStyle='#ffd23c';boltPath(x,64,64,100);x.fill();x.shadowBlur=0;x.lineWidth=4;x.strokeStyle='#fff6c8';x.stroke();
+  BOLT_T=new THREE.CanvasTexture(c);BOLT_T.colorSpace=THREE.SRGBColorSpace;return BOLT_T}
+const PW_BOLT_FAR=14;
+function pwBoltOn(){return CTR.on&&INF.on&&PW.cut&&!!PW.gg}
+function pwBoltTick(dt){const b=PW.bolt;if(!b)return;const on=pwBoltOn()&&curF===0;b.visible=on;if(!on)return;
+  const fix=!!(PW.lock||PW.cin),t=performance.now()/1000;b.position.y=PW.boltY+Math.sin(t*2)*0.06;b.material.opacity=fix?0.55+0.45*Math.abs(Math.sin(t*6)):0.9;b.scale.setScalar(fix?0.5+0.05*Math.sin(t*6):0.5)}
+function pwBolt(){return pwBoltOn()?PW.gg.position:null}
 function pwBuild(){if(!infRoot||!CTR.on)return;if(PW.root&&PW.root.parent)PW.root.parent.remove(PW.root);
   const F=FLD[0];if(PW.box){const j=F.obs.indexOf(PW.box);if(j>=0)F.obs.splice(j,1);PW.box=null}
   const R=new THREE.Group();PW.root=R;infRoot.add(R);PW.mats=[];PW.dm=[];const c=CTR.c,RR=CTR.R,k=GNA.k;
@@ -990,6 +1026,7 @@ function pwBuild(){if(!infRoot||!CTR.on)return;if(PW.root&&PW.root.parent)PW.roo
   if(PW.bm){const m=PW.bm.clone(true);m.scale.setScalar(k);bg.add(m);PW.mats.push(...infMats(m));
     if(PW.bclip){PW.bmix=new THREE.AnimationMixer(m);PW.bact=PW.bmix.clipAction(PW.bclip);PW.bact.play();PW.bact.paused=true;pwBoxT(PW.cut?0:PW.bclip.duration)}}
   {const o={f:0,cx:c,cz:c};infLight(o);PW.lk=o.lk}
+  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:boltTex(),transparent:true,depthWrite:false,fog:false,toneMapped:false}));const y=PW.box?PW.box.y1+0.55:1.9;sp.position.set(gg.position.x,y,gg.position.z);sp.scale.setScalar(0.5);sp.renderOrder=5;sp.visible=false;R.add(sp);PW.bolt=sp;PW.boltY=y}
   if(PW.tex)pwBlood(R);pwLight()}
 // celdas del atlas (4×4, en el orden de los archivos 17,24,25,26,29,44,45,46,74,79,80,86,90,101,131,132): ancho y alto relativos de cada mancha
 const BLD=[[.395,1],[.371,1],[.996,.798],[.625,1],[.996,.863],[.714,1],[.665,1],[1,.831],[.685,1],[.649,1],[1,.956],[.823,1],[.69,1],[.625,1],[.653,1],[.738,1]];
@@ -1016,7 +1053,7 @@ function pwBlood(R){let s=(INF.sd^0x51a7)|0;const rn=()=>{s=s+0x6D2B79F5|0;let t
       me.rotateZ((rn()-0.5)*0.6);R.add(me);ok=true}}}
 // brillo: la luz del lugar, que se va en el apagón (como los muebles)
 function pwLight(){const dk=1-0.93*APG.k,e=PW.lk*dk;for(const m of PW.mats)m.emissiveIntensity=e;for(const d of PW.dm)d.m.emissiveIntensity=e*d.b}
-function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
+function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.bolt=null;PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
 // noche 2 en adelante (anfitrión): el generador se avería; la noche 2 siempre, después la mitad de las veces
 function pwNight(){if(!CTR.on||PW.cut||INF.night<2)return;if(INF.night>2&&Math.random()>=0.5)return;pwCutSet(true)}
 function pwCutSet(on){if(PW.cut===on)return;PW.cut=on;if(on){PW.prog=0;pwBoxT(0);sfxPwFail(0.5);setTimeout(()=>{if(INF.on&&PW.cut&&state==='play')msg('Algo reventó en el centro del mapa: el generador se averió. Al amanecer la luz no volverá sola.',6)},4500)}}
@@ -2636,6 +2673,25 @@ function profLogout(){PROF.offs.forEach(f=>f());PROF.offs=[];PROF.u='';PROF.admi
 setTimeout(profUI,0);
 /* /Mewtty2: menú flotante para obtener MewCoins o dárselas a otro jugador por su @ (Firebase solo lo permite a los administradores) */
 function m2Msg(t){$('m2Msg').textContent=t}
+/* /Mewtty4: menú de admin en la partida (Supervivencia): darse objetos del mapa y pasar a la siguiente noche */
+const M4={sel:'wood',n:1};
+function m4Msg(t){$('m4Msg').textContent=t||''}
+function m4Draw(){const L=$('m4Items');if(!L.childElementCount){for(const id in ITEMS){const b=document.createElement('button');b.dataset.id=id;b.innerHTML='<b>'+ITEMS[id].ic+'</b>'+ITEMS[id].n;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();M4.sel=id;M4.n=Math.min(M4.n,m4Max());m4Draw()});L.appendChild(b)}}
+  L.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.id===M4.sel));$('m4Qty').textContent=M4.n}
+function m4Max(){return M4.sel==='wood'||M4.sel==='metal'?20:5}
+function openM4(){if(!isAdmin())return;if(state!=='play'&&state!=='pause'||!INF.on){chatSys('El menú de admin se abre dentro de una partida de Supervivencia.');return}
+  closeChat();if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}$('m4').hidden=false;m4Draw();
+  m4Msg(MP.active&&!MP.host?'En línea, pasar la noche solo lo puede hacer el anfitrión.':'')}
+function closeM4(){$('m4').hidden=true}
+function m4Give(){if(!INF.on){m4Msg('No estás en una partida.');return}const id=M4.sel,it=ITEMS[id];let left=M4.n;
+  if(id==='crowbar'){while(left>0&&invAdd(id))left--}else left=invGive(id,M4.n,true);
+  const got=M4.n-left;m4Msg(got?`Te diste ${got} × ${it.n}.`+(left?` No cupieron ${left}.`:''):'No te cabe: tu inventario está lleno.')}
+function m4Skip(){if(!INF.on||state!=='play'&&state!=='pause'){m4Msg('No estás en una partida.');return}
+  if(MP.active&&!MP.host){m4Msg('En línea, pasar la noche solo lo puede hacer el anfitrión de la partida.');return}
+  INF.warn=true;if(INF.ph==='col'){INF.t=0.01;m4Msg('Empieza la noche '+(INF.night+1)+'.')}else{INF.skip=true;INF.t=0.01;m4Msg('Se acaba la noche '+INF.night+' y empieza la '+(INF.night+1)+'.')}}
+setTimeout(()=>{tap('m4x',closeM4);tap('m4Less',()=>{M4.n=Math.max(1,M4.n-1);m4Draw()});tap('m4More',()=>{M4.n=Math.min(m4Max(),M4.n+1);m4Draw()});tap('m4Give',m4Give);tap('m4Skip',m4Skip);tap('bMod',()=>{if($('m4').hidden)openM4();else closeM4()});
+  ['pointerdown','touchstart','mousedown'].forEach(ev=>$('m4').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))});
 function openM2(){if(!isAdmin())return;$('m2').hidden=false;m2Msg(NET.user?'Solo los administradores pueden dar u obtener.':'Sin cuenta: las monedas son solo de este navegador.');profUI()}
 $('m2x').onclick=()=>{$('m2').hidden=true};
 const m2Amt=()=>{const n=Math.floor(+$('m2amt').value);if(!(n>0&&n<=1e6))throw new Error('Cantidad entre 1 y 1.000.000.');return n};
@@ -2928,9 +2984,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 36';
+const GAME_VER='14-DIC · 37';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=36;
+const GAME_VN=37;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3005,6 +3061,7 @@ const CMDS={
     pendingAdj=true;chatSys('Se abrirá al entrar a la partida.')}},
   mewtty2:{d:'menú de MewCoins: obtener o dar a un @usuario',f:()=>openM2()},
   mewtty3:{d:'editor de admins: objetos en mano, animaciones y cámara del menú',f:()=>openAdm()},
+  mewtty4:{d:'menú de admin en la partida: darte objetos del mapa y pasar a la siguiente noche',f:()=>openM4()},
   chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   mantenimientoon:{n:'MantenimientoOn',d:'cierra el juego para los que no son admins',f:()=>maintSet(true)},
   mantenimientooff:{n:'MantenimientoOff',d:'vuelve a abrir el juego para todos',f:()=>maintSet(false)},
@@ -4574,8 +4631,11 @@ function radarUpdate(dt){const cv=RAD.c||(RAD.c=$('radar'));if(!cv)return;const 
     if(L>0.03)src.push({x:E.x,z:E.z,L,col:'255,58,48',f:E.f})}
   for(const n of notes){if(n.taken||!n.g)continue;const p=n.g.position,d=Math.hypot(p.x-P.x,p.z-P.z);let L=Math.max(0,1-d/9);if(n.f!==curF)L*=0.55;L*=0.75;
     if(L>0.04)src.push({x:p.x,z:p.z,L,col:'255,255,255',f:n.f})}
+  {const g=typeof pwBolt==='function'&&pwBolt();if(g&&(curF!==0||Math.hypot(g.x-P.x,g.z-P.z)>PW_BOLT_FAR))src.push({x:g.x,z:g.z,L:1,col:'255,210,60',f:0,bolt:true})}
   for(const s_ of src){const b=Math.atan2(-(s_.x-P.x),-(s_.z-P.z));let r=b-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));const deg=-r*180/Math.PI;
     let sx=W/2+deg*pxd;const edge=sx<14||sx>W-14;sx=Math.max(14,Math.min(W-14,sx));
+    if(s_.bolt){const fix=!!(PW.lock||PW.cin);x.globalAlpha=(edge?0.6:1)*(fix?0.55+0.45*Math.abs(Math.sin(RAD.ph*6)):1);x.shadowColor='rgba(255,210,60,.9)';x.shadowBlur=8;x.fillStyle='#ffd23c';boltPath(x,sx,46,26);x.fill();x.shadowBlur=0;x.globalAlpha=1;
+      if(s_.f!==curF){x.fillStyle='#ffd23c';x.font='16px VT323,monospace';x.fillText(s_.f>curF?'▲':'▼',sx+16,46)}continue}
     const n=Math.round(7+s_.L*12),bw=2,gap=1.4,amp=6+s_.L*20,cy=50;x.fillStyle=`rgba(${s_.col},${edge?0.55:0.95})`;
     for(let i=0;i<n;i++){const u=(i-(n-1)/2)/((n-1)/2),env_=Math.cos(u*Math.PI/2),h=Math.max(1.5,amp*env_*(0.45+0.55*Math.abs(Math.sin(RAD.ph*(9+i*1.7)+i*2.3))));
       x.fillRect(sx+(i-(n-1)/2)*(bw+gap)-bw/2,cy-h,bw,h*2)}
@@ -5484,18 +5544,18 @@ function infClarkIn(){if(CTR.on&&pwClarkCenter())return;const TG=infTarget(),f=T
   let far=reach.filter(i=>dp(i)>=50&&eu(i)>=35);if(!far.length)far=reach.filter(i=>sc(i)>=bs*0.85);if(far.length)es=far[Math.floor(rng()*far.length)];
   Object.assign(E,{x:es%N,z:(es/N)|0,y:f*FH,f,sw:null,state:'hunt',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0,stun:0,blind:0,limp:0});
   {const px=tileOf(TG.x),pz=tileOf(TG.z),near=reach.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14}),t=near.length?near[Math.floor(rng()*near.length)]:gi(px,pz);E.path=pathTo(es%N,(es/N)|0,t%N,(t/N)|0)}INF.clark=true;INF.hunt=16;holder.visible=true;setF(curF)}
-function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();scene.add(infRoot);INF.on=true;INF.sd=((forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0)^0x5bd1e995)|0;INF.q=[];INF.nid=0;seed=INF.sd;INF.ph='col';INF.t=INF.COL;INF.night=0;INF.done=0;INF.metal=0;INF.deb.length=0;INF.bars.length=0;INF.aim=null;INF.place=null;
+function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();scene.add(infRoot);INF.on=true;INF.sd=((forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0)^0x5bd1e995)|0;INF.q=[];INF.nid=0;seed=INF.sd;INF.ph='col';INF.t=INF.COL;INF.night=0;INF.done=0;INF.skip=false;INF.metal=0;INF.deb.length=0;INF.bars.length=0;INF.aim=null;INF.place=null;
   $('infMat').hidden=false;$('hot').hidden=false;$('bHit').hidden=true;$('bPlace').hidden=true;$('bCancel').hidden=true;$('bag').hidden=true;INF.ui=false;
   cbReset();invReset();infGen();infBuildObjs();infDropCrowbars();pwReset();pwBuild();infClarkAway();apgSet(false);APG.k=0;infHud()}
-function infStop(){INF.on=false;pwReset();WLP.forEach(l=>l.intensity=0);INF.clark=false;if(infRoot){scene.remove(infRoot);infRoot=null}INF.objs.length=0;INF.deb.length=0;INF.bars.length=0;INF.place=null;
+function infStop(){INF.on=false;pwReset();INF.skip=false;$('bMod').hidden=true;closeM4();WLP.forEach(l=>l.intensity=0);INF.clark=false;if(infRoot){scene.remove(infRoot);infRoot=null}INF.objs.length=0;INF.deb.length=0;INF.bars.length=0;INF.place=null;
   for(const F of FLD){F.fb.fill(0);F.obs.length=0}
   cbReset();INF.ui=false;INF.cbs.length=0;INV.eq=-1;hiReset();pzhReset();cnReset();wlReset();$('tbL').innerHTML='';for(const id of ['bRot','huBar','thBar','wlUI','infMat','hot','bHit','bPlace','bCancel','bSnap','bag','infBtn','barHP'])$(id).hidden=true;$('notes').style.color=''}
-function infTick(dt){if(!INF.on)return;
+function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==='play';if(bm.hidden===sh)bm.hidden=!sh}
   INF.t-=dt;INF.hitCd=Math.max(0,INF.hitCd-dt);
   if(INF.ph==='col'&&INF.t<=10&&!INF.warn){INF.warn=true;msg('Las luces parpadean… ya casi se van.',3)}
   const cli=MP.active&&!MP.host;if(cli)infCliPhase();
   if(cli){}else if(INF.ph==='col'&&INF.t<=0){INF.ph='night';INF.night++;INF.t=infNightLen(INF.night);INF.warn=false;apgSet(true,INF.t+1);if(!INF.clark)infClarkIn();pwNight();msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
-  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
+  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(INF.skip){INF.skip=false;INF.warn=true;INF.t=0.05}if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
   if(INF.clark&&!cli){const TG=infTarget();INF.hunt-=dt;if(INF.hunt<=0){INF.hunt=10+rng()*6;if(E.state==='wander'&&E.f===TG.f){
       // ya no va directo al jugador: elige un punto al azar CERCA (6–14 m) y deambula por ahí
       const px=tileOf(TG.x),pz=tileOf(TG.z),near=floorTiles.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14&&!fb[i]});
@@ -5515,7 +5575,7 @@ function infTick(dt){if(!INF.on)return;
     else{o.bx=o.g.position.x;o.bz=o.g.position.z}
     if(o.fall){const tg=o.on?o.on.g.position.y+0.348*INF_CRATE_S:o.f*FH;o.vy-=9.8*dt;o.g.position.y+=o.vy*dt;if(o.g.position.y<=tg){o.g.position.y=tg;o.vy=0;o.fall=false;sfxWood(false)}}
     for(const dr of o.drs){if(dr.k!==dr.tg){dr.k+=(dr.tg?1:-1)*dt*3.2;dr.k=Math.max(0,Math.min(1,dr.k));const e2=dr.k*dr.k*(3-2*dr.k);dr.n.position.copy(dr.base).addScaledVector(dr.od,e2)}}}
-  pwLight();infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
+  pwLight();pwBoltTick(dt);infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
   for(const o of INF.bars)if(o.leaf){const tg=o.door.open?-1.75:0;o.door.a+=(tg-o.door.a)*Math.min(1,dt*6);o.leaf.rotation.y=o.door.a}
   for(const o of INF.objs)if(o.popping&&o.popping.length){for(const q of o.popping){q.pop=Math.min(1,q.pop+dt*5);const e=1+Math.sin(q.pop*Math.PI)*0.12;q.me.scale.setScalar(Math.max(0.01,q.pop)*e)}o.popping=o.popping.filter(q=>q.pop<1);if(!o.popping.length)o.popping.length=0}
   {const sh=state==='play'&&(WL.st==='hold'||WL.st==='draw'||!!(INF.place&&INF.place.chest));if($('bRot').hidden===sh)$('bRot').hidden=!sh}
