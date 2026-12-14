@@ -443,6 +443,23 @@ body.mobile #hubTitle{font-size:18px}body.mobile #hubUser{font-size:16px}body.mo
 body.mobile #lbRoomP{width:min(340px,52vw);right:12px;padding:9px 10px}body.mobile #lbRoomP button{font-size:17px;padding:6px 8px}body.mobile #lbRoomP .acts button{font-size:19px}
 body.mobile #lbRoomP .rpc b{font-size:40px}body.mobile #lbRoomP .rpm{font-size:16px}body.mobile #lbRoomP .rpp{font-size:16px}
 #mSolo[hidden]{display:none!important}
+/* v29: chat abajo a la izquierda en la sala del menú (el mismo chat general y los mismos comandos) */
+#lbChat{position:absolute;left:12px;bottom:12px;width:min(340px,32vw);display:flex;flex-direction:column;gap:6px;pointer-events:none;font-family:VT323,monospace}
+#hub:not(.lobby) #lbChat{display:none}
+#lbChatLog{height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 9px;font:15px/1.25 VT323,monospace;color:#ececec;
+  background:linear-gradient(160deg,rgba(44,44,48,.5),rgba(14,14,16,.42));border:1px solid rgba(255,255,255,.18);box-shadow:0 0 10px rgba(255,255,255,.08),inset 0 0 14px rgba(255,255,255,.04)}
+#lbChatLog:empty::before{content:'CHAT';opacity:.35;letter-spacing:.15em}
+#lbChatLog p{margin:0 0 2px;word-wrap:break-word;text-shadow:0 1px 2px #000}#lbChatLog .sys{color:#cfcfcf;font-style:italic;opacity:.85}#lbChatLog .me b{color:#fff}
+#lbChatF{display:flex;pointer-events:auto;margin:0}
+#lbChatIn{flex:1;min-width:0;min-height:0;font:17px VT323,monospace;padding:6px 9px;background:rgba(20,20,22,.72);color:#f0f0f0;border:1px solid rgba(255,255,255,.28);box-shadow:0 0 8px rgba(255,255,255,.1);outline:none;letter-spacing:.03em}
+#lbChatIn::placeholder{color:rgba(236,236,236,.5)}#lbChatIn:focus{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.3);background:rgba(28,28,30,.88)}
+#lbChatB{display:none}
+body.mobile #lbChat{bottom:6px;width:min(260px,30vw)}body.mobile #lbChatLog{height:22vh;font-size:12px;padding:4px 7px}
+body.mobile #lbChatF{display:none}body.mobile #lbChat.typing #lbChatF{display:flex;position:fixed;left:8px;right:8px;top:8px;z-index:3}body.mobile #lbChatIn{font-size:18px;min-height:40px}
+body.mobile #lbChatB{display:block;position:fixed;left:14px;bottom:calc(22vh + 16px);width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px;pointer-events:auto;
+  background:rgba(18,18,20,.6);color:#f0f0f0;border:1px solid rgba(255,255,255,.4);box-shadow:0 0 10px rgba(255,255,255,.18)}
+body.mobile #hub.lobby #lbJoy{bottom:calc(22vh + 64px)}
+
 /* v24: HUD gris con un leve brillo blanco alrededor de los botones */
 button,.hbtn,#coinBox,#hubUser,.sq{box-shadow:0 0 8px rgba(255,255,255,.13)}
 button:hover,.hbtn:hover,.hbtn:focus-visible,#hubUser:hover{box-shadow:0 0 14px rgba(255,255,255,.28)}
@@ -612,7 +629,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="lbOn" hidden></div>
   <div id="lbJoy" aria-hidden="true"><i></i></div>
   <button id="lbAct" hidden></button>
-  <div id="lbDot"></div><div id="lbRoomP" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b id="lbRpT">SALA 1</b><small id="lbRpS"></small></div><div id="lbRpBody"></div></div><div id="lbTalk" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b>MORROW</b><small>TIENDA · MESÓN</small><span id="lbTalkCoin"><img alt=""><b>0</b></span></div><div id="lbTalkTxt"></div><div id="lbTalkOpt"></div><div class="lbf">↑ ↓ MOVER · E / ENTER ELEGIR · ESC SALIR</div></div>
+  <div id="lbChat"><div id="lbChatLog" aria-live="polite"></div><form id="lbChatF" autocomplete="off"><input id="lbChatIn" maxlength="200" enterkeyhint="send" placeholder="Enter o T para escribir · /comandos"></form><button type="button" id="lbChatB" aria-label="Escribir en el chat">💬</button></div><div id="lbDot"></div><div id="lbRoomP" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b id="lbRpT">SALA 1</b><small id="lbRpS"></small></div><div id="lbRpBody"></div></div><div id="lbTalk" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b>MORROW</b><small>TIENDA · MESÓN</small><span id="lbTalkCoin"><img alt=""><b>0</b></span></div><div id="lbTalkTxt"></div><div id="lbTalkOpt"></div><div class="lbf">↑ ↓ MOVER · E / ENTER ELEGIR · ESC SALIR</div></div>
 </div>
 <div id="lbSub"></div>
 <div id="prof" hidden>
@@ -2715,9 +2732,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 28';
+const GAME_VER='14-DIC · 29';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=28;
+const GAME_VN=29;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -2860,14 +2877,15 @@ $('maintOut').onclick=async()=>{try{await NET.signOut()}catch(e){}HUB.guest=fals
 function verCheck(u){const F=NET.F;F.get(F.ref(F.db,'cfg/minv')).then(sn=>{const m=+sn.val()||0;
   if(m>GAME_VN){$('oldVer').hidden=false;return}
   if(u.uid===ADMIN_UID&&m<GAME_VN)F.set(F.ref(F.db,'cfg/minv'),GAME_VN).catch(e=>console.warn('minv',e))}).catch(e=>console.warn('cfg',e))}
-function chatLine(html,cls){const p=document.createElement('p');p.className=cls;p.innerHTML=html;const l=$('chatLog');l.appendChild(p);l.scrollTop=l.scrollHeight}
+function chatLine(html,cls){const p=document.createElement('p');p.className=cls;p.innerHTML=html;const l=$('chatLog');l.appendChild(p);l.scrollTop=l.scrollHeight;
+  const lb=$('lbChatLog');if(lb){lb.appendChild(p.cloneNode(true));while(lb.children.length>30)lb.firstChild.remove()}}
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chatSys(t){chatLine(esc(t),'sys')}
 // cuadro de chat abajo a la izquierda en la partida: lo nuevo abajo, lo viejo se corta arriba (sin barra para subir); no recibe toques (el joystick pasa por debajo)
 const NCOL=['#ff8a7a','#7be08a','#7ab8ff','#f0c84a','#d48aff','#5fe0d4','#ffa94d','#ff7ab8'];
 function nameCol(k){let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))|0;return NCOL[Math.abs(h)%NCOL.length]}
 function chatBoxAdd(html){const b=$('chatBox');if(!b)return;const p=document.createElement('p');p.innerHTML=html;b.appendChild(p);while(b.children.length>30)b.firstChild.remove()}
-chatSys('Entra en línea (JUGAR → MULTIJUGADOR) para hablar con otros jugadores.');
+chatSys('Entra con tu cuenta de Google para hablar con otros jugadores.');
 /* chat en línea: general ('_lobby') fuera de las salas y uno propio dentro de cada sala */
 let chatCh=null,chatOff=null;
 function chatJoin(ch){
@@ -2879,12 +2897,20 @@ function chatJoin(ch){
     chatLine('<b style="color:'+c+'">'+nm+':</b> '+esc(m.t.slice(0,200)),mine?'me':'other');chatBoxAdd('<b style="color:'+c+'">'+nm+':</b> '+esc(m.t.slice(0,200)))});
 }
 function chatSend(t){const F=NET.F;F.push(F.ref(F.db,'chat/'+chatCh),{u:NET.user.id,nm:NET.user.name,t:t.slice(0,200),ts:F.serverTimestamp(),vn:GAME_VN}).catch(e=>chatSys('No se pudo enviar ('+(e.code||e.message)+').'))}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';chatDo(t)});
+function chatDo(t){
   const online=!!(NET.user&&chatCh&&t[0]!=='/');
   if(!online)chatLine('<b>Tú:</b> '+esc(t),'me');
   if(online)chatSend(t);
   else if(t[0]==='/'){let k=t.slice(1).split(/\s+/)[0].toLowerCase();k=CMD_ALIAS[k]||k;if(CMDS[k]&&!isAdmin())chatSys('Los comandos son solo para administradores.');else if(CMDS[k])CMDS[k].f(t);else chatSys('No existe el comando /'+t.slice(1).split(/\s+/)[0]+'. Escribe /ayuda.')}
-  else chatSys('Para hablar con otros jugadores entra en línea con tu cuenta de Google.');});
+  else chatSys('Para hablar con otros jugadores entra en línea con tu cuenta de Google.')}
+// chat de la sala del menú: Enter o T para escribir (en el celular, el botón 💬); al enviar o con Escape vuelves a moverte
+function lbChatOpen(){const i=$('lbChatIn');$('lbChat').classList.add('typing');for(const k in keys)keys[k]=false;setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){i.focus()}},20)}
+function lbChatClose(){const i=$('lbChatIn');$('lbChat').classList.remove('typing');if(document.activeElement===i)i.blur()}
+$('lbChatF').addEventListener('submit',e=>{e.preventDefault();const i=$('lbChatIn'),t=i.value.trim();i.value='';if(t)chatDo(t);lbChatClose()});
+$('lbChatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){e.preventDefault();$('lbChatIn').value='';lbChatClose()}});$('lbChatIn').addEventListener('keyup',e=>e.stopPropagation());
+$('lbChatIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('lbChatIn'))$('lbChat').classList.remove('typing')},150));
+$('lbChatB').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if($('lbChat').classList.contains('typing'))lbChatClose();else lbChatOpen()});
 $('chatIn').addEventListener('keydown',e=>e.stopPropagation());$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 // en el móvil los botones reaccionan al tocar (pointerdown), así se pueden pulsar mientras mueves el joystick
 const tap=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});b.addEventListener('click',e=>e.preventDefault())};
@@ -5894,7 +5920,9 @@ function lbOthers(dt){const now=Date.now()+LB.off;for(const id in LB.others){con
   const dist=Math.hypot(r.x-px,r.z-pz),sp=dt>0?dist/dt:0;r.ph+=Math.PI*dist/(sp>2.6?1.45:0.9);r.w+=((sp>0.1?1:0)-r.w)*Math.min(1,dt*9);
   const a=Math.sin(r.ph)*(0.6+0.35*(sp>2.6?1:0))*r.w,{L,A}=r.rig;if(L[0])L[0].rotation.x=a;if(L[1])L[1].rotation.x=-a;if(A[0])A[0].rotation.x=-a*0.8;if(A[1])A[1].rotation.x=a*0.8}}
 /* --- controles --- */
-addEventListener('keydown',e=>{if(!LB.act)return;if(LB.cub){if(e.code==='Escape'&&!e.repeat){lbCubLeave();return}
+addEventListener('keydown',e=>{if(!LB.act)return;
+  if(!e.repeat&&!LB.talk&&$('cfg').hidden&&$('prof').hidden&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))&&(e.code==='KeyT'||(e.code==='Enter'&&!LB.cub&&!LB.near&&!(e.target&&e.target.tagName==='BUTTON')))){e.preventDefault();lbChatOpen();return}
+  if(LB.cub){if(e.code==='Escape'&&!e.repeat){lbCubLeave();return}
     if(e.code==='ArrowDown'||e.code==='ArrowUp'){const bs=[...$('lbRoomP').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.code==='ArrowDown'?1:bs.length-1))%bs.length];if(n){e.preventDefault();n.focus()}}return}
   if(LB.talk&&(e.code==='ArrowDown'||e.code==='ArrowUp')){const bs=[...$('lbTalkOpt').querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.code==='ArrowDown'?1:bs.length-1))%bs.length];if(n){e.preventDefault();n.focus()}return}
   if(e.repeat)return;if(e.code==='Escape'&&LB.talk){lbTalkClose();return}
