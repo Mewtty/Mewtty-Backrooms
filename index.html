@@ -628,7 +628,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="chatPanel" hidden><div class="chd"><span>CHAT</span><button class="sq" id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatSlot"></div></div>
 <div class="ov" id="cfg" hidden>
   <div class="card cfgcard">
-    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 15</p>
+    <div class="cfghead"><h2>CONFIGURACIÓN</h2><button class="ghost" id="toHub3" hidden>MENÚ PRINCIPAL</button><button class="ghost" id="cfgClose">VOLVER</button></div><p class="apgh" id="apgHint2" hidden></p><p id="verTag" style="margin:2px 0 0;font:13px VT323,monospace;opacity:.55;letter-spacing:.1em">VERSIÓN 13-DIC · 16</p>
     <div class="cfggrid">
       <section>
         <p class="lbl">GRÁFICOS</p>
@@ -1726,11 +1726,13 @@ async function loadCustom(file){
 /* ---------- Linterna táctica (modelo del usuario) ----------
    Se sostiene en alto con la mano derecha (agarre sobre el hombro). Al encenderla, el brazo derecho sube,
    la mano izquierda va a la parte de atrás, pulsa el botón de cola (clic) y vuelve a bajar. */
+// círculo de luz 25 % más grande (pedido 14-dic): radio ×1,25 → ángulo = atan(1,25·tan(antes))
+const FL_ANG=Math.atan(1.25*Math.tan(0.5));
 const FL={aR:0,bR:0,model:null,lens:new THREE.Vector3(),tail:new THREE.Vector3(),len:0.22,on:false,lightOn:false,mode:null,t:0,wR:0,wL:0,push:0,spark:0,flk:1,flkT:0,
-  spot:new THREE.SpotLight(0xfff3df,0,34,0.5,0.75,1),glow:null};
+  spot:new THREE.SpotLight(0xfff3df,0,34,FL_ANG,0.75,1),glow:null};
 FL.spot.shadow.mapSize.set(512,512);FL.spot.shadow.camera.near=0.08;FL.spot.shadow.camera.far=24;FL.spot.shadow.bias=-0.0004;FL.spot.shadow.normalBias=0.02;
 // haz: cono ancho suave + punto central intenso (reflector)
-FL.hot=new THREE.SpotLight(0xfff6e6,0,30,0.2,0.8,1);FL.hot.target=FL.spot.target;scene.add(FL.hot);
+FL.hot=new THREE.SpotLight(0xfff6e6,0,30,Math.atan(1.25*Math.tan(0.2)),0.8,1);FL.hot.target=FL.spot.target;scene.add(FL.hot);
 // con caída lineal la misma luz a ~7 m necesita 1/7 de intensidad; el centro va más suave aún
 // 14-dic (pedido: alumbraban poco): ~1,9 veces más fuerte y más alcance
 const FL_K=1/3.4,FL_KH=1/5.2;
@@ -1945,7 +1947,7 @@ function updatePhotoCam(dt,eye,vy){
   if(PHC.flash>0){FL.spot.position.copy(camera.position);FL.hot.position.copy(camera.position);
     const fw=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);FL.spot.target.position.copy(camera.position).addScaledVector(fw,10);FL.spot.target.updateMatrixWorld();
     FL.spot.angle=1.0;FL.spot.intensity=PHC.flash*PHC.flash*300;FL.hot.intensity=PHC.flash*PHC.flash*100}
-  else if(FL.spot.angle!==0.5)FL.spot.angle=0.5;
+  else if(FL.spot.angle!==FL_ANG)FL.spot.angle=FL_ANG;
   if(PHC.view){if(c.A[0])c.A[0].visible=false;if(c.A[1])c.A[1].visible=false;return}
   if(!show)return;
   const B=eyeBasis(eye+vy),fp=view3?0:1,k=prs?1:PHC.w*PHC.w*(3-2*PHC.w),a=PHC.aim*PHC.aim*(3-2*PHC.aim);
@@ -2613,7 +2615,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='13-DIC · 15';
+const GAME_VER='13-DIC · 16';
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4422,7 +4424,7 @@ function wlTake(w){const it={id:'wlight',n:1};let k=INV.hot.indexOf(null);if(k>=
   infRoot.remove(w.g);INF.wls=INF.wls.filter(q=>q!==w);ix({k:'wt',id:w.id});sfxPick();msg('+1 FOCO',1.4);invDraw()}
 // pool de luces: las 3 encendidas más cercanas alumbran de verdad (sin crear luces nuevas = sin tirones)
 const WLP=[];
-function wlLights(){if(!WLP.length){for(let k=0;k<3;k++){const l=new THREE.SpotLight(0xfff0d0,0,26,1.0,0.9,1);l.castShadow=false;scene.add(l);scene.add(l.target);WLP.push(l)}}
+function wlLights(){if(!WLP.length){for(let k=0;k<3;k++){const l=new THREE.SpotLight(0xfff0d0,0,26,Math.atan(1.25*Math.tan(1.0)),0.9,1);l.castShadow=false;scene.add(l);scene.add(l.target);WLP.push(l)}}
   const L=INF.on?INF.wls.filter(w=>w.on&&w.f===curF).map(w=>[w,Math.hypot(w.g.position.x-P.x,w.g.position.z-P.z)]).filter(a=>a[1]<34).sort((a,b)=>a[1]-b[1]):[];
   for(let k=0;k<WLP.length;k++){const l=WLP[k],e=L[k];if(!e){l.intensity=0;continue}const w=e[0],g=w.g,ct=Math.cos(w.tilt),st=Math.sin(w.tilt);const fx=Math.sin(g.rotation.y)*ct,fz=Math.cos(g.rotation.y)*ct;
     l.position.set(g.position.x+fx*0.2,g.position.y+0.25,g.position.z+fz*0.2);l.target.position.set(g.position.x+fx*6,g.position.y+0.25+st*6-0.15,g.position.z+fz*6);l.target.updateMatrixWorld();l.intensity=12}
