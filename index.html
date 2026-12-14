@@ -2314,7 +2314,7 @@ function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('xfade');c.s
 $('play').onclick=()=>{if(state==='pause'){start();return}
   if(NET.user||HUB.guest){enterGame();return}
   showMenu('scLogin');const ok=NET.available;$('gLogin').hidden=!ok;$('gGuest').hidden=ok;
-  $('loginMsg').textContent=ok&&MAINT.on?'El juego está en mantenimiento: solo pueden entrar los administradores.':ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
+  $('loginMsg').textContent=ok&&MAINT.on?'El juego está en mantenimiento: solo pueden entrar los administradores y testers.':ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
 $('gGuest').onclick=()=>{HUB.guest=true;enterGame()};
 $('hubMorrow').onclick=openMorrow;$('mwX').onclick=closeMorrow;
 $('hubPlay').onclick=()=>cineFade(()=>{closeHub();$('menu').hidden=false;showMenu('scMode')});
@@ -2410,14 +2410,16 @@ async function profLogin(u){const F=NET.F,me=u.uid;PROF.offs.forEach(f=>f());PRO
       for(let i=0;i<8&&!PROF.u;i++){try{await claimU(i?base+(Math.random()*(i<4?100:10000)|0):base)}catch(e){if(/reglas/.test(e.message))break}}}
   }catch(e){}
   F.get(F.ref(F.db,'keys/'+me)).then(sn=>{if(sn.exists()){PROF.greenOK=true;profUI()}}).catch(()=>{});
-  F.get(F.ref(F.db,'admins/'+me)).then(sn=>{PROF.admin=sn.val()===true}).catch(()=>{}).then(()=>{PROF.adminKnown=true;maintUI()});
+  PROF.tester=false;
+  Promise.all([F.get(F.ref(F.db,'admins/'+me)).then(sn=>{PROF.admin=sn.val()===true}).catch(()=>{}),
+    NET.user.email?F.get(F.ref(F.db,'testers/'+testerKey(NET.user.email))).then(sn=>{PROF.tester=sn.val()===true}).catch(()=>{}):null]).then(()=>{PROF.adminKnown=true;maintUI()});
   PROF.offs.push(F.onValue(F.ref(F.db,'users/'+me+'/coins'),sn=>{PROF.coins=+sn.val()||0;profUI()},()=>{}));
   PROF.offs.push(F.onValue(F.ref(F.db,'friends/'+me),sn=>{PROF.friends=sn.val()||{};profList()},()=>{}));
   const st=F.ref(F.db,'status/'+me);
   PROF.offs.push(F.onValue(F.ref(F.db,'.info/connected'),sn=>{if(sn.val()!==true)return;
     F.onDisconnect(st).set({on:false,t:F.serverTimestamp()}).then(()=>F.set(st,{on:true,t:F.serverTimestamp()})).catch(()=>{})}));
   profUI()}
-function profLogout(){PROF.offs.forEach(f=>f());PROF.offs=[];PROF.u='';PROF.admin=false;PROF.coins=+localStorage.mewCoins||0;profUI()}
+function profLogout(){PROF.offs.forEach(f=>f());PROF.offs=[];PROF.u='';PROF.admin=false;PROF.tester=false;PROF.coins=+localStorage.mewCoins||0;profUI()}
 setTimeout(profUI,0);
 /* /Mewtty2: menú flotante para obtener MewCoins o dárselas a otro jugador por su @ (Firebase solo lo permite a los administradores) */
 function m2Msg(t){$('m2Msg').textContent=t}
@@ -2534,7 +2536,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
       const app=A.initializeApp(FB_CFG);NET.F={...Au,...D,auth:Au.getAuth(app),db:D.getDatabase(app)};NET.available=true;
       Au.getRedirectResult(NET.F.auth).catch(()=>{});
       maintWatch();
-      Au.onAuthStateChanged(NET.F.auth,u=>{NET.user=u?{id:u.uid,name:(u.displayName||(u.email||'Jugador').split('@')[0]).slice(0,24)}:null;NET.authKnown=true;if(u)PROF.adminKnown=false;
+      Au.onAuthStateChanged(NET.F.auth,u=>{NET.user=u?{id:u.uid,name:(u.displayName||(u.email||'Jugador').split('@')[0]).slice(0,24),email:u.emailVerified?String(u.email||'').toLowerCase():''}:null;NET.authKnown=true;if(u)PROF.adminKnown=false;
         if(u){const F=NET.F,r=F.ref(F.db,'users/'+u.uid);F.get(r).then(sn=>{const v=sn.val()||{};if(v.display){NET.user.name=v.display;$('whoAmI').textContent='';$('myName').value=v.display}else $('myName').value=NET.user.name;
             return F.update(r,{google:(u.displayName||'').slice(0,40),email:u.email||'',lastSeen:F.serverTimestamp(),...(sn.exists()?{}:{created:F.serverTimestamp()})})}).catch(()=>{});
           profLogin(u);clsLogin(u);verCheck(u);
@@ -2713,9 +2715,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 27';
+const GAME_VER='14-DIC · 28';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=27;
+const GAME_VN=28;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -2793,11 +2795,12 @@ const CMDS={
   chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   mantenimientoon:{n:'MantenimientoOn',d:'cierra el juego para los que no son admins',f:()=>maintSet(true)},
   mantenimientooff:{n:'MantenimientoOff',d:'vuelve a abrir el juego para todos',f:()=>maintSet(false)},
+  tester:{n:'Tester',d:'add/remove correo: testers que entran durante el mantenimiento · list: ver la lista',f:t=>testerCmd(t)},
   ayuda:{d:'muestra los comandos',f:()=>chatSys('Comandos: '+Object.keys(CMDS).map(k=>'/'+(CMDS[k].n||k[0].toUpperCase()+k.slice(1))+' ('+CMDS[k].d+')').join(' · '))}
 };
 let pendingAdj=false;
 // alias de comandos (también se acepta /MantenientoOff, sin la "imi")
-const CMD_ALIAS={mantenientoon:'mantenimientoon',mantenientooff:'mantenimientooff'};
+const CMD_ALIAS={mantenientoon:'mantenimientoon',mantenientooff:'mantenimientooff',testers:'tester'};
 /* ---------- Modo mantenimiento (/MantenimientoOn y /MantenimientoOff, solo admins) ----------
    Un interruptor en Firebase (cfg/maint) que todos los juegos abiertos miran. Prendido: los que no son admins
    quedan en la pantalla "JUEGO EN MANTENIMIENTO" y salen de la sala o partida en que estén; las reglas de Firebase
@@ -2805,17 +2808,32 @@ const CMD_ALIAS={mantenientoon:'mantenimientoon',mantenientooff:'mantenimientoof
 const MAINT={on:false,pend:false};
 function maintWatch(){const F=NET.F;if(!F)return;
   F.onValue(F.ref(F.db,'cfg/maint'),sn=>{MAINT.on=sn.val()===true;maintUI()},e=>console.warn('maint',e))}
+// testers: cuentas de Google que pueden entrar con el mantenimiento prendido (sin ser admins). La lista vive en Firebase
+// (testers/<correo con las comas en vez de puntos>) y solo los admins la leen o cambian; aquí no hay correos.
+const testerKey=e=>String(e||'').trim().toLowerCase().replace(/\./g,',');
+const maintOK=()=>isAdmin()||!!PROF.tester;
+async function testerCmd(t){const F=NET.F;if(!NET.user||!F){chatSys('Entra con tu cuenta de Google para usar este comando.');return}
+  const a=String(t||'').trim().split(/\s+/).slice(1);let op=(a[0]||'').toLowerCase(),em=a[1];
+  if(op.includes('@')){em=a[0];op='add'}
+  if(op==='lista'||op==='list'||!op){try{const sn=await F.get(F.ref(F.db,'testers'));const v=sn.val()||{},l=Object.keys(v).filter(k=>v[k]===true).map(k=>k.replace(/,/g,'.'));
+      chatSys(l.length?'Testers ('+l.length+'): '+l.join(', '):'No hay testers. Agrega uno con /Tester add correo@gmail.com')}catch(e){chatSys('No se pudo leer la lista ('+(e.code||e.message)+'). Revisa que estén publicadas las reglas de Firebase.')}return}
+  const add=['add','agregar','añadir','anadir','+'].includes(op),del=['remove','quitar','borrar','eliminar','-'].includes(op);
+  if(!add&&!del){chatSys('Uso: /Tester add correo@gmail.com · /Tester remove correo@gmail.com · /Tester list');return}
+  em=String(em||'').trim().toLowerCase();if(!/^[^\s@\/#$\[\]]+@[^\s@\/#$\[\]]+\.[a-z]{2,}$/.test(em)){chatSys('Escribe un correo válido, por ejemplo: /Tester '+(add?'add':'remove')+' nombre@gmail.com');return}
+  try{const r=F.ref(F.db,'testers/'+testerKey(em));if(add)await F.set(r,true);else await F.remove(r);
+    chatSys(add?'Listo: '+em+' ahora es tester. Puede entrar aunque el juego esté en mantenimiento (si ya tenía el juego abierto, que recargue la página).':'Listo: '+em+' ya no es tester.')}
+  catch(e){chatSys('No se pudo '+(add?'agregar':'quitar')+' ('+(e.code||e.message)+'). Revisa que estén publicadas las reglas de Firebase.')}}
 const maintAdminKnown=()=>!NET.user||PROF.adminKnown||NET.user.id===ADMIN_UID;
 // ¿se le impide entrar? (si todavía no se sabe si es admin, espera y vuelve a intentar solo)
 function maintBlock(){if(!MAINT.on||!NET.user||!NET.F)return false;
   if(!maintAdminKnown()){MAINT.pend=true;maintNote('Revisando tu cuenta…');return true}
-  if(isAdmin())return false;maintNote();return true}
+  if(maintOK())return false;maintNote();return true}
 function maintNote(t){$('menu').hidden=false;showMenu('scMain');$('maintNote').textContent=t||'🔧 El juego está en mantenimiento. Vuelve a intentarlo más rato.';$('maintNote').hidden=false;$('maintOut').hidden=!NET.user||!!t}
 function maintUI(){
   if(!MAINT.on){$('maintNote').hidden=true;$('maintOut').hidden=true;MAINT.pend=false;return}
   if(!NET.authKnown||!maintAdminKnown())return;
-  if(MAINT.pend){MAINT.pend=false;if(!HUB.entered){if(isAdmin()){$('maintNote').hidden=true;enterGame()}else maintNote()}}
-  if(NET.user&&!isAdmin()&&(HUB.entered||state!=='menu'||NET.room||MP.active))maintKick();
+  if(MAINT.pend){MAINT.pend=false;if(!HUB.entered){if(maintOK()){$('maintNote').hidden=true;enterGame()}else maintNote()}}
+  if(NET.user&&!maintOK()&&(HUB.entered||state!=='menu'||NET.room||MP.active))maintKick();
 }
 // los que ya estaban adentro vuelven al menú de ingreso
 function maintKick(){
@@ -2865,7 +2883,7 @@ $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn
   const online=!!(NET.user&&chatCh&&t[0]!=='/');
   if(!online)chatLine('<b>Tú:</b> '+esc(t),'me');
   if(online)chatSend(t);
-  else if(t[0]==='/'){let k=t.slice(1).split(/\s+/)[0].toLowerCase();k=CMD_ALIAS[k]||k;if(CMDS[k]&&!isAdmin())chatSys('Los comandos son solo para administradores.');else if(CMDS[k])CMDS[k].f();else chatSys('No existe el comando /'+t.slice(1).split(/\s+/)[0]+'. Escribe /ayuda.')}
+  else if(t[0]==='/'){let k=t.slice(1).split(/\s+/)[0].toLowerCase();k=CMD_ALIAS[k]||k;if(CMDS[k]&&!isAdmin())chatSys('Los comandos son solo para administradores.');else if(CMDS[k])CMDS[k].f(t);else chatSys('No existe el comando /'+t.slice(1).split(/\s+/)[0]+'. Escribe /ayuda.')}
   else chatSys('Para hablar con otros jugadores entra en línea con tu cuenta de Google.');});
 $('chatIn').addEventListener('keydown',e=>e.stopPropagation());$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 // en el móvil los botones reaccionan al tocar (pointerdown), así se pueden pulsar mientras mueves el joystick
