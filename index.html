@@ -376,7 +376,7 @@ body.mobile #hub.lobby .hcol{top:56px;width:min(24vw,190px);gap:6px}body.mobile 
 #hub>#lbJoy,#hub>#lbOn{pointer-events:none}
 #lbOn{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:18px;letter-spacing:.12em;color:#e6e6e6;opacity:.8;text-shadow:0 0 4px #000}
 body.mobile #lbOn{top:52px;font-size:15px}
-#lbJoy{position:absolute;left:28px;bottom:28px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);opacity:0;transition:opacity .25s}
+#lbJoy{position:absolute;left:28px;bottom:28px;width:120px;height:120px;border-radius:50%;border:0;background:none;opacity:0;transition:opacity .25s}
 #lbJoy.on{opacity:1;transition:opacity .08s}#lbJoy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.28)}
 body:not(.mobile) #lbJoy{display:none}
 #lbAct{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:24px/1 VT323,monospace;letter-spacing:.12em;padding:10px 18px;min-height:0;background:rgba(18,18,20,.72);color:var(--y);outline:1px solid var(--y);box-shadow:0 0 16px rgba(214,214,214,.25)}
@@ -546,7 +546,7 @@ body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12p
 #tip{margin:0;min-height:2.8em;font-size:15px;color:#cfc59a;transition:opacity .8s ease;max-width:560px}#tip b{color:var(--y);font-weight:400;font-family:VT323,monospace;font-size:19px;letter-spacing:1px}
 body.mobile #tip{font-size:13px;min-height:2.6em}
 #status{font-size:14px;color:#cfc59a;min-height:1.4em;margin:0}
-#joy{position:fixed;left:0;top:0;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);pointer-events:none;opacity:0;transition:opacity .25s}
+#joy{position:fixed;left:0;top:0;width:150px;height:150px;border-radius:50%;border:0;background:none;pointer-events:none;opacity:0;transition:opacity .25s}
 #joy.on{opacity:1;transition:opacity .08s}
 #joy i{position:absolute;left:51px;top:51px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.28)}
 @media(max-width:600px){#hud{font-size:21px}.keys{font-size:14px}}
@@ -2928,9 +2928,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 35';
+const GAME_VER='14-DIC · 36';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=35;
+const GAME_VN=36;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
