@@ -1213,6 +1213,41 @@ function pwClarkCenter(){const c=CTR.c,R=CTR.R,L=infCands().filter(q=>!q.lamp);i
   Object.assign(E,{x:es%N,z:(es/N)|0,y:0,f:0,sw:null,state:'hunt',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0,stun:0,blind:0,limp:0});
   if(TG.f===0){const px=tileOf(TG.x),pz=tileOf(TG.z),d=bfs(px,pz).dist,near=floorTiles.filter(i=>{const q=Math.hypot(i%N-px,((i/N)|0)-pz);return q>=6&&q<=14&&d[i]>=0&&!fb[i]}),g=near.length?near[Math.floor(rng()*near.length)]:gi(px,pz);E.path=pathTo(es%N,(es/N)|0,g%N,(g/N)|0)}else E.state='wander';
   INF.clark=true;INF.hunt=16;holder.visible=true;setF(curF);return true}
+// v41: generación inteligente. Busca los espacios abiertos demasiado grandes (un cuadrado de OPEN_MAX×OPEN_MAX m o más
+// sin ninguna pared completa; las columnas y los tabiques bajos no cuentan) y pone en el medio un trozo de pared típico
+// de los backrooms: pared recta, en L, en T, un cuartito en U o un tabique con puerta. Nunca toca otra pared (no cierra
+// pasos), ni la entrada ni la sala del generador. Así las paredes cortan la vista cada pocos metros (más miedo y el
+// juego puede dejar de dibujar lo que queda detrás). Usa rng(): con la misma semilla todos generan el mismo mapa.
+const OPEN_MAX=10;
+function breakOpen(){
+  const c=N>>1,ctr=CTR.on&&grid===FLD[0].grid,R=CTR.R+3,s=new Int16Array(N*N),bad=new Uint8Array(N*N);
+  const excl=(x,y)=>(x<=5&&y<=5)||(ctr&&Math.abs(x-c)<=R&&Math.abs(y-c)<=R);
+  const blk=v=>v!==0&&v!==4&&v!==2;
+  const shape=k=>{const t=rng(),C=[];
+    if(t<0.2){const L=ri(4,Math.min(7,k-3));for(let i=0;i<L;i++)C.push([i,0])}
+    else if(t<0.45){const a=ri(3,Math.min(6,k-3)),b=ri(3,Math.min(5,k-3));for(let i=0;i<a;i++)C.push([i,0]);for(let j=1;j<b;j++)C.push([0,j])}
+    else if(t<0.55){const a=ri(5,Math.min(7,k-3)),m=a>>1,b=ri(2,4);for(let i=0;i<a;i++)C.push([i,0]);for(let j=1;j<=b;j++)C.push([m,j])}
+    else if(t<0.7){const w=ri(4,Math.min(6,k-3)),d=ri(3,Math.min(5,k-3));for(let i=0;i<w;i++)C.push([i,0]);for(let j=1;j<d;j++){C.push([0,j]);C.push([w-1,j])}}
+    else{const L=ri(Math.min(8,k-2),Math.min(12,k-2)),g=ri(3,L-5);for(let i=0;i<L;i++)if(i!==g&&i!==g+1)C.push([i,0])}
+    const r=ri(0,3),mir=rng()<0.5;return C.map(([x,y])=>{if(mir)x=-x;for(let q=0;q<r;q++){const t2=x;x=-y;y=t2}return [x,y]})};
+  for(let it=0;it<400;it++){
+    let best=-1,bk=0;
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=gi(x,y);
+      s[i]=blk(grid[i])?0:1+Math.min(s[i-1],s[i-N],s[i-N-1]);
+      if(s[i]>=OPEN_MAX&&!bad[i]&&(s[i]>bk||(s[i]===bk&&rng()<0.3))){bk=s[i];best=i}}
+    if(best<0)break;
+    const bx=best%N,by=(best/N)|0,mx=bx-(bk-1)/2,my=by-(bk-1)/2;let done=false;
+    for(let tr=0;tr<12&&!done;tr++){const C=shape(bk);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of C){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+      const j=Math.max(0,(bk>>2)-1),ox=Math.round(mx-(x0+x1)/2)+ri(-j,j),oy=Math.round(my-(y0+y1)/2)+ri(-j,j);
+      const cells=C.map(([x,y])=>[x+ox,y+oy]),own=new Set(cells.map(([x,y])=>gi(x,y)));let ok=true;
+      for(const [x,y] of cells){if(x<2||y<2||x>N-3||y>N-3||excl(x,y)||blk(grid[gi(x,y)])||lint[gi(x,y)]){ok=false;break}
+        for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const q=gi(x+dx,y+dy);if(!own.has(q)&&(blk(grid[q])||grid[q]===2||lint[q])){ok=false;break}}
+        if(!ok)break}
+      if(!ok)continue;
+      for(const [x,y] of cells){const q=gi(x,y);grid[q]=1;lint[q]=0;hallLamp[q]=0}done=true}
+    if(!done)bad[best]=1;
+  }
+}
 function genMap(){
   grid.fill(0);lint.fill(0);zones=[];zid.fill(-1);hallLamp.fill(0);plain.fill(0);
   for(let i=0;i<N;i++){grid[gi(i,0)]=grid[gi(i,N-1)]=grid[gi(0,i)]=grid[gi(N-1,i)]=1}
@@ -1234,6 +1269,7 @@ function genMap(){
   for(let i=0;i<N*N;i++)if(zid[i]<0)zid[i]=0;
   if(rng()<0.7)longHall();
   for(let k=ri(2,4);k>0;k--)closet();
+  breakOpen();
   for(let y=1;y<=3;y++)for(let x=1;x<=3;x++){grid[gi(x,y)]=0;lint[gi(x,y)]=0}
   if(CTR.on&&grid===FLD[0].grid)centerRoom();
   postMap(true);
@@ -1455,6 +1491,38 @@ function los(ax,az,bx,bz,crouched){
     return false}
   return true;
 }
+/* v41: VISIBILIDAD. Desde la cámara salen 720 rayos (en planta, cada 0,5°) que avanzan por una cuadrícula fina de 12,5 cm
+   hasta chocar con una pared completa o una columna (las paredes bajas, los dinteles y los huecos para gatear no tapan).
+   Las celdas que tocan los rayos se ven; se suma 1 m alrededor por seguridad. Los trozos del nivel (8×8 m) y los objetos
+   que no tienen ninguna celda vista no se dibujan. Solo se recalcula cuando la cámara se mueve 25 cm o cambia de piso.
+   No toca a Clark ni a los demás jugadores (siempre se dibujan), ni el radar ni la IA. */
+const VIS={NR:720,R:25.5,st:0,cx:-99,cz:-99,f:-1,gen:0,g0:-1,cell:null,dil:null,tile:null,list:null,ok:false,rays:null,ms:0};
+// cuadrícula de bloqueo del piso f: la misma que la de la luz (occ), sin los huecos para gatear (abajo se ve por ellos)
+function visOcc(){const o=occ.slice();for(let iz=0;iz<ON;iz++)for(let ix=0;ix<ON;ix++){const k=iz*ON+ix;if(!o[k])continue;const tx=Math.round((ix+0.5)/OR-0.5),tz=Math.round((iz+0.5)/OR-0.5);if(tx>=0&&tz>=0&&tx<N&&tz<N&&grid[gi(tx,tz)]===3)o[k]=0}return o}
+function visCompute(cx,cz,f,TSz){const F=FLD[f],O=F.vocc;if(!O)return null;TSz=TSz||8;
+  const NN=N*N,NTz=N/TSz;if(!VIS.cell||VIS.cell.length!==NN){VIS.cell=new Uint32Array(NN);VIS.dil=new Uint32Array(NN);VIS.list=new Int32Array(NN)}
+  if(!VIS.tile||VIS.tile.length!==NTz*NTz)VIS.tile=new Uint8Array(NTz*NTz);
+  if(!VIS.rays){VIS.rays=new Float32Array(VIS.NR*2);for(let k=0;k<VIS.NR;k++){const a=(k+0.5)/VIS.NR*Math.PI*2;VIS.rays[k*2]=Math.cos(a);VIS.rays[k*2+1]=Math.sin(a)}}
+  const st=++VIS.st,cell=VIS.cell,list=VIS.list,tile=VIS.tile;let nl=0;tile.fill(0);
+  const fx=(cx+0.5)*OR,fz=(cz+0.5)*OR,Rf=VIS.R*OR,skip=0.5*OR;
+  const mark=(ix,iz)=>{const x=ix>>3,z=iz>>3;if(x<0||z<0||x>=N||z>=N)return;const c=z*N+x;if(cell[c]!==st){cell[c]=st;list[nl++]=c}};
+  for(let k=0;k<VIS.NR;k++){const dx=VIS.rays[k*2],dz=VIS.rays[k*2+1];
+    let ix=Math.floor(fx),iz=Math.floor(fz);const sx=dx>0?1:-1,sz=dz>0?1:-1,adx=Math.abs(dx)||1e-9,adz=Math.abs(dz)||1e-9;
+    let tx=(dx>0?ix+1-fx:fx-ix)/adx,tz=(dz>0?iz+1-fz:fz-iz)/adz,t=0,lx=-1,lz=-1,inW=true;const ddx=1/adx,ddz=1/adz;
+    while(t<Rf){if(ix<0||iz<0||ix>=ON||iz>=ON)break;
+      if((ix>>3)!==lx||(iz>>3)!==lz){lx=ix>>3;lz=iz>>3;mark(ix,iz)}
+      // si la cámara quedó metida en una pared (p. ej. pegada a ella), el rayo primero sale de esa pared (hasta 50 cm)
+      if(O[iz*ON+ix]){if(!inW||t>skip)break}else inW=false;
+      if(tx<tz){ix+=sx;t=tx;tx+=ddx}else{iz+=sz;t=tz;tz+=ddz}}}
+  // 1 m alrededor de lo visto (las paredes son finas y la cámara se mueve un poco entre cálculos)
+  const dil=VIS.dil;
+  for(let j=0;j<nl;j++){const c=list[j],x=c%N,z=(c/N)|0;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N)continue;dil[Z*N+X]=st;
+      tile[Math.min(NTz-1,Math.floor((Z+0.5)/TSz))*NTz+Math.min(NTz-1,Math.floor((X+0.5)/TSz))]=1}}
+  VIS.cx=cx;VIS.cz=cz;VIS.f=f;VIS.g0=VIS.gen;VIS.ok=true;return VIS}
+// ¿se ve algo del cuadrado de lado 2r alrededor de (x,z)? (celdas vistas + 1 m)
+function visArea(x,z,r){if(!VIS.ok)return true;const st=VIS.st,dil=VIS.dil,x0=Math.max(0,Math.round(x-r)),x1=Math.min(N-1,Math.round(x+r)),z0=Math.max(0,Math.round(z-r)),z1=Math.min(N-1,Math.round(z+r));
+  for(let Z=z0;Z<=z1;Z++)for(let X=x0;X<=x1;X++)if(dil[Z*N+X]===st)return true;return false}
 const camSolid=(x,y,z)=>{const v=wallAt(x,z);return v===1||v===4||v===5&&y<1.75||v===2&&y<1.0||v===3&&y>0.8};
 
 /* ---------- Texturas ---------- */
@@ -1781,7 +1849,8 @@ function genLevel(){
     // al pie y en lo alto de cada escalera hay una lámpara encendida
     for(const S of STAIRS){const n=f===0?stairB(S):stairA(S),x=n%N,y=(n/N)|0;
       const old=L.find(a=>Math.abs(a.x-x)<0.3&&Math.abs(a.z-(y+0.25))<0.3);if(old){old.dead=false;old.fl=false}else L.push({x,z:y+0.25,dead:false,fl:false,y0:f*FH})}
-    F.lamps=L;bakeLight(L);LM2.set(lmData,f*M*M*4);F.lmF=lmF.slice();F.occ=occ.slice()}
+    F.lamps=L;bakeLight(L);LM2.set(lmData,f*M*M*4);F.lmF=lmF.slice();F.occ=occ.slice();F.vocc=visOcc()}
+  VIS.gen++;VIS.ok=false;
   lmTex2.needsUpdate=true;
   // PALANCAS (5) en paredes completas, repartidas lejos unas de otras; con dos pisos 3 abajo y 2 arriba (la puerta de salida aún no se usa)
   const spots=(f,src,cnt,wantEx)=>{setF(f);const d0=bfs(src[0],src[1]).dist,reach=floorTiles.filter(i=>d0[i]>=0);
@@ -1839,7 +1908,7 @@ function sideQ(a,col,x,y,dx,dy,y0,y1,c0,c1){let x0,z0,x1,z1;if(dx){x0=x1=x+dx*0.
 function botQ(a,col,x,y,yy,c){a.push(x-.5,yy,y-.5,x+.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y+.5);for(let k=0;k<6;k++)col.push(...c)}
 const PITM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
 const RAILM=new THREE.MeshStandardMaterial({color:0x9a9278,roughness:0.5,metalness:0.25});
-const TS=16;let NT=N/TS; // el nivel va en trozos de 16×16 m: lo que queda lejos o fuera de cámara no se dibuja
+const TS=8;let NT=N/TS; // el nivel va en trozos de 8×8 m (v41; antes 16): lo que queda lejos, fuera de cámara o detrás de paredes no se dibuja
 function buildFloorMesh(f){
   setF(f);const F=FLD[f],g=new THREE.Group();g.position.y=f*FH;
   const tk=(x,y)=>Math.min(NT-1,Math.max(0,Math.floor((y+0.5)/TS)))*NT+Math.min(NT-1,Math.max(0,Math.floor((x+0.5)/TS)));
@@ -1899,7 +1968,8 @@ function buildFloorMesh(f){
   const sg=new THREE.CylinderGeometry(0.45,1.25,H-0.02,20,1,true),rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
   const inst=(geo,mat,list,shadow)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);if(shadow)im.castShadow=im.receiveShadow=true;
     list.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);im.setMatrixAt(k,m)});return im};
-  TL.forEach((T,t)=>{const tg=new THREE.Group();tg.userData={tx:(t%NT)*TS,tz:Math.floor(t/NT)*TS,f,hole:T.hole};
+  const u0=(t,ax)=>(ax?Math.floor(t/NT):t%NT)*TS+TS/2-0.5;
+  TL.forEach((T,t)=>{const tg=new THREE.Group();tg.userData={tx:(t%NT)*TS,tz:Math.floor(t/NT)*TS,f,hole:T.hole,ti:t};
     T.boxes.forEach((list,p)=>{if(list.length)tg.add(inst(box,WALLM[p],list.map(([x,y,w,d,h,b])=>[x,b+h/2,y,w,h,d]),true))});
     if(T.fl.length){const o=new THREE.Mesh(cellGeo(T.fl,0,true),FLOORM);o.receiveShadow=true;tg.add(o)}
     if(T.ce.length){const o=new THREE.Mesh(cellGeo(T.ce,H,false),CEILM);o.receiveShadow=true;tg.add(o)}
@@ -1912,6 +1982,10 @@ function buildFloorMesh(f){
       list.forEach((a,k)=>{v3.set(a.x,H-0.008,a.z);m.compose(v3,a.r?rq:q,one);pm.setMatrixAt(k,m);pm.setColorAt(k,new THREE.Color(a.dead?0:1,0,0))});tg.add(pm)}
     const lit=steady.filter(a=>!a.dead);
     if(lit.length){const sh=new THREE.InstancedMesh(sg,shaftMat,lit.length);lit.forEach((a,k)=>{m.makeTranslation(a.x,H/2-0.01,a.z);sh.setMatrixAt(k,m)});tg.add(sh)}
+    // v41: cada pieza se coloca en el centro de su trozo (antes todas en el origen): así el motor dibuja primero lo cercano
+    // y lo que queda detrás de una pared ya dibujada se descarta sin pintarse
+    const ox=u0(t,0),oz=u0(t,1),mo=new THREE.Matrix4().makeTranslation(-ox,0,-oz);
+    for(const o of tg.children){if(o.isInstancedMesh){for(let k=0;k<o.count;k++){o.getMatrixAt(k,m);m.premultiply(mo);o.setMatrixAt(k,m)}o.instanceMatrix.needsUpdate=true}else o.geometry.translate(-ox,0,-oz);o.position.set(ox,0,oz)}
     if(tg.children.length){g.add(tg);TILES.push(tg)}
   });
   return g;
@@ -1924,22 +1998,30 @@ function buildWorld(){
   setF(curF<nF?curF:0);cullTiles();
 }
 // solo se dibujan los trozos cercanos (la niebla tapa lo demás); del otro piso, solo los que tienen huecos y están cerca
-function cullTiles(){const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6;
+// v41: además, en partida, los trozos del piso de la cámara que ninguna línea de vista alcanza (detrás de paredes) tampoco
+function visTick(){const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6;
+  const fc=nF>1&&cy>FH-0.2?1:0,use=(state==='play'||state==='pause')&&!mid&&cy>=0&&cx>-0.5&&cz>-0.5&&cx<N-0.5&&cz<N-0.5&&!!(FLD[fc]&&FLD[fc].vocc);
+  if(!use){VIS.ok=false;return -1}
+  if(!VIS.ok||VIS.f!==fc||VIS.g0!==VIS.gen||Math.abs(cx-VIS.cx)>0.25||Math.abs(cz-VIS.cz)>0.25){const t0=performance.now();visCompute(cx,cz,fc,TS);VIS.ms=VIS.ms*0.9+(performance.now()-t0)*0.1}
+  return fc}
+function cullTiles(){const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6,fc=visTick();
   for(const t of TILES){const u=t.userData,dx=Math.max(u.tx-0.5-cx,0,cx-(u.tx+TS-0.5)),dz=Math.max(u.tz-0.5-cz,0,cz-(u.tz+TS-0.5)),d=Math.hypot(dx,dz);
-    t.visible=d<26&&(u.f===curF||mid||(u.hole&&d<14)||(cy<0&&u.f===0))}}
+    t.visible=d<26&&(u.f===curF||mid||(u.hole&&d<14)||(cy<0&&u.f===0))&&(u.f!==fc||!!VIS.tile[u.ti])}}
 // v40: los objetos de Supervivencia (muebles, ropa, generador, focos, cofres…) tampoco se dibujan si están lejos
 // o en el otro piso. Antes se dibujaba todo lo que cayera delante de la cámara hasta 30 m, aunque la niebla
 // ya lo tapara desde los 24 m, y el generador y la caja de luz se dibujaban siempre (incluso a tu espalda).
 // Se apaga con capas (layers) y no con visible, para no pisar lo que el juego oculta por su cuenta.
 const ICB=new THREE.Box3(),ICV=new THREE.Vector3(),ICS=new THREE.Vector3();let icT=0;
-function infCull(dt){if(!INF.on||!infRoot)return;icT-=dt;if(icT>0)return;icT=0.25;
+let icSt=-1;
+function infCull(dt){if(!INF.on||!infRoot)return;icT-=dt;const vs=VIS.ok?VIS.st:-1;if(icT>0&&vs===icSt)return;if(icT<=0)icT=0.25;icSt=vs;
   const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6,R=24;
   for(const c of infRoot.children){const u=c.userData;
     if(u.icR===undefined||u.icN!==c.children.length){u.icN=c.children.length;c.updateMatrixWorld(true);ICB.setFromObject(c);
       if(ICB.isEmpty()){u.icR=0;u.icO=null}else{ICB.getCenter(ICV);ICB.getSize(ICS);u.icO=[ICV.x-c.position.x,ICV.y-c.position.y,ICV.z-c.position.z];u.icR=Math.min(6,ICS.length()/2)}}
     if(!u.icO)continue;const x=c.position.x+u.icO[0],y=c.position.y+u.icO[1],z=c.position.z+u.icO[2];
     const d=Math.max(0,Math.hypot(x-cx,z-cz)-u.icR),f=Math.max(0,Math.min(nF-1,Math.floor((y-u.icR*0.5+0.3)/FH)));
-    const want=d<R&&(f===curF||mid||d<6);
+    // v41: y si está en el piso de la cámara, solo si alguna línea de vista llega a su zona
+    const want=d<R&&(f===curF||mid||d<6)&&(!VIS.ok||f!==VIS.f||d<1.5||visArea(x,z,Math.max(0.6,u.icR)));
     if(u.icV!==want){u.icV=want;c.traverse(m=>{if(m.isMesh||m.isSprite||m.isPoints||m.isLine)m.layers.mask=want?1:0})}}}
 // piso activo (según la altura del jugador): colisiones, luces cercanas y oclusión de ese piso
 function setCur(f){
@@ -3058,9 +3140,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='15-DIC · 40';
+const GAME_VER='15-DIC · 41';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=40;
+const GAME_VN=41;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
