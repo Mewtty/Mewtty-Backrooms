@@ -1005,7 +1005,6 @@ const ctrIn=(f,i,pad=0)=>CTR.on&&f===0&&Math.abs(i%N-CTR.c)<=CTR.R+pad&&Math.abs
 function centerRoom(){const c=CTR.c=N>>1,R=CTR.R;
   for(let y=c-R-1;y<=c+R+1;y++)for(let x=c-R-1;x<=c+R+1;x++){const i=gi(x,y),ax=Math.abs(x-c),ay=Math.abs(y-c),r=Math.max(ax,ay);lint[i]=0;hallLamp[i]=0;
     if(r===R){const door=(y===c+R&&ax<=1)||(ax===R&&ay<=1);grid[i]=door?0:1}else grid[i]=0}}
-const PWL=new THREE.PointLight(0xffffff,0,10,2);
 const PW={xobs:[],lampM:[],wl:null,cl:[],fixN:-1,cutT:0,gm:null,bm:null,bclip:null,tex:null,root:null,gg:null,bg:null,bmix:null,bact:null,cut:false,prog:0,FULL:35,lock:null,cin:null,mats:[],dm:[],lk:0.2,sendT:0,box:null};
 async function loadPower(){
   try{const g=await loadGLB('genData');g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});PW.gm=g.scene}catch(e){console.warn('generador',e)}
@@ -1026,7 +1025,7 @@ function pwProps(R){const F=FLD[0],c=CTR.c,o0=c-48;for(const b of PW.xobs){const
       if(u>2.8&&Math.abs(v+3)<1.5)return false;// frente a la caja de luz
       if(v>2.6&&Math.abs(u)<1.9||Math.abs(v)<1.9&&Math.abs(u)>2.6)return false;// entradas
       for(const [a,b] of PW_WL)if(Math.hypot(x-a-o0,z-b-o0)<1.1)return false;return true};
-    const put=[];const kinds=[1,1,0,0,0,0];
+    const put=[];const kinds=+$('q').value<2?[0,0,0,0,0,0]:[1,1,0,0,0,0];
     for(const kd of kinds){const src=PW.cl[Math.min(kd,PW.cl.length-1)];for(let t=0;t<60;t++){const x=c-4.3+rn()*8.6,z=c-4.3+rn()*8.6;if(!ok(x,z)||put.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5))continue;put.push([x,z]);
       const m=src.clone(true),sc=kd?0.9+rn()*0.35:0.22+rn()*0.1;m.scale.setScalar(sc);m.rotation.y=rn()*Math.PI*2;const g=new THREE.Group();g.add(m);
       m.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(m),ce=bx.getCenter(new THREE.Vector3());m.position.set(-ce.x,-bx.min.y-0.005,-ce.z);g.position.set(x,0,z);R.add(g);
@@ -1038,10 +1037,13 @@ function pwFlick(){const now=performance.now()/1000,dt=Math.min(0.1,now-(PWF.las
   const near=INF.clark&&holder.visible&&E.f===0&&Math.hypot(E.x-CTR.c,E.z-CTR.c)<14;PWF.next-=dt*(near?3:1);
   if(PWF.on>0){PWF.on-=dt;return Math.random()<(near?0.55:0.4)?0.08:1}
   if(PWF.next<=0){PWF.on=0.25+Math.random()*(near?0.9:0.5);PWF.next=7+Math.random()*9}return 1}
-function pwWorkLight(){const on=CTR.on&&INF.on&&PW.lampM.length&&curF===0;if(!on){if(PWL.intensity)PWL.intensity=0;return 1}const k=APG.k,fk=pwFlick();PWC[2].copy(PWC[0]).lerp(PWC[1],k);
+// v40: la sala del generador ya no tiene una luz propia (cada luz extra encarece TODOS los materiales del mapa):
+// cuando estás cerca, una de las luces dinámicas de las lámparas del techo (DL) se usa para la sala
+function pwRoomNear(){return CTR.on&&INF.on&&PW.lampM.length&&curF===0&&Math.hypot(P.x-CTR.c,P.z-CTR.c)<17}
+function pwWorkLight(){const on=CTR.on&&INF.on&&PW.lampM.length&&curF===0;if(!on)return 1;const k=APG.k,fk=pwFlick();PWC[2].copy(PWC[0]).lerp(PWC[1],k);
   for(const m of PW.lampM){m.emissive.copy(PWC[2]);m.emissiveIntensity=(2.4-0.4*k)*(0.15+0.85*fk)}
   // de día ilumina el centro; de noche más fuerte, más lejos y corrida hacia el generador
-  PWL.color.copy(PWC[2]);PWL.intensity=(3.2+2.8*k)*fk;PWL.distance=10+5*k;PWL.decay=2-0.8*k;PWL.position.set(CTR.c,1.9,CTR.c-1.6*k);return fk}
+  const s=DLR>=0?DL[DLR]:null;if(s){const l=s.l;l.color.copy(PWC[2]);l.intensity=(3.2+2.8*k)*fk;l.distance=10+5*k;l.decay=2-0.8*k;l.position.set(CTR.c,1.9,CTR.c-1.6*k)}return fk}
 function pwBoxT(t){if(!PW.bact)return;PW.bact.time=Math.max(0,Math.min(PW.bclip.duration,t));PW.bmix.update(0)}
 // generador, caja de luz y manchas de sangre (las manchas salen de la semilla: todos ven las mismas)
 // signo de electricidad (rayo): mientras el generador está averiado sale arriba, en el radar de sonidos, apuntando al generador (a cualquier distancia)
@@ -1087,8 +1089,9 @@ function pwBlood(R){let s=(INF.sd^0x51a7)|0;const rn=()=>{s=s+0x6D2B79F5|0;let t
 // de noche el cuarto queda en penumbra roja (para que se vea la animación de reparar), con parpadeos de vez en cuando (más seguido si Clark está cerca)
 const PWR=new THREE.Color(1,0.3,0.25);
 function pwLight(){const fk=pwWorkLight(),k=APG.k,dk=1-0.93*k,e=PW.lk*(dk+0.6*k*fk),et=PW.lk*dk;
+  const key=e.toFixed(3)+'/'+k.toFixed(3)+'/'+PW.mats.length;if(PW.lkKey===key)return;PW.lkKey=key;
   for(const m of PW.mats){m.emissiveIntensity=e;const u=m.userData;if(!u.e0)u.e0=m.emissive.clone();m.emissive.copy(u.e0).lerp(PWR,k)}for(const d of PW.dm)d.m.emissiveIntensity=et*d.b}
-function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.xobs=[];PW.lampM=[];PW.fixN=-1;PWL.intensity=0;PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
+function pwReset(){if(PW.cin)pwEnd(true);PW.cut=false;PW.prog=0;PW.lock=null;PW.root=null;PW.gg=PW.bg=null;PW.bmix=PW.bact=null;PW.box=null;PW.xobs=[];PW.lampM=[];PW.fixN=-1;PW.lkKey='';PW.mats=[];PW.dm=[];$('pwUI').hidden=true}
 // justo cuando iba a volver la luz (amanecer después de la noche 2 en adelante; la noche 2 siempre, después la mitad de las veces) el generador revienta (anfitrión)
 function pwDawnCut(){if(!CTR.on||PW.cut||INF.night<2||PW.fixN===INF.night)return;if(INF.night>2&&Math.random()>=0.5)return;pwCutSet(true)}
 function pwCutSet(on){if(PW.cut===on)return;PW.cut=on;if(on){PW.prog=0;PW.cutT=performance.now();pwBoxT(0);sfxPwFail(0.5)}}
@@ -1636,7 +1639,7 @@ function levelMat(kind,maps,tint,uvScale){
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,1.25);renderer.setPixelRatio(pr);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;let shF=0;renderer.toneMappingExposure=0.85;
-const scene=new THREE.Scene();setTimeout(()=>{PWL.position.set(0,-20,0);scene.add(PWL)});
+const scene=new THREE.Scene();
 const FOGC=new THREE.Color(0x0b0904);
 scene.background=FOGC;scene.fog=new THREE.Fog(FOGC,3.5,24);
 const camera=new THREE.PerspectiveCamera(75,1,0.05,30);camera.rotation.order='YXZ';
@@ -1686,7 +1689,9 @@ function applyQuality(){
   const q=+$('q').value;bloom.enabled=q===2;
   // sombras de la linterna solo en calidad Alta
   const sh=q===2;if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;FL.spot.castShadow=sh;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
-  pr=Math.min(devicePixelRatio,q===0?0.7:q===1?1:1.25);
+  // v40: menos luces en media y baja (cada luz se calcula en cada píxel de todo lo que se ve)
+  DLN=[2,3,4][q];WLN=q===2?3:1;FL.hot.visible=q>0;if(RV.light)RV.light.visible=q===2;
+  pr=Math.min(devicePixelRatio,q===0?0.6:q===1?0.9:1.25);
   renderer.setPixelRatio(pr);composer.setPixelRatio(pr);resize();
 }
 $('q').addEventListener('change',()=>{try{localStorage.setItem('q',$('q').value)}catch(e){}applyQuality()});
@@ -1716,15 +1721,20 @@ function makePanel(){
 const PANEL_S=makePanel(),PANEL_F=makePanel();
 // luces dinámicas: las 4 lámparas encendidas más cercanas que ves (relieve y brillos reales)
 const DL=[];for(let i=0;i<4;i++){const l=new THREE.PointLight(0xfff0c4,0,9,2);l.position.set(0,-10,0);scene.add(l);DL.push({l,lamp:null,cur:0})}
+let DLN=4,DLR=-1;// DLN: luces de lámparas activas según calidad (2/3/4); DLR: la que alumbra la sala del generador (-1 = ninguna)
 let dlT=0,dlWant=[],flA=1,flAT=0,ckV=1,ckT=0,ckW=0;const OUT={t:0,wait:6,x:0,z:0,r:2,dur:3,ft:0,on:false};
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function updateDyn(dt,L){
+  const room=pwRoomNear(),nW=room?DLN-1:DLN;DLR=room?nW:-1;
   dlT-=dt;
   if(dlT<=0){dlT=0.2;const c=[];
     for(const a of lamps){if(a.dead)continue;const d=Math.hypot(a.x-P.x,a.z-P.z);if(d<9)c.push([d,a])}
     c.sort((p,q)=>p[0]-q[0]);dlWant=[];
-    for(const [d,a] of c){if(dlWant.length>=4)break;if(d<1.5||vis(P.x,P.z,a.x,a.z))dlWant.push(a)}}
-  for(const s of DL){
+    for(const [d,a] of c){if(dlWant.length>=nW)break;if(d<1.5||vis(P.x,P.z,a.x,a.z))dlWant.push(a)}}
+  for(let k=0;k<DL.length;k++){const s=DL[k];
+    if(k>=DLN){if(s.l.visible){s.l.visible=false;s.l.intensity=0;s.lamp=null;s.cur=0}continue}else if(!s.l.visible)s.l.visible=true;
+    if(k===DLR){if(s.lamp){s.lamp=null;s.cur=0}s.rm=1;continue}
+    if(s.rm){s.rm=0;s.l.color.setHex(0xfff0c4);s.l.distance=9;s.l.decay=2;s.l.intensity=0}
     if(!(s.lamp&&dlWant.includes(s.lamp))){s.cur=Math.max(0,s.cur-dt*7);
       if(s.cur===0){s.lamp=dlWant.find(a=>!DL.some(o=>o.lamp===a))||null;if(s.lamp)s.l.position.set(s.lamp.x,(s.lamp.y0||0)+H-0.12,s.lamp.z)}}
     else s.cur=Math.min(1,s.cur+dt*3);
@@ -1917,6 +1927,20 @@ function buildWorld(){
 function cullTiles(){const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6;
   for(const t of TILES){const u=t.userData,dx=Math.max(u.tx-0.5-cx,0,cx-(u.tx+TS-0.5)),dz=Math.max(u.tz-0.5-cz,0,cz-(u.tz+TS-0.5)),d=Math.hypot(dx,dz);
     t.visible=d<26&&(u.f===curF||mid||(u.hole&&d<14)||(cy<0&&u.f===0))}}
+// v40: los objetos de Supervivencia (muebles, ropa, generador, focos, cofres…) tampoco se dibujan si están lejos
+// o en el otro piso. Antes se dibujaba todo lo que cayera delante de la cámara hasta 30 m, aunque la niebla
+// ya lo tapara desde los 24 m, y el generador y la caja de luz se dibujaban siempre (incluso a tu espalda).
+// Se apaga con capas (layers) y no con visible, para no pisar lo que el juego oculta por su cuenta.
+const ICB=new THREE.Box3(),ICV=new THREE.Vector3(),ICS=new THREE.Vector3();let icT=0;
+function infCull(dt){if(!INF.on||!infRoot)return;icT-=dt;if(icT>0)return;icT=0.25;
+  const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6,R=24;
+  for(const c of infRoot.children){const u=c.userData;
+    if(u.icR===undefined||u.icN!==c.children.length){u.icN=c.children.length;c.updateMatrixWorld(true);ICB.setFromObject(c);
+      if(ICB.isEmpty()){u.icR=0;u.icO=null}else{ICB.getCenter(ICV);ICB.getSize(ICS);u.icO=[ICV.x-c.position.x,ICV.y-c.position.y,ICV.z-c.position.z];u.icR=Math.min(6,ICS.length()/2)}}
+    if(!u.icO)continue;const x=c.position.x+u.icO[0],y=c.position.y+u.icO[1],z=c.position.z+u.icO[2];
+    const d=Math.max(0,Math.hypot(x-cx,z-cz)-u.icR),f=Math.max(0,Math.min(nF-1,Math.floor((y-u.icR*0.5+0.3)/FH)));
+    const want=d<R&&(f===curF||mid||d<6);
+    if(u.icV!==want){u.icV=want;c.traverse(m=>{if(m.isMesh||m.isSprite||m.isPoints||m.isLine)m.layers.mask=want?1:0})}}}
 // piso activo (según la altura del jugador): colisiones, luces cercanas y oclusión de ese piso
 function setCur(f){
   curF=f;setF(f);const F=FLD[f];lamps=F.lamps;if(F.occ)occ.set(F.occ);
@@ -2528,10 +2552,15 @@ function toggleView(){if(view3)camFree(false);view3=!view3;$('bFree').hidden=!vi
 $('cam').addEventListener('change',()=>{view3=$('cam').value==='3';if(!view3)camFree(false);$('bFree').hidden=!view3});
 function whistle(){
   if(state!=='play'||whT>0||E.state==='caught')return;
-  whT=6;sfxWhistle();$('bWh').classList.add('cd');netPush({t:'wh'});
-  if(E.state!=='chase'){E.state='hunt';E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(P.x),tileOf(P.z));E.lostT=0}
+  whT=6;sfxWhistle();$('bWh').classList.add('cd');netPush({t:'wh',x:+P.x.toFixed(2),z:+P.z.toFixed(2),L:curF});
+  if(!MP.active||MP.host)clarkHear(P.x,P.z,curF);
   msg('Has silbado. Clark te ha oído y viene directo hacia ti…',3);
 }
+// Clark oye un silbido y va a ese punto. En línea Clark lo mueve el anfitrión: el silbido de cualquier
+// jugador le llega como evento (con su posición) y el anfitrión lo manda hacia allá (v40; antes solo contaba el suyo)
+function clarkHear(x,z,L){if(E.state==='chase'||E.state==='caught'||E.state==='stairs'||E.sw||E.stun>0)return;if(INF.on&&!INF.clark)return;
+  const cf=curF;setF(E.f);try{E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(x),tileOf(z))}finally{setF(cf)}
+  E.state='hunt';E.goT=4;E.lostT=0;if(!E.path.length){E.state='wander';E.timer=0.5}}
 function toggleFS(){
   const d=document;
   try{
@@ -2949,7 +2978,9 @@ function netEvent(e,key){
   if(e.t==='n'){const n=notes[e.k];if(n&&!self)takeNote(n,e.nm)}
   const old=e.ts&&MP.t0&&e.ts<MP.t0-3000;
   // un compañero silbó: se le ve la silueta verde unos segundos (si está lejos) y se oye más bajo según la distancia
-  if(e.t==='wh'&&!mine&&!old){const r=MP.remotes[e.u];if(r){r.whT=6;sfxWhistleAt(Math.hypot(r.x-P.x,r.z-P.z))}}
+  if(e.t==='wh'&&!mine&&!old){const r=MP.remotes[e.u];if(r){r.whT=6;sfxWhistleAt(Math.hypot(r.x-P.x,r.z-P.z))}
+    // el anfitrión mueve a Clark: va hacia quien silbó (posición del evento; si no viene, la última conocida)
+    if(MP.host&&state!=='over'){const x=e.x!=null?e.x:r&&r.x,z=e.z!=null?e.z:r&&r.z,L=e.L!=null?e.L:(r&&r.L)||0;if(x!=null&&z!=null)clarkHear(x,z,L)}}
   if(e.t==='jreq'){if(!mine&&!old&&state==='play'&&Date.now()-(e.ts||Date.now())<20000)jvShow(e);return}
   if(old&&(e.t==='dead'||e.t==='win'||e.t==='rev'))return;
   else if(e.t==='dead'&&!mine)msg(`Clark atrapó a ${e.nm}…`,3);
@@ -3027,9 +3058,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='14-DIC · 39';
+const GAME_VER='15-DIC · 40';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=39;
+const GAME_VN=40;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3825,7 +3856,7 @@ async function loadRevolver(){try{const g=await loadGLB('revData');const root=ne
     if(mt.map){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=mt.map;m.emissiveIntensity=0.3}
     const k=new THREE.Mesh(o.geometry,m);k.matrixAutoUpdate=false;k.frustumCulled=false;root.add(k);return k};
   const G=get('G');if(!G)return;RV.g=mk(G,0.75);RV.b=['B1','B2','B3'].map(n=>get(n)).filter(Boolean).map(o=>mk(o,0.6));RV.root=root;
-  RV.light=new THREE.PointLight(0xffc27a,0,9,1.6);scene.add(RV.light)}catch(e){console.warn('revólver',e)}}
+  RV.light=new THREE.PointLight(0xffc27a,0,9,1.6);RV.light.visible=+$('q').value===2;scene.add(RV.light)}catch(e){console.warn('revólver',e)}}
 function rvReset(){RV.ph=null;RV.tl=0;RV.want=false;RV.aimK=0;RV.aimWant=false;RV.cyl=0;RV.res=3;RV.fire=false;RV.ch=0;RV.rk=0;RV.climb=0;RV.back=0;RV.flash=0;RV.rs=null;RV.dp=RV.dy=0;
   if(RV.root)RV.root.visible=false;if(RV.light)RV.light.intensity=0;rvUI()}
 function rvGuard(){RV.want=false;RV.aimWant=false;RV.fire=false;RV.ch=0;if(RV.ph==='ready'){RV.ph='away'}}
@@ -4960,10 +4991,10 @@ function wlNear(){if(!INF.on||WL.st==='put')return null;const fw=camFwd();let be
 function wlTake(w){const it={id:'wlight',n:1};let k=INV.hot.indexOf(null);if(k>=0)INV.hot[k]=it;else{const j=INV.bag.indexOf(null);if(j<0){msg('No tienes espacio.',1.5);return}INV.bag[j]=it}
   infRoot.remove(w.g);INF.wls=INF.wls.filter(q=>q!==w);ix({k:'wt',id:w.id});sfxPick();msg('+1 FOCO',1.4);invDraw()}
 // pool de luces: las 3 encendidas más cercanas alumbran de verdad (sin crear luces nuevas = sin tirones)
-const WLP=[];
+const WLP=[];let WLN=3;// v40: en calidad media y baja solo 1 foco alumbra de verdad
 function wlLights(){if(!WLP.length){for(let k=0;k<3;k++){const l=new THREE.SpotLight(0xfff0d0,0,26,Math.atan(1.25*Math.tan(1.0)),0.9,1);l.castShadow=false;scene.add(l);scene.add(l.target);WLP.push(l)}}
   const L=INF.on?INF.wls.filter(w=>w.on&&w.f===curF).map(w=>[w,Math.hypot(w.g.position.x-P.x,w.g.position.z-P.z)]).filter(a=>a[1]<34).sort((a,b)=>a[1]-b[1]):[];
-  for(let k=0;k<WLP.length;k++){const l=WLP[k],e=L[k];if(!e){l.intensity=0;continue}const w=e[0],g=w.g,ct=Math.cos(w.tilt),st=Math.sin(w.tilt);const fx=Math.sin(g.rotation.y)*ct,fz=Math.cos(g.rotation.y)*ct;
+  for(let k=0;k<WLP.length;k++){const l=WLP[k],on=k<WLN,e=on?L[k]:null;if(l.visible!==on)l.visible=on;if(!e){l.intensity=0;continue}const w=e[0],g=w.g,ct=Math.cos(w.tilt),st=Math.sin(w.tilt);const fx=Math.sin(g.rotation.y)*ct,fz=Math.cos(g.rotation.y)*ct;
     l.position.set(g.position.x+fx*0.2,g.position.y+0.25,g.position.z+fz*0.2);l.target.position.set(g.position.x+fx*6,g.position.y+0.25+st*6-0.15,g.position.z+fz*6);l.target.updateMatrixWorld();l.intensity=12}
   for(const w of INF.wls)if(w.fall){w.fall.vy-=9.8*0.016;w.g.position.y+=w.fall.vy*0.016;if(w.g.position.y<=w.fall.fy){w.g.position.y=w.fall.fy;w.fall=null}}}
 // en la mano (Prisma PonerLuz): sacar 0–1, quieto, poner 2–5 (se suelta en el piso a los 3 s)
@@ -5376,6 +5407,22 @@ function infFocus(){if(!INF.on||state!=='play'||INF.place||PW.cin)return null;co
 const OL_MAT=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,toneMapped:false,fog:false});
 OL_MAT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 wp_=modelMatrix*vec4(transformed,1.0);wp_.xyz+=normalize(mat3(modelMatrix)*normal)*0.012;vec4 mvPosition=viewMatrix*wp_;gl_Position=projectionMatrix*mvPosition;')};
 const OL={g:null};
+// v40: pasiva de Zyra. Con el revólver en la mano ve a Clark con un contorno rojo (mismo truco que el contorno
+// de los objetos: casco invertido algo más grande). Sin luz ni niebla, así se ve en la oscuridad; usa la
+// profundidad normal, así que las paredes lo tapan: no se ve a través de ellas. Solo lo ve quien juega con Zyra.
+const ZOL_MAT=new THREE.MeshBasicMaterial({color:0xff1f1f,side:THREE.BackSide,toneMapped:false,fog:false});
+ZOL_MAT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`vec3 zn_=normal;
+#ifdef USE_SKINNING
+zn_=objectNormal;
+#endif
+vec4 wp_=modelMatrix*vec4(transformed,1.0);wp_.xyz+=normalize(mat3(modelMatrix)*zn_)*0.03;vec4 mvPosition=viewMatrix*wp_;gl_Position=projectionMatrix*mvPosition;`)};
+const ZOL={on:false,ms:[],root:null};
+function zolBuild(){if(!C.root||ZOL.root===C.root)return;ZOL.root=C.root;ZOL.ms=[];const L=[];
+  C.root.traverse(m=>{if(m.isMesh&&!m.userData.olm&&!m.userData.zol&&m.geometry&&m.geometry.attributes.normal)L.push(m)});
+  for(const m of L){let o;if(m.isSkinnedMesh){o=new THREE.SkinnedMesh(m.geometry,ZOL_MAT);o.bind(m.skeleton,m.bindMatrix);o.bindMode=m.bindMode}else o=new THREE.Mesh(m.geometry,ZOL_MAT);
+    o.userData.zol=1;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;o.raycast=()=>{};o.visible=false;m.add(o);ZOL.ms.push(o)}}
+function zolTick(){const want=state==='play'&&pick==='zyra'&&!!RV.want&&!!RV.ph&&E.state!=='caught'&&!!C.root;
+  if(want)zolBuild();if(want===ZOL.on)return;ZOL.on=want;for(const o of ZOL.ms)o.visible=want}
 function olSet(g){if(OL.g===g)return;if(OL.g)OL.g.traverse(m=>{if(m.userData.olm)m.visible=false});OL.g=g;if(!g)return;
   const ms=[];g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.userData.olm&&!m.userData.xr&&m.geometry&&m.geometry.attributes.normal)ms.push(m)});
   for(const m of ms){let o=m.children.find(c=>c.userData.olm);if(!o){o=new THREE.Mesh(m.geometry,OL_MAT);o.userData.olm=1;o.renderOrder=-1;o.frustumCulled=false;o.raycast=()=>{};m.add(o)}o.visible=m.visible}}
@@ -5838,6 +5885,7 @@ function updateLights(dt){
   flAT-=dt;if(flAT<=0){const off=rng()<0.45;flA=off?0.03+rng()*0.25:1;flAT=off?0.03+rng()*0.14:0.08+rng()*1.2}
   LVU.uG.value=Math.max(L,NV.k*0.42);LVU.uFl.value=flA;LVU.uEye.value.copy(camera.position);
   LVU.uExit.value.set(exitPos?exitPos.x:0,exitPos?exitPos.z:0,0,exitLight.intensity>0?1:0);
+  {const ev=exitLight.intensity>0;if(exitLight.visible!==ev)exitLight.visible=ev}
   PANEL_S.userData.u.uOn.value=L;PANEL_F.userData.u.uOn.value=L*flA;
   hemi.intensity=(0.15+Math.min(1.2,lmAt(P.x,P.z,flA))*1.2)*Math.max(L,NV.k*0.42)+NV.k*0.3;
   updateDyn(dt,L);
@@ -5871,7 +5919,7 @@ let fpsAcc=0,fpsN=0;
 function adapt(dt){return;
   fpsAcc+=dt;fpsN++;
   if(fpsAcc>2){const fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;
-    const cap=Math.min(devicePixelRatio,[0.7,1,1.25][+$('q').value]);
+    const cap=Math.min(devicePixelRatio,[0.6,0.9,1.25][+$('q').value]);
     if(fps<45&&pr>0.6){pr=Math.max(0.6,pr-0.15);renderer.setPixelRatio(pr);composer.setPixelRatio(pr);resize()}
     else if(fps>58&&pr<cap-0.01){pr=Math.min(pr+0.1,cap);renderer.setPixelRatio(pr);composer.setPixelRatio(pr);resize()}}
 }
@@ -6307,7 +6355,7 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
   }
   updateLights(dt);
-  cullTiles();
+  cullTiles();infCull(dt);zolTick();
   // la sombra de la linterna es otra pasada de toda la escena: solo con la linterna encendida y cada 2 cuadros
   if(renderer.shadowMap.enabled){shF^=1;if(FL.spot.intensity>0.01&&shF)renderer.shadowMap.needsUpdate=true}
   if(LB.act&&!lbActive())lbSwitch(false);LB_RP.scene=LB.act?LB.scene:scene;
