@@ -560,7 +560,7 @@ body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12p
 #adj textarea{width:100%;height:70px;margin-top:8px;font-size:12px;background:#000;color:var(--ink)}
 #scare{position:fixed;inset:0;pointer-events:none;mix-blend-mode:hard-light;animation:scare .09s steps(2) infinite}
 #scare[hidden]{display:none}
-#redfx{position:fixed;inset:0;pointer-events:none;mix-blend-mode:hard-light;animation:scare .12s steps(2) infinite;opacity:0;transition:opacity .25s}
+#redfx{display:none}
 @keyframes scare{0%{background:rgba(255,0,0,.45)}50%{background:rgba(0,0,0,.6)}100%{background:rgba(255,255,255,.25)}}
 #status:empty{display:none}
 #tip{margin:0;min-height:2.8em;font-size:15px;color:#cfc59a;transition:opacity .8s ease;max-width:560px}#tip b{color:var(--y);font-weight:400;font-family:VT323,monospace;font-size:19px;letter-spacing:1px}
@@ -1100,7 +1100,7 @@ function pwDawnDark(){apgSet(true,9999);INF.clark=true;holder.visible=true;const
   msg(nw?`Noche ${INF.night} superada… la luz iba a volver, pero el generador del centro reventó. Repáralo y activa la caja de luz.`:`Amaneció (noche ${INF.night} superada), pero la luz no volvió. Repara el generador del centro y activa la caja de luz.`,6)}
 // vuelve la luz (alguien activó la caja). De día se va Clark; de noche la luz vuelve al amanecer
 function pwRestore(who){if(!PW.cut)return;PW.cut=false;PW.prog=0;PW.lock=null;if(!(PW.cin&&PW.cin.kind==='box'))pwBoxT(PW.bclip?PW.bclip.duration:0);if(INF.ph!=='col')PW.fixN=INF.night;
-  if(INF.ph==='col'){apgSet(false);APG.k=0;if(MP.active&&!MP.host){INF.clark=false;holder.visible=false}else infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;
+  if(INF.ph==='col'){apgSet(false);APG.k=0;if(MP.active&&!MP.host){INF.clark=false;holder.visible=false}else infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;if(droneGain)droneGain.gain.value=0;
     msg(who?`${who} activó la caja de luz: volvió la luz.`:'Volvió la luz.',4)}
   else msg(who?`${who} reparó la luz: volverá al amanecer.`:'Listo: la luz volverá al amanecer.',4)}
 function pwMyId(){return NET.user?NET.user.id:'yo'}
@@ -1731,9 +1731,9 @@ const shaftMat=new THREE.ShaderMaterial({
 });
 
 // Post-proceso: grano, aberración cromática, viñeta, líneas VHS (una sola pasada)
-const VHS={uniforms:{tDiffuse:{value:null},uTime:{value:0},uDanger:{value:0},uNV:{value:0},uRes:{value:new THREE.Vector2(1,1)}},
+const VHS={uniforms:{tDiffuse:{value:null},uTime:{value:0},uDanger:{value:0},uNV:{value:0},uRed:{value:0},uRes:{value:new THREE.Vector2(1,1)}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime;uniform float uDanger;uniform float uNV;uniform vec2 uRes;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime;uniform float uDanger;uniform float uNV;uniform float uRed;uniform vec2 uRes;varying vec2 vUv;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){vec2 uv=vUv;vec2 c=uv-.5;float r2=dot(c,c);
   uv=.5+c*(1.+r2*.08);
@@ -1748,11 +1748,16 @@ const VHS={uniforms:{tDiffuse:{value:null},uTime:{value:0},uDanger:{value:0},uNV
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  if(uRed>.002){float ph=mod(floor(uTime/.03),4.);vec3 o=gl_FragColor.rgb;
+    if(ph<.5)o=mix(o,vec3(1.,0.,0.),.45*uRed);else if(ph<1.5)o=mix(o,vec3(o.r,0.,0.),.525*uRed);else if(ph<2.5)o*=1.-.6*uRed;
+    gl_FragColor.rgb=o;}
   }`};
 const composer=new EffectComposer(renderer);
 const LB_RP=new RenderPass(scene,camera);composer.addPass(LB_RP);
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),0.55,0.5,0.75);composer.addPass(bloom);
 const vhs=new ShaderPass(VHS);composer.addPass(vhs);
+// v42: el parpadeo rojo (te ve Clark) va en el shader VHS; antes era una capa CSS con mezcla hard-light encima de todo el juego
+const RED={o:0,v:0},HUDC={t:'',r:''};
 function applyQuality(){
   const q=+$('q').value;bloom.enabled=q===2;
   // sombras de la linterna solo en calidad Alta
@@ -2080,8 +2085,10 @@ async function loadClark(){
   box.setFromObject(root);const c=box.getCenter(new THREE.Vector3());
   root.position.x-=c.x;root.position.z-=c.z;root.position.y-=box.min.y;
   const bones={};
+  // v42: material estándar en vez de físico (KHR_materials_specular): mismo aspecto con la rugosidad mínima de 0,7, menos cálculo por píxel
+  const toStd=mt=>{if(!mt||!mt.isMeshPhysicalMaterial)return mt;const s=new THREE.MeshStandardMaterial({name:mt.name,map:mt.map,normalMap:mt.normalMap,normalScale:mt.normalScale,color:mt.color,roughness:mt.roughness,roughnessMap:mt.roughnessMap,metalness:mt.metalness,metalnessMap:mt.metalnessMap,side:mt.side,transparent:mt.transparent,opacity:mt.opacity,alphaTest:mt.alphaTest,emissive:mt.emissive,emissiveMap:mt.emissiveMap,emissiveIntensity:mt.emissiveIntensity,aoMap:mt.aoMap});return s};
   root.traverse(o=>{
-    if(o.isMesh){o.frustumCulled=false;
+    if(o.isMesh){o.frustumCulled=false;o.material=Array.isArray(o.material)?o.material.map(toStd):toStd(o.material);
       const mats=Array.isArray(o.material)?o.material:[o.material];
       for(const mt of mats){
         if(/eye/i.test(mt.name)){mt.emissive=new THREE.Color(0xfff2c0);mt.emissiveIntensity=2.5;mt.toneMapped=false}
@@ -2111,6 +2118,17 @@ function play(k,fade=0.25){
   if(C.cur)C.cur.fadeOut(fade);a.reset().fadeIn(fade).play();C.cur=a;
 }
 const tiltQ=new THREE.Quaternion(),axZ=new THREE.Vector3(0,0,1),axX=new THREE.Vector3(1,0,0);
+// v42: Clark (71 mil triángulos) solo se dibuja y se anima cuando puede verse: dentro de la cámara, a menos de 26 m
+// (más allá la niebla lo tapa del todo) y no detrás de paredes (mismos rayos que el nivel). La IA, el radar y el sonido no cambian.
+const CKV={fr:new THREE.Frustum(),m:new THREE.Matrix4(),s:new THREE.Sphere(new THREE.Vector3(),2.1),acc:0,q0:null};
+function clarkOnScreen(){
+  if(E.state==='caught'||(state!=='play'&&state!=='pause'))return true;
+  const cp=camera.position,d=Math.hypot(E.x-cp.x,E.z-cp.z);
+  if(d<2.5)return true;if(d>26)return false;
+  if(VIS.ok&&E.f===VIS.f&&!E.sw&&!visArea(E.x,E.z,1.2))return false;
+  camera.updateMatrixWorld();CKV.m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);CKV.fr.setFromProjectionMatrix(CKV.m);
+  CKV.s.center.set(E.x,(E.y||0)+1.4,E.z);return CKV.fr.intersectsSphere(CKV.s);
+}
 let neckTilt=0,neckTarget=0.35,twitchT=0;
 function animateClark(dt,moveSpeed){
   if(!C.ready)return;
@@ -2122,7 +2140,11 @@ function animateClark(dt,moveSpeed){
   else if(anim==='walk'||anim==='run')C.cur.timeScale=moveSpeed/(C.speed[anim]||1);
   else if(anim==='idle')C.cur.timeScale=E.state==='stare'?0.05:0.6;
   else C.cur.timeScale=1.15;
-  if(!C.frozen)C.mixer.update(dt);
+  const vis=clarkOnScreen();if(C.wrap.visible!==vis)C.wrap.visible=vis;
+  if(!vis){if(!C.frozen)CKV.acc=Math.min(2,CKV.acc+dt);if(holder.rotation.z&&E.state!=='blind'&&!(E.lk>0.001)){holder.rotation.z=0;holder.rotation.x=0}return}
+  // el cuello se ladea sobre la pose de la animación; congelado (tirón) se parte de la misma pose, así no se va girando cuadro a cuadro
+  if(!C.frozen){C.mixer.update(dt+CKV.acc);CKV.acc=0;if(C.neck)(CKV.q0||(CKV.q0=new THREE.Quaternion())).copy(C.neck.quaternion)}
+  else if(C.neck&&CKV.q0)C.neck.quaternion.copy(CKV.q0);
   // cuello ladeado con espasmos bruscos
   twitchT-=dt;if(E.state==='caught'&&neckTarget!==0)twitchT=0;
   if(twitchT<=0){const near=E.state==='chase'||E.state==='stare'||E.state==='blind';neckTarget=E.state==='caught'?0:(rng()<0.5?-1:1)*(0.15+rng()*(near?0.35:0.25));twitchT=near?0.25+rng()*0.9:1.5+rng()*3}
@@ -2910,7 +2932,7 @@ function start(){try{menuLook(false)}catch(e){}
   else if(elapsed<1&&!TEST)msg(nF>1?'Baja las 5 palancas: hay en los dos pisos. Sigue el zumbido eléctrico.':'Baja las 5 palancas. Sigue el zumbido eléctrico.',5);
 }
 function pause(){apgHint();if(MP.active)msg('En línea la partida sigue para los demás.',3);state='pause';$('menu').hidden=false;showMenu('scMain');$('play').textContent='CONTINUAR';$('restart').hidden=false;$('toHub').hidden=false;if(AC)AC.suspend();if(document.pointerLockElement)document.exitPointerLock()}
-function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();$('redfx').style.opacity=0;
+function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();RED.o=0;
   state='over';$('hud').hidden=true;$('over').hidden=false;vhs.uniforms.uDanger.value=0;danger=0;
   const t=$('time').textContent;
   $('again').textContent=NET.room?'VOLVER A LA SALA':'OTRA VEZ';netStop();
@@ -3140,9 +3162,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='15-DIC · 41';
+const GAME_VER='15-DIC · 42';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=41;
+const GAME_VN=42;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3413,7 +3435,7 @@ function admEnterObj(){
   if(state!=='edit'){if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
     if(view3)toggleView();
     if(state==='pause'){$('menu').hidden=true;$('cfg').hidden=true}
-    state='edit';$('hud').hidden=true;holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;
+    state='edit';$('hud').hidden=true;holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;
     ADM.eye={pos:camera.position.clone(),rot:camera.rotation.clone()};
     ADM.B={o:new THREE.Vector3(P.x,camera.position.y,P.z),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'))};
     ADM.FC.pos.copy(camera.position);ADM.FC.yaw=P.yaw;ADM.FC.pitch=P.pitch;ADM.fc=false;
@@ -4334,7 +4356,7 @@ $('hubClass').onclick=openClasses;
 /* volver al menú principal desde la partida (pausa, configuración o fin) */
 function goHub(toEntry){toEntry=toEntry===true;felReset();vhs.uniforms.uNV.value=0;cineFade(()=>{
   if(NET.room)NET.leaveRoom().catch(()=>{});if(MP.active)netStop();
-  TEST=false;fadeEl.style.opacity=0;$('redfx').style.opacity=0;danger=0;vhs.uniforms.uDanger.value=0;
+  TEST=false;fadeEl.style.opacity=0;RED.o=0;danger=0;vhs.uniforms.uDanger.value=0;
   PHC.want=false;PHC.aimWant=false;PHC.t=-PRS.L;PHC.w=0;PHC.aim=0;if(PHC.view){PHC.view=false;phViewUI()}PHC.dp=PHC.dy=0;flReset();
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
   state='menu';cfgFromGame=false;menuWas=false;hubWas=false;
@@ -4464,6 +4486,21 @@ function clarkBlindWalk(dt){E.blind-=dt;E.state='blind';E.bt=(E.bt||0)+dt;
   E.face=lerpAng(E.face,E.bh+Math.sin(E.bt*3.1)*0.3,Math.min(1,dt*3));E.speed+=(mv-E.speed)*Math.min(1,dt*6);
   holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;animateClark(dt,E.speed);entityFx(dt,mv);
   if(E.blind<=0){E.blind=0;E.state='wander';E.timer=1.2;E.path=[];holder.rotation.x=holder.rotation.z=0}}
+const angD=(a,b)=>((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+// v42: tramo libre para el cuerpo de Clark (sin paredes, columnas, huecos, vacío, escaleras ni barricadas a r metros a cada lado; para tomar un atajo pide 34 cm y para seguirlo 22, así no duda en el borde)
+const ckBad=(x,z)=>{if(x<0||z<0||x>=N||z>=N)return true;const i=gi(x,z),g=grid[i];return g===6||g===8||!!fb[i]};
+function ckClear(ax,az,bx,bz,r=0.22){const d=Math.hypot(bx-ax,bz-az);if(d<0.05)return true;const n=Math.ceil(d/0.1),px=-(bz-az)/d*r,pz=(bx-ax)/d*r;
+  for(let i=1;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t,tx=Math.round(x),tz=Math.round(z);
+    if(tx<0||tz<0||tx>=N||tz>=N)return false;if(ckBad(tx,tz)||ckBad(Math.round(x+px),Math.round(z+pz))||ckBad(Math.round(x-px),Math.round(z-pz)))return false;
+    if(wallAt(x,z)||wallAt(x+px,z+pz)||wallAt(x-px,z-pz))return false}
+  return true}
+const ckBody=(x,z)=>cell(x,z)===6||!!(wallAt(x,z)||wallAt(x+.22,z)||wallAt(x-.22,z)||wallAt(x,z+.22)||wallAt(x,z-.22));
+// v42: cuántas casillas del camino puede saltarse yendo en línea recta (el camino de casillas iba en escalera y Clark zigzagueaba)
+// si ni la primera casilla se alcanza en línea recta (quedó desviado tras recalcular), vuelve antes al centro de su casilla
+function ckPull(){const P_=E.path,L=P_[0]===E.bk?0:Math.min(P_.length-1,8);let k=0;
+  for(let i=1;i<=L;i++){const c=P_[i];if(fb[c]||fb[P_[i-1]])break;if(!ckClear(E.x,E.z,(c%N)*T,((c/N)|0)*T,0.34))break;k=i}
+  if(!k&&P_.length&&P_[0]!==E.bk){const c=gi(tileOf(E.x),tileOf(E.z));if(c!==P_[0]&&grid[c]===0&&Math.hypot(E.x-(c%N)*T,E.z-((c/N)|0)*T)>0.3&&!ckClear(E.x,E.z,(P_[0]%N)*T,((P_[0]/N)|0)*T)){P_.unshift(c);E.bk=c}}
+  return k}
 function clarkAI(dt){
   if(E.sw){clarkWalkStairs(dt);return}
   if(E.limp>0)E.limp=Math.max(0,E.limp-dt);
@@ -4497,7 +4534,10 @@ function clarkAI(dt){
     // tirones: se congela un instante y avanza de golpe
     E.glitchT-=dt;
     if(E.glitchT<0.14&&E.glitchT>0)C.frozen=true;
-    if(E.glitchT<=0){E.glitchT=2+rng()*3;if(!(E.limp>0)&&d>2.5&&sees&&E.path.length>1&&!(INF.on&&(fb[E.path[0]]||fb[E.path[1]]))){const t=E.path[1];E.x=t%N;E.z=(t/N)|0;E.path.splice(0,2)}}
+    if(E.glitchT<=0){E.glitchT=2+rng()*3;if(!(E.limp>0)&&d>2.5&&sees&&E.path.length>1&&!(INF.on&&(fb[E.path[0]]||fb[E.path[1]]))){
+      // v42: el tirón es hacia donde ya iba (antes saltaba al centro de la casilla siguiente, a veces de lado)
+      const h=E.hd??E.face,jl=Math.min(1.4,d-1.6),jx=E.x+Math.sin(h)*jl,jz=E.z+Math.cos(h)*jl;
+      if(jl>0.3&&ckClear(E.x,E.z,jx,jz)){E.x=jx;E.z=jz;E.repath=0}}}
   }else if(E.state==='hunt'){
     sp=3.2;if(!E.path.length){E.state='wander';E.timer=2.5}
   }else if(E.state==='stairs'){
@@ -4518,15 +4558,25 @@ function clarkAI(dt){
   if(sp>0&&E.limp>0)sp*=0.6;
   if(sp>0){
     if(infClarkBar(dt)){}
-    else if(E.state==='chase'&&sees&&d<2&&cell(tg.x,tg.z)===0&&!infSegBar(E.x,E.z,tg.x,tg.z)){tx=tg.x;tz=tg.z}
-    else if(E.path.length){tx=(E.path[0]%N)*T;tz=((E.path[0]/N)|0)*T;if(Math.hypot(tx-E.x,tz-E.z)<0.12){E.path.shift();if(!E.path.length&&E.state==='hunt'){E.state='wander';E.timer=2.5}if(!E.path.length&&E.state==='wander')E.timer=1.5+rng()*3}}
+    else if(E.state==='chase'&&sees&&d<2.2&&cell(tg.x,tg.z)===0&&!infSegBar(E.x,E.z,tg.x,tg.z)&&ckClear(E.x,E.z,tg.x,tg.z)){tx=tg.x;tz=tg.z}
+    else if(E.path.length){const k=ckPull();if(k>0)E.path.splice(0,k);
+      tx=(E.path[0]%N)*T;tz=((E.path[0]/N)|0)*T;if(Math.hypot(tx-E.x,tz-E.z)<(E.path.length>1&&E.path[0]!==E.bk?0.35:0.12)){E.path.shift();if(!E.path.length&&E.state==='hunt'){E.state='wander';E.timer=2.5}if(!E.path.length&&E.state==='wander')E.timer=1.5+rng()*3}}
   }
   let moved=0;
+  if(E.hd===undefined)E.hd=E.face;
   if(tx!==undefined&&!C.frozen){
     const ex=tx-E.x,ez=tz-E.z,l=Math.hypot(ex,ez);
-    if(l>0.01){const s=Math.min(l,sp*dt);E.x+=ex/l*s;E.z+=ez/l*s;moved=dt>0?s/dt:0;E.face=lerpAng(E.face,Math.atan2(ex,ez),Math.min(1,dt*7))}
+    if(l>0.01){
+      // v42: el rumbo gira suave (sin tumbos al recalcular el camino); si se desvía mucho o choca, va directo como antes
+      const want=Math.atan2(ex,ez);E.hd=lerpAng(E.hd,want,Math.min(1,dt*10));
+      let mx=Math.sin(E.hd),mz=Math.cos(E.hd);if(Math.abs(angD(E.hd,want))>0.8){mx=ex/l;mz=ez/l}
+      const s=Math.min(l,sp*dt);let nx=E.x+mx*s,nz=E.z+mz*s;
+      if(nx!==E.x+ex/l*s&&(ckBody(nx,nz)||!ckClear(nx,nz,tx,tz))){nx=E.x+ex/l*s;nz=E.z+ez/l*s;E.hd=want}
+      E.x=nx;E.z=nz;moved=dt>0?s/dt:0}
   }
-  if(E.state==='stare'||(E.state==='chase'&&sees))E.face=lerpAng(E.face,Math.atan2(dx,dz),Math.min(1,dt*10));
+  // mira hacia donde camina; a ti solo cuando te mira quieto o ya está encima (antes te miraba siempre que te veía y parecía deslizarse de lado)
+  if(E.state==='stare'||(E.state==='chase'&&sees&&d<3))E.face=lerpAng(E.face,Math.atan2(dx,dz),Math.min(1,dt*9));
+  else if(moved>0.05)E.face=lerpAng(E.face,E.hd,Math.min(1,dt*9));
   if(!C.frozen)E.speed+=(moved-E.speed)*Math.min(1,dt*10);
   holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;
   animateClark(dt,E.speed);
@@ -4538,7 +4588,8 @@ function ckLoad(){if(!AC||CKS.ld)return;CKS.ld=1;const dec=b=>{const bin=atob(b)
   for(const [k,v] of Object.entries({w:SND_CKW,c:SND_CKC,s:SND_CKS,x:SND_CKX,d:SND_CKD,h:SND_CKH}))dec(v).then(b=>{CKS.b[k]=b}).catch(()=>{})}
 function ckOne(k,v){ckLoad();const b=CKS.b[k];if(!b||!AC)return false;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(master);s.start();return true}
 function ckLoop(k,v,pan){const b=CKS.b[k];if(!b)return;let L=CKS.lp[k];if(!L){if(v<0.003)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;f.type='lowpass';f.frequency.value=8000;s.buffer=b;s.loop=true;g.gain.value=0;s.connect(f);f.connect(g);if(p){g.connect(p);p.connect(master)}else g.connect(master);s.start();L=CKS.lp[k]={s,f,g,p}}
-  const t=AC.currentTime;L.g.gain.setTargetAtTime(v,t,0.2);if(CKS.lpf!=null)L.f.frequency.setTargetAtTime(CKS.lpf,t,0.2);if(L.p&&pan!=null)L.p.pan.setTargetAtTime(pan,t,0.1)}
+  const t=AC.currentTime;if(L.v===undefined||Math.abs(v-L.v)>0.004||(v===0&&L.v!==0)){L.v=v;L.g.gain.setTargetAtTime(v,t,0.2)}
+  if(CKS.lpf!=null&&(L.lf===undefined||Math.abs(CKS.lpf-L.lf)>40)){L.lf=CKS.lpf;L.f.frequency.setTargetAtTime(CKS.lpf,t,0.2)}if(L.p&&pan!=null&&(L.pn===undefined||Math.abs(pan-L.pn)>0.02)){L.pn=pan;L.p.pan.setTargetAtTime(pan,t,0.1)}}
 function ckDet(){if(!ckOne('d',1))sfxSting()}
 function ckQuiet(){for(const k in CKS.lp)ckLoop(k,0)}
 // cada cuadro desde entityFx: bucle de persecución, pisadas lentas y grito al pasar a 'stun' (herido)
@@ -4547,7 +4598,7 @@ function ckFx(d,pan,walk){if(!AC)return;ckLoad();CKS.last=performance.now();
   CKS.lpf=900+7100*Math.max(0,1-d/20);ckLoop('c',st==='chase'?Math.pow(Math.max(0,1-d/26),2.2):0,pan);
   ckLoop('s',walk?Math.pow(Math.max(0,1-d/24),2)*0.95:0,pan)}
 function entityFx(dt,moved){
-  if(E.f!==curF){ckQuiet();CKS.prev=E.state;danger+=(0-danger)*Math.min(1,dt*3);vhs.uniforms.uDanger.value=danger;if(droneGain)droneGain.gain.value=danger*0.2;$('redfx').style.opacity=0;anxTick(dt,false);return}
+  if(E.f!==curF){ckQuiet();CKS.prev=E.state;danger+=(0-danger)*Math.min(1,dt*3);vhs.uniforms.uDanger.value=danger;if(droneGain)droneGain.gain.value=danger*0.2;RED.o=0;anxTick(dt,false);return}
   const dx=P.x-E.x,dz=P.z-E.z,d=Math.hypot(dx,dz);
   const sees=P.alive!==false&&d<18&&losBody(E.x,E.z,P.x,P.z,P.cw>0.5);
   // pasos de Clark, sincronizados con lo que avanza
@@ -4562,7 +4613,7 @@ function entityFx(dt,moved){
   if(droneGain)droneGain.gain.value=danger*0.2;
   // aviso: parpadeo rojo leve si está cerca, más fuerte y con latidos del corazón cuando te ve
   const seen=sees&&(E.state==='chase'||E.state==='stare');
-  $('redfx').style.opacity=seen?0.38+danger*0.2:(danger>0.3?0.1:0);
+  RED.o=seen?0.38+danger*0.2:(danger>0.3?0.1:0);
   anxTick(dt,seen&&E.state!=='stun');
   beatT-=dt;
   // palpitaciones del usuario: fuertes con Clark cerca (te haya visto o no); con más ansiedad, hasta 1,5 veces más seguidas
@@ -5546,7 +5597,7 @@ function infTarget(){const L=infCands().filter(c=>!c.lamp);if(!L.length)return {
 function infCliPhase(){const c=MP.clark;if(!c||c.ip==null)return;INF.t=c.it;INF.done=c.id||0;pwCliSync(c);
   if(c.ip!==INF.ph){INF.ph=c.ip;INF.night=c.in||INF.night;
     if(c.ip==='night'){INF.warn=false;apgSet(true,(c.it||infNightLen(INF.night))+1);INF.clark=true;holder.visible=true;msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
-    else{if(PW.cut)pwDawnDark();else{apgSet(false);INF.clark=false;holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobrevivieron la noche ${INF.night}.`,4)}infRevive()}}}
+    else{if(PW.cut)pwDawnDark();else{apgSet(false);INF.clark=false;holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobrevivieron la noche ${INF.night}.`,4)}infRevive()}}}
 const infById=id=>INF.objs.find(o=>o.id===id);
 // en línea: los que murieron de noche reviven donde cayeron cuando vuelve la luz
 function infRevive(){if(!MP.active||P.alive!==false||P.escaped)return;const d=P.dp||{x:START.x,z:START.y,y:0,f:0};
@@ -5731,7 +5782,7 @@ function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==
   if(INF.ph==='col'&&INF.t<=10&&!INF.warn){INF.warn=true;msg('Las luces parpadean… ya casi se van.',3)}
   const cli=MP.active&&!MP.host;if(cli)infCliPhase();
   if(cli){}else if(INF.ph==='col'&&INF.t<=0){INF.ph='night';INF.night++;INF.t=infNightLen(INF.night);INF.warn=false;apgSet(true,INF.t+1);if(!INF.clark)infClarkIn();msg(`NOCHE ${INF.night}: se fue la luz. Clark está aquí.`,4)}
-  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(INF.skip){INF.skip=false;INF.warn=true;INF.t=0.05}pwDawnCut();if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
+  else if(INF.ph==='night'&&INF.t<=0){INF.ph='col';INF.t=INF.COL;INF.done++;if(INF.skip){INF.skip=false;INF.warn=true;INF.t=0.05}pwDawnCut();if(PW.cut)pwDawnDark();else{apgSet(false);infClarkAway();danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;if(droneGain)droneGain.gain.value=0;msg(`Volvió la luz. Sobreviviste la noche ${INF.night}.`,4)}infRevive();setTimeout(()=>{if(INF.on&&(state==='play'||state==='pause'))infSpawnMore()},4500)}
   if(INF.clark&&!cli){const TG=infTarget();INF.hunt-=dt;if(INF.hunt<=0){INF.hunt=10+rng()*6;if(E.state==='wander'&&E.f===TG.f){
       // ya no va directo al jugador: elige un punto al azar CERCA (6–14 m) y deambula por ahí
       const px=tileOf(TG.x),pz=tileOf(TG.z),near=floorTiles.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14&&!fb[i]});
@@ -5974,7 +6025,9 @@ function updateLights(dt){
   shaftMat.uniforms.uI.value=L;shaftMat.uniforms.uTime.value=elapsed;
   vhs.uniforms.uTime.value=performance.now()/1000;
   // polvo que flota alrededor del jugador
-  const a=dust.geometry.attributes.position.array,t=performance.now()/1000;
+  // v42: de noche (o sin luz) no hay esporas
+  const dOn=!(APG.on||(INF.on&&(INF.ph==='night'||PW.cut)));if(dust.visible!==dOn)dust.visible=dOn;
+  if(dOn){const a=dust.geometry.attributes.position.array,t=performance.now()/1000;
   for(let i=0;i<a.length;i+=3){
     a[i]+=Math.sin(t*0.3+i)*0.0015;a[i+1]+=Math.sin(t*0.5+i*1.7)*0.001;
     if(a[i+1]<0.1||a[i+1]>H-0.1)a[i+1]=0.2+Math.random()*(H-0.4);
@@ -5986,7 +6039,7 @@ function updateLights(dt){
     if(wx>6)a[i]-=12;else if(wx<-6)a[i]+=12;
     if(wz>6)a[i+2]-=12;else if(wz<-6)a[i+2]+=12;
   }
-  dust.geometry.attributes.position.needsUpdate=true;
+  dust.geometry.attributes.position.needsUpdate=true;}
   msgTimer-=dt;if(msgTimer<=0)$('msg').classList.remove('on');
 }
 
@@ -6417,11 +6470,11 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
   requestAnimationFrame(loop);
   const dt=Math.min(clock.getDelta(),0.05);
   if(state==='play'){
-    elapsed+=dt;$('time').textContent=fmt(elapsed);
-    $('rec').style.visibility=(elapsed%1.2)<0.7?'visible':'hidden';
+    elapsed+=dt;{const s=fmt(elapsed);if(s!==HUDC.t||$('time').textContent!==s){HUDC.t=s;$('time').textContent=s}}
+    {const v=(elapsed%1.2)<0.7?'visible':'hidden';if(v!==HUDC.r){HUDC.r=v;$('rec').style.visibility=v}}
     if(whT>0){whT-=dt;if(whT<=0)$('bWh').classList.remove('cd')}
     if(E.state==='caught')updateCaught(dt);
-    else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0}else if(INF.on&&!INF.clark){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;if(droneGain)droneGain.gain.value=0}else{updateEntity(dt);holder.visible=true}if(state==='play'&&!TEST)updateWorld(dt)}
+    else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0}else if(INF.on&&!INF.clark){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;if(droneGain)droneGain.gain.value=0}else{updateEntity(dt);holder.visible=true}if(state==='play'&&!TEST)updateWorld(dt)}
     if(!TEST)apgTick(dt);nvTick(dt);hudBars();
     if(!INF.on)tpTick(dt);
     netTick(dt);
@@ -6441,6 +6494,7 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
   // la sombra de la linterna es otra pasada de toda la escena: solo con la linterna encendida y cada 2 cuadros
   if(renderer.shadowMap.enabled){shF^=1;if(FL.spot.intensity>0.01&&shF)renderer.shadowMap.needsUpdate=true}
   if(LB.act&&!lbActive())lbSwitch(false);LB_RP.scene=LB.act?LB.scene:scene;
+  RED.v+=(RED.o-RED.v)*Math.min(1,dt*9);if(RED.o<=0&&RED.v<0.003)RED.v=0;vhs.uniforms.uRed.value=RED.v;
   composer.render();fpsTick(dt);
 }
 // contador de FPS (Configuración → Mostrar FPS)
