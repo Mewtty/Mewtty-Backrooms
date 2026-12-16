@@ -2641,7 +2641,10 @@ function headSet(c){if(c.hset)return c.hset;const ms=c.P0.children.filter(o=>o.i
   let H=c.head.slice();if(tor){const th=tor.max.y-tor.min.y;for(const o of ms){if(H.includes(o)||o===undefined)continue;o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.userData.m0);if(bb.max.y>tor.max.y+th*0.15&&bb.getCenter(new THREE.Vector3()).y>tor.max.y-th*0.45)H.push(o)}}
   return c.hset={H,T:ms.filter(o=>!H.includes(o)),tor}}
 function headLook(c,pitch,yaw){if(!c||!c.head||!c.head.length)return;
-  if(!c.hb){const hs=headSet(c),bb=new THREE.Box3();for(const o of c.head){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.userData.m0||o.matrix))}
+  // v44: el cuello sale de la cabeza del cuerpo (Player6), no de los accesorios: la máscara larga de Zyra baja hasta la cintura y dejaba
+  // el pivote a la altura de la cadera, así la cabeza se despegaba del cuerpo al mirar abajo (y en el emote)
+  if(!c.hb){const hs=headSet(c),bb=new THREE.Box3(),hp=c.head.filter(o=>/^Player/i.test(o.name));for(const o of(hp.length?hp:c.head)){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.userData.m0||o.matrix))}
+    if(!hp.length&&hs.tor)bb.min.y=Math.max(bb.min.y,hs.tor.max.y-(hs.tor.max.y-hs.tor.min.y)*0.05);
     // cuello: base de la cabeza, un poco hacia dentro del torso
     const nk=new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.min.y-(bb.max.y-bb.min.y)*0.08,(bb.min.z+bb.max.z)/2);
     c.hb={nk,b:hs.H.map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}))}}
@@ -3177,9 +3180,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 43';
+const GAME_VER='16-DIC · 44';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=43;
+const GAME_VN=44;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3644,8 +3647,8 @@ const CLS={owned:{},eq:null,sel:'eliot',off:null};
 const clsHas=id=>id==='eliot'||!!CLS.owned[id],clsIsEq=id=>id==='eliot'?!CLS.eq:CLS.eq===id;
 try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null}catch(e){}
 function clsLogin(u){const F=NET.F;CLS.off&&CLS.off();
-  CLS.off=F.onValue(F.ref(F.db,'users/'+u.uid),sn=>{const v=sn.val()||{};CLS.owned=v.classes||{};CLS.eq=v.eqc&&CLS.owned[v.eqc]?v.eqc:null;ANIMS.owned=v.anims||{};ANIMS.fl=v.eqa&&ANIMS.owned[v.eqa]?v.eqa:null;CHOWN.owned=v.chars||{};CHOWN.eq=v.eqch&&charOwned(v.eqch)?v.eqch:'eliot';if(state==='menu')charApply();clsRender();shopRender();custRender()},()=>{})}
-function clsLogout(){CLS.off&&CLS.off();CLS.off=null;try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null;ANIMS.owned=JSON.parse(localStorage.getItem('animOwned')||'{}');ANIMS.fl=localStorage.getItem('animFl')||null;if(!ANIMS.owned[ANIMS.fl])ANIMS.fl=null;CHOWN.owned=JSON.parse(localStorage.getItem('charOwned')||'{}');const ce=localStorage.getItem('charEq');CHOWN.eq=ce&&charOwned(ce)?ce:'eliot';if(state==='menu')charApply()}catch(e){}}
+  CLS.off=F.onValue(F.ref(F.db,'users/'+u.uid),sn=>{const v=sn.val()||{};CLS.owned=v.classes||{};CLS.eq=v.eqc&&CLS.owned[v.eqc]?v.eqc:null;ANIMS.owned=v.anims||{};ANIMS.fl=v.eqa&&ANIMS.owned[v.eqa]?v.eqa:null;EMS.s=emsParse(v.emo);CHOWN.owned=v.chars||{};CHOWN.eq=v.eqch&&charOwned(v.eqch)?v.eqch:'eliot';if(state==='menu')charApply();clsRender();shopRender();custRender()},()=>{})}
+function clsLogout(){CLS.off&&CLS.off();CLS.off=null;try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null;ANIMS.owned=JSON.parse(localStorage.getItem('animOwned')||'{}');ANIMS.fl=localStorage.getItem('animFl')||null;if(!ANIMS.owned[ANIMS.fl])ANIMS.fl=null;EMS.s=emsParse(JSON.parse(localStorage.getItem('emoSlots')||'{}'));CHOWN.owned=JSON.parse(localStorage.getItem('charOwned')||'{}');const ce=localStorage.getItem('charEq');CHOWN.eq=ce&&charOwned(ce)?ce:'eliot';if(state==='menu')charApply()}catch(e){}}
 function openClasses(){cineFade(()=>{$('hub').hidden=true;$('cine').style.opacity=0;$('cls').hidden=false;MS.mode='cls';CLS.t0=performance.now();clsRender()})}
 function closeClasses(){cineFade(()=>{$('cls').hidden=true;MS.mode='hub';HUB.shot=-1;if(HUB.on)$('hub').hidden=false})}
 function clsRender(){if($('cls').hidden)return;
@@ -4098,8 +4101,13 @@ function hudBars(){$('noBarI').style.width=(Math.min(1,P.noise||0)*100)+'%';$('a
 function felReset(){nvReset();knReset();rvReset();apgReset();anxReset();ftaReset()}
 /* ---------- Animaciones compradas: "Sujeción Táctica" (linterna, proyecto 78 del usuario) ----------
    Sacar 0–1,83 s (la izquierda pulsa la cola cerca de 1 s y se enciende), guardar = al revés al doble de velocidad. */
-const ANIM_LIST=[{id:'tactica',n:'SUJECIÓN TÁCTICA',ic:'🔦',price:50,r:'mundano',kind:'Linterna',d:'Un agarre especial para la linterna: la mano derecha la sube firme por delante y la izquierda pulsa la cola para encenderla. Se equipa en PERSONALIZACIÓN → ANIMACIONES.'}];
+const ANIM_LIST=[{id:'tactica',n:'SUJECIÓN TÁCTICA',ic:'🔦',price:50,r:'mundano',kind:'Linterna',d:'Un agarre especial para la linterna: la mano derecha la sube firme por delante y la izquierda pulsa la cola para encenderla. Se equipa en PERSONALIZACIÓN → ANIMACIONES.'},
+  {id:'findcash',n:'FIND CASH',ic:'💸',price:450,r:'peculiar',kind:'Emote',em:1,d:'Un baile de unos 18 segundos con su propia música, que se repite hasta que lo apagues. Te pone en tercera persona con cámara libre, y los demás jugadores lo ven y escuchan la música cerca de ti. Se equipa en PERSONALIZACIÓN → ANIMACIONES, en la rueda de emotes (💃 o J).'}];
 const ANIMS={owned:{},fl:null};
+// v44: espacios de la rueda de emotes (id de emote o 0). En línea: users/uid/emo {s0..s3}; sin cuenta: localStorage
+const EMS={s:[0,0,0,0]};
+function emsParse(v){const o=[0,0,0,0];if(v&&typeof v==='object')for(let i=0;i<4;i++){const n=+v['s'+i]||0;if(n>0&&n<10)o[i]=n}return o}
+try{EMS.s=emsParse(JSON.parse(localStorage.getItem('emoSlots')||'{}'))}catch(e){}
 try{ANIMS.owned=JSON.parse(localStorage.getItem('animOwned')||'{}');ANIMS.fl=localStorage.getItem('animFl')||null;if(!ANIMS.owned[ANIMS.fl])ANIMS.fl=null}catch(e){}
 const FTX={tt:0,dp:0,dy:0,was:false,chainInv:null};
 function ftaReset(){FTX.tt=0;FTX.dp=FTX.dy=0}
@@ -4145,6 +4153,14 @@ function ftaUpdate(dt){const c=AV.cur;FTX.was=true;
   FL.flkT-=dt;if(FL.flkT<=0){FL.flk=(dc<8&&Math.random()<0.35)?0.15+Math.random()*0.5:1;FL.flkT=0.04+Math.random()*(dc<8?0.15:0.5)}
   I*=FL.flk;FL.spot.intensity=I*0.6*FL_K;FL.hot.intensity=I*0.9*FL_KH;
   if(FL.glow)FL.glow.material.opacity=Math.min(1,I/46)*0.7}
+// emotes: comprados (anims/<id> en la tienda) y puestos en la rueda
+const emOwned=id=>{const a=ANIM_LIST.find(x=>x.em===id);return !!(a&&ANIMS.owned[a.id])};
+const emsSlotOf=id=>EMS.s.findIndex(v=>v===id);
+const emSlot=i=>{const id=EMS.s[i]||0;return id&&emOwned(id)?id:0};
+async function emsEquip(id,on){const s=EMS.s.slice();if(on){if(!emOwned(id)||s.includes(id))return;const k=s.indexOf(0);if(k<0)return;s[k]=id}else{const k=s.indexOf(id);if(k<0)return;s[k]=0}
+  EMS.s=s;const o={s0:s[0],s1:s[1],s2:s[2],s3:s[3]};
+  if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/emo'),o)}catch(e){}}
+  else localStorage.setItem('emoSlots',JSON.stringify(o))}
 async function animEquip(v){ANIMS.fl=v;
   if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/eqa'),v)}catch(e){}}
   else{if(v)localStorage.setItem('animFl',v);else localStorage.removeItem('animFl')}}
@@ -4238,10 +4254,13 @@ function custRender(){if($('cust').hidden)return;
   if(CUST.tab==='anim'){l.insertAdjacentHTML('beforeend','<p class="cuh">LINTERNA</p>');
     const row=(ic,n,eq,txt,fn,r)=>{const b=document.createElement(fn?'button':'div');b.className='cuit'+(eq?' eq':'');b.innerHTML='<span class="ci">'+ic+'</span><span class="cn">'+n+' '+rarTag(r)+'</span><span class="cp">'+txt+'</span>';if(fn)b.onclick=fn;l.appendChild(b)};
     row('🔦','CLÁSICA',!ANIMS.fl,!ANIMS.fl?'EQUIPADA':'EQUIPAR',ANIMS.fl?()=>animEquip(null).then(custRender):null);
-    for(const a of ANIM_LIST)if(ANIMS.owned[a.id]){const eq=ANIMS.fl===a.id;row(a.ic,a.n,eq,eq?'EQUIPADA · QUITAR':'EQUIPAR',()=>animEquip(eq?null:a.id).then(custRender),a.r)}
+    for(const a of ANIM_LIST)if(a.kind==='Linterna'&&ANIMS.owned[a.id]){const eq=ANIMS.fl===a.id;row(a.ic,a.n,eq,eq?'EQUIPADA · QUITAR':'EQUIPAR',()=>animEquip(eq?null:a.id).then(custRender),a.r)}
+    {const ems=ANIM_LIST.filter(a=>a.kind==='Emote'&&ANIMS.owned[a.id]);l.insertAdjacentHTML('beforeend','<p class="cuh">EMOTES · RUEDA 💃</p>');
+      if(!ems.length)l.insertAdjacentHTML('beforeend','<p class="cuempty">Aún no tienes emotes. Cómpralos en la TIENDA.</p>');
+      for(const a of ems){const k=emsSlotOf(a.em);row(a.ic,a.n,k>=0,k>=0?'EN EL ESPACIO '+(k+1)+' · QUITAR':'EQUIPAR EN LA RUEDA',()=>emsEquip(a.em,k<0).then(custRender),a.r)}}
     l.insertAdjacentHTML('beforeend','<p class="cuh">SILBIDO</p>');
     [['SILBIDO 1 (PREDETERMINADO)',0],['SILBIDO 2',1]].forEach(([n,k])=>{const eq=WH.sel===k;row('🎵',n,eq,eq?'EQUIPADO · ESCUCHAR':'EQUIPAR',()=>{whSet(k);custRender()},'mundano')});
-    $('cuInfo').textContent=ANIM_LIST.some(a=>ANIMS.owned[a.id])?'Animaciones y silbidos que tienes. La animación de linterna se ve en primera persona.':'Silbidos gratis abajo. Compra animaciones nuevas en la TIENDA.';return}
+    $('cuInfo').textContent=ANIM_LIST.some(a=>ANIMS.owned[a.id])?'Animaciones, emotes y silbidos que tienes. La animación de linterna se ve en primera persona. Los emotes equipados salen en la rueda (💃 o J).':'Silbidos gratis abajo. Compra animaciones y emotes en la TIENDA.';return}
   const mine=CLASSES.filter(k=>k.n&&clsHas(k.id));
   if(!mine.length){l.innerHTML='<p class="cuempty">Aún no tienes clases. Cómpralas en CLASES o en la TIENDA.</p>'}
   else{const w=document.createElement('div');w.className='shcards';l.appendChild(w);
@@ -6488,8 +6507,7 @@ function menuLook(on){if(on===MLOOK.on)return;let M=null;
    giro de cada parte respecto al cuerpo + desplazamiento de su articulación, normalizado por la altura, así sirve en todos los personajes.
    Se repite hasta volver a apretar el botón de emote. Los demás jugadores lo ven y oyen la música según la distancia. */
 const EMO_V='43a';
-const EMOTES=[{id:1,nm:'FIND CASH',ic:'💸',data:'assets/emotes/findcash.json?v='+EMO_V,snd:'assets/emotes/findcash.mp3?v='+EMO_V,vol:0.42}];
-const EMO_SLOTS=[1,0,0,0];
+const EMOTES=[{id:1,aid:'findcash',nm:'FIND CASH',ic:'💸',data:'assets/emotes/findcash.json?v='+EMO_V,snd:'assets/emotes/findcash.mp3?v='+EMO_V,vol:0.42}];
 const EMO={on:0,ctx:null,t0:0,st:0,wheel:false,prev3:false,yaw:0,D:{},Dp:{},buf:{},bufP:{},src:null,g:null,rs:{},off:0,offOn:false,S:new Float32Array(50)};
 const emDef=id=>EMOTES.find(e=>e.id===id);
 function emLoad(id){if(EMO.D[id])return Promise.resolve(EMO.D[id]);if(EMO.Dp[id])return EMO.Dp[id];const e=emDef(id);if(!e)return Promise.reject();
@@ -6536,7 +6554,7 @@ function emPhase(){const D=EMO.D[EMO.on];return D?((performance.now()/1000-EMO.t
 function emMusic(on){if(EMO.src){try{EMO.src.stop()}catch(e){}EMO.src=null}if(!on||!AC)return;const id=EMO.on,e=emDef(id);
   emBuf(id).then(b=>{if(EMO.on!==id||EMO.src)return;const D=EMO.D[id],s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=D?Math.min(D.T,b.duration):b.duration;
     g.gain.value=e.vol;s.connect(g);g.connect(master||AC.destination);s.start(0,D?emPhase()%s.loopEnd:0);EMO.src=s}).catch(()=>{})}
-function emStart(id){const ctx=emCtx();if(!ctx||!emDef(id))return;initAudio();
+function emStart(id){const ctx=emCtx();if(!ctx||!emDef(id)||!emOwned(id)||emsSlotOf(id)<0)return;initAudio();
   emLoad(id).then(()=>{if(emCtx()!==ctx)return;if(EMO.on)emStop(true);
     if(ctx==='play'){EMO.prev3=view3;if(!view3)toggleView();camFree(true)}
     else{EMO.yaw=LB.p.yaw;LB.cam.pitch=Math.max(-0.5,Math.min(0.6,LB.cam.pitch))}
@@ -6551,9 +6569,10 @@ function emBtns(){for(const id of['bEmo','hubEmo']){const b=$(id);if(b)b.classLi
 function emKey(){if(EMO.on){emStop();return}if(EMO.wheel){emWheel(false);return}if(emCtx())emWheel(true)}
 function emWheel(open){const w=$('emoW');if(!w)return;EMO.wheel=open;w.hidden=!open;
   if(open){EMO.lock=!!document.pointerLockElement;if(EMO.lock)document.exitPointerLock();
-    w.querySelectorAll('.es').forEach((b,i)=>{const e=emDef(EMO_SLOTS[i]);b.classList.toggle('free',!e);b.innerHTML=e?'<i>'+e.ic+'</i><b>'+e.nm+'</b>':'<b>VACÍO</b>'});
-    // precarga la animación y la música mientras eliges
-    try{emLoad(1).catch(()=>{});if(AC)emBuf(1).catch(()=>{})}catch(e){}}
+    let any=0;w.querySelectorAll('.es').forEach((b,i)=>{const e=emDef(emSlot(i));if(e)any++;b.classList.toggle('free',!e);b.innerHTML=e?'<i>'+e.ic+'</i><b>'+e.nm+'</b>':'<b>VACÍO</b>';
+      // precarga la animación y la música mientras eliges
+      if(e)try{emLoad(e.id).catch(()=>{});if(AC)emBuf(e.id).catch(()=>{})}catch(er){}});
+    const f=w.querySelector('.ef');if(f)f.innerHTML=any?'TOCA UN EMOTE · <kbd>J</kbd> O 💃 PARA APAGARLO':'COMPRA EMOTES EN LA TIENDA Y EQUÍPALOS EN PERSONALIZACIÓN → ANIMACIONES'}
   else if(EMO.lock&&state==='play'){EMO.lock=false;lock()}}
 // cada cuadro: se apaga solo si ya no estás donde empezaste (fin de partida, mueres, entras a una cinemática, sales de la sala…)
 function emGuard(){if(EMO.on&&(emCtx()!==EMO.ctx||(EMO.ctx==='play'&&!view3)))emStop(true);if(EMO.wheel&&!emCtx())emWheel(false);
@@ -6579,7 +6598,7 @@ function emLobbyCam(){const p=LB.p,c=LB.cam,hy=1.35,cp=Math.cos(c.pitch),fx=-Mat
   camera.position.set(p.x-fx*k,Math.max(0.2,Math.min(2.4,hy-fy*k+0.25)),p.z-fz*k);camera.rotation.set(c.pitch,c.yaw,0,'YXZ');
   if(camera.fov!==70){camera.fov=70;camera.updateProjectionMatrix()}}
 (()=>{const w=$('emoW');if(!w)return;
-  w.querySelectorAll('.es').forEach((b,i)=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=EMO_SLOTS[i];if(!emDef(id))return;const relock=EMO.lock;EMO.lock=false;emWheel(false);emStart(id);if(relock&&state==='play')lock()}));
+  w.querySelectorAll('.es').forEach((b,i)=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=emSlot(i);if(!emDef(id))return;const relock=EMO.lock;EMO.lock=false;emWheel(false);emStart(id);if(relock&&state==='play')lock()}));
   w.addEventListener('click',e=>{if(e.target===w||e.target.id==='emoX')emWheel(false)});
   for(const id of['bEmo','hubEmo']){const b=$(id);if(b){b.addEventListener('pointerdown',e=>{e.stopPropagation()});b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();emKey()})}}
   addEventListener('keydown',e=>{if(e.repeat||e.code!=='KeyJ')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(!EMO.on&&!EMO.wheel&&!emCtx())return;e.preventDefault();emKey()});
