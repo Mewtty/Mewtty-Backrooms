@@ -670,6 +670,10 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 #joy.on{opacity:1;transition:opacity .08s}
 #joy i{position:absolute;left:51px;top:51px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.28)}
 @media(max-width:600px){#hud{font-size:21px}.keys{font-size:14px}}
+#finXpD{display:block;font-style:normal;font-size:13px;opacity:.72;margin-top:3px;line-height:1.25;max-width:260px}
+#axPop{position:fixed;left:50%;top:17%;transform:translateX(-50%);color:#ffd84a;font:26px VT323,monospace;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;z-index:60}
+#axPop.on{animation:axp 1.7s ease-out}
+@keyframes axp{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 </style>
 </head>
 <body>
@@ -927,7 +931,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
     <div><small>TIEMPO DE JUEGO</small><b id="finTime">00:00:00</b></div>
     <div id="finSurvW"><small>SOBREVIVISTE</small><b id="finSurv">00:00:00</b></div>
     <div><small>NOCHES SOBREVIVIDAS</small><b id="finN">0</b></div>
-    <div><small>XP GANADA</small><b id="finXp">+0</b></div>
+    <div><small>XP GANADA</small><b id="finXp">+0</b><i id="finXpD"></i></div>
     <div><small>MEWCOINS GANADAS</small><b id="finCoin">+0</b></div>
   </div>
   <div class="row"><button id="finMenu">VOLVER AL MENÚ</button><button class="ghost" id="finPub">PUBLICAR EN EL RANKING</button></div>
@@ -1298,7 +1302,7 @@ function pwCin(dt){const C=PW.cin;if(!C)return;
       PW.prog=Math.min(PW.FULL,PW.prog+dt);C.wt+=dt;
       if(C.sk){C.sk.t+=dt;if(C.sk.t>=C.sk.D)pwSkill(false)}
       else if(C.wt>=C.nx&&PW.prog<PW.FULL){C.sk={t:0,D:1.5,z0:0.38+Math.random()*0.42,zw:0.12};C.wt=0;C.nx=5+Math.random()*2;sfxPwTick()}
-      if(PW.prog>=PW.FULL){PW.prog=PW.FULL;C.sk=null;C.st='end';pwSay('¡Generador reparado! Ahora activa la caja de luz.',4);sfxPwOk(true)}}}
+      if(PW.prog>=PW.FULL){PW.prog=PW.FULL;C.sk=null;C.st='end';pwSay('¡Generador reparado! Ahora activa la caja de luz.',4);sfxPwOk(true);axAdd('gen')}}}
   if(C.kind==='gen'){PW.sendT-=dt;if(PW.sendT<=0){PW.sendT=0.5;ix({k:'pwg',v:+PW.prog.toFixed(1)})}}
   pwPose();pwUI()}
 function pwSay(t,s){const C=PW.cin;if(C){C.tx=t;C.txT=s}}
@@ -3124,7 +3128,7 @@ function finShow(why){const online=!!(NET.room&&NET.room.players&&NET.room.playe
   $('finTime').textContent=fmt(elapsed);$('finSurv').textContent=fmt(surv);$('finSurvW').hidden=Math.abs(elapsed-surv)<1;
   $('finN').textContent=FIN.nt;
   // v56: lo que de verdad se ganó en la partida (2.500 XP y 100 MewCoins por noche sobrevivida)
-  $('finXp').textContent='+'+(INF.rx||0).toLocaleString('es-CL');$('finCoin').textContent='+'+(INF.rc||0).toLocaleString('es-CL');
+  $('finXp').textContent='+'+((INF.rx||0)+(INF.axT||0)).toLocaleString('es-CL');$('finXpD').textContent=axBreak();axFlush();$('finCoin').textContent='+'+(INF.rc||0).toLocaleString('es-CL');
   const b=$('finPub');b.disabled=false;b.textContent='PUBLICAR EN EL RANKING';$('finMsg').textContent='';
   try{closeM4()}catch(e){}$('over').hidden=true;$('fin').hidden=false}
 async function finPublish(){if(FIN.pub||FIN.busy)return;const m=t=>$('finMsg').textContent=t,b=$('finPub');
@@ -3366,9 +3370,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 56';
+const GAME_VER='16-DIC · 57';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=56;
+const GAME_VN=57;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4080,7 +4084,7 @@ function knStab(){if(state!=='play'||KN.ph!=='hold'||KN.cd>0)return;KN.ph='stab'
 function knHit(){
   const dx=E.x-P.x,dz=E.z-P.z,d=Math.hypot(dx,dz),fw=[-Math.sin(P.yaw),-Math.cos(P.yaw)],ang=Math.acos(Math.max(-1,Math.min(1,(dx*fw[0]+dz*fw[1])/(d||1))));
   if(E.f!==curF||d>1.9||ang>0.9||E.state==='stun'||E.state==='caught')return;
-  if(APG.on&&E.state!=='chase'&&E.state!=='stare'){if(!MP.active||MP.host)clarkStun();else netPush({t:'stun'});sfxPop();msg('Apuñalaste a Clark: cae de rodillas y quedará cojeando.',3)}
+  if(APG.on&&E.state!=='chase'&&E.state!=='stare'){if(!MP.active||MP.host)clarkStun();else netPush({t:'stun'});sfxPop();axAdd('stab');msg('Apuñalaste a Clark: cae de rodillas y quedará cojeando.',3)}
   else{if(!MP.active||MP.host)clarkAlert();else netPush({t:'alert'});ckDet();msg('Con luz Clark te vio venir. ¡CORRE!',2.5)}}
 // herido: 5 s de rodillas y luego cojea 50–55 s
 // weak = disparo del revólver (más débil que la puñalada)
@@ -4202,7 +4206,7 @@ function rvShoot(){RV.cyl--;RV.rk=1;RV.shots=(RV.shots||0)+1;RV.climb=0.13;RV.ba
   const pt=o.clone().addScaledVector(fw,t),hd=Math.hypot(pt.x-E.x,pt.z-E.z),hy=pt.y-(E.y||0);
   if(hd>0.5||hy<0.1||hy>2.9||!los(P.x,P.z,E.x,E.z,false))return;
   if(E.state==='stun'){msg('Le diste a Clark, pero ya estaba en el suelo.',2);return}
-  if(!MP.active||MP.host)clarkStun(true);else netPush({t:'stun',w:1});
+  if(!MP.active||MP.host)clarkStun(true);else netPush({t:'stun',w:1});axAdd('shot');
   msg('¡Le diste a Clark! Cae de rodillas y quedará cojeando.',3)}
 function rvFrame(t){const F=RVA.F,W=56,n=F.length/W,x=Math.max(0,Math.min(n-1,t*RVA.fps)),i=Math.min(n-2,Math.floor(x)),u=x-i,A=i*W,B=A+W;
   const L=o=>F[A+o]+(F[B+o]-F[A+o])*u,part=(o,sc)=>({p:new THREE.Vector3(L(o),L(o+1),L(o+2)),q:new THREE.Quaternion(F[A+o+3],F[A+o+4],F[A+o+5],F[A+o+6]).normalize().slerp(new THREE.Quaternion(F[B+o+3],F[B+o+4],F[B+o+5],F[B+o+6]).normalize(),u),s:sc?new THREE.Vector3(L(o+7),L(o+8),L(o+9)):null});
@@ -6097,7 +6101,7 @@ function barAddPart(o){const p=o.parts[o.built];
   if(p.k==='m'){if(INF.metal<1){msg('Te falta METAL para esta pieza.',1.8);return}if(!inHand('metal')){msg('Esta pieza es de METAL: ten el metal en la mano'+hotKey('metal')+'.',2);return}if(jvSave('metal'))jvFree();else invTake('metal')}
   else{if(!woodInHand()){msg(invCount('wood')?'Ten la MADERA en la mano para construir'+hotKey('wood')+'.':'Te falta MADERA.',2);return}if(jvSave('wood'))jvFree();else invTakeWood()}
   ix({k:'ba',id:o.id});barPart(o);const tot=o.parts.length;
-  if(o.built===tot){o.hp=Math.max(o.hp,o.hpBase);msg(o.def.name+' terminada.'+(o.refs.length?' Puedes reforzarla con más madera.':o.door?' Pulsa E para abrirla o cerrarla.':''),2.5)}infHud()}
+  if(o.built===tot){o.hp=Math.max(o.hp,o.hpBase);axAdd('bar');msg(o.def.name+' terminada.'+(o.refs.length?' Puedes reforzarla con más madera.':o.door?' Pulsa E para abrirla o cerrarla.':''),2.5)}infHud()}
 function barPart(o,rem){const p=o.parts[o.built];if(!p)return;p.me.material=p.k==='m'?o.mats[1]:o.mats[0];p.me.userData.ghost=false;barPop(o,p,rem);o.built++;
   const tot=o.parts.length;o.hp=Math.min(o.hpMax,o.hp+o.hpBase/tot);
   if(o.built===1){barBlock(o,true);if(INF.clark){E.repath=0}}if(o.built===tot)o.hp=Math.max(o.hp,o.hpBase)}
@@ -6196,7 +6200,7 @@ function infClarkIn(){if(CTR.on&&pwClarkCenter())return;const TG=infTarget(),f=T
   let far=reach.filter(i=>dp(i)>=50&&eu(i)>=35);if(!far.length)far=reach.filter(i=>sc(i)>=bs*0.85);if(far.length)es=far[Math.floor(rng()*far.length)];
   Object.assign(E,{x:es%N,z:(es/N)|0,y:f*FH,f,sw:null,state:'hunt',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0,stun:0,blind:0,limp:0});
   {const px=tileOf(TG.x),pz=tileOf(TG.z),near=reach.filter(i=>{const d=Math.hypot(i%N-px,((i/N)|0)-pz);return d>=6&&d<=14}),t=near.length?near[Math.floor(rng()*near.length)]:gi(px,pz);E.path=pathTo(es%N,(es/N)|0,t%N,(t/N)|0)}INF.clark=true;INF.hunt=16;holder.visible=true;setF(curF)}
-function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();scene.add(infRoot);INF.on=true;INF.sd=((forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0)^0x5bd1e995)|0;INF.q=[];INF.nid=0;seed=INF.sd;INF.ph='col';INF.t=INF.COL;INF.night=0;INF.done=0;INF.rx=0;INF.rc=0;INF.skip=false;INF.metal=0;INF.deb.length=0;INF.bars.length=0;INF.aim=null;INF.place=null;
+function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();scene.add(infRoot);INF.on=true;INF.sd=((forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0)^0x5bd1e995)|0;INF.q=[];INF.nid=0;seed=INF.sd;INF.ph='col';INF.t=INF.COL;INF.night=0;INF.done=0;INF.rx=0;INF.rc=0;axReset();INF.skip=false;INF.metal=0;INF.deb.length=0;INF.bars.length=0;INF.aim=null;INF.place=null;
   $('infMat').hidden=false;$('hot').hidden=false;$('bHit').hidden=true;$('bPlace').hidden=true;$('bCancel').hidden=true;$('bag').hidden=true;INF.ui=false;
   cbReset();invReset();infGen();infBuildObjs();infDropCrowbars();pwReset();pwBuild();infClarkAway();apgSet(false);APG.k=0;infHud()}
 function infStop(){INF.on=false;pwReset();INF.skip=false;$('bMod').hidden=true;closeM4();WLP.forEach(l=>l.intensity=0);INF.clark=false;if(infRoot){scene.remove(infRoot);infRoot=null}INF.objs.length=0;INF.deb.length=0;INF.bars.length=0;INF.place=null;
@@ -6969,20 +6973,46 @@ async function codeRedeem(){const t=$('codeIn').value.trim().toUpperCase().repla
 async function cupUse(cid,ch){const U=CUPS[cid];if(!U||!CUP_ST.cup[cid])return 'Ya no tienes ese cupón.';if(!charOwned(ch))return 'Primero tienes que tener a '+CHAR_NAME[ch]+'.';
   const done='Usaste el '+U.n+' con '+CHAR_NAME[ch]+': +'+U.xp.toLocaleString('es-CL')+' XP.';
   if(NET.user&&NET.F){const F=NET.F,me=NET.user.id;
-    try{const sn=await F.get(F.ref(F.db,'users/'+me+'/lv/'+ch+'/x'));await F.update(F.ref(F.db,'users/'+me),{['cup/'+cid]:null,['lv/'+ch+'/x']:(+sn.val()||0)+U.xp});return done}
+    try{await xqRun(async()=>{const sn=await F.get(F.ref(F.db,'users/'+me+'/lv/'+ch+'/x'));await F.update(F.ref(F.db,'users/'+me),{['cup/'+cid]:null,['lv/'+ch+'/x']:(+sn.val()||0)+U.xp})});return done}
     catch(e){return cupPerm(e)?'No se pudo: faltan las reglas nuevas en Firebase (v56).':'No se pudo ('+(e.code||e.message)+').'}}
   delete CUP_ST.cup[cid];cupSave();const d=CLV.d[ch]=CLV.d[ch]||{};d.x=(+d.x||0)+U.xp;lvSave();lvSet(CLV.d);return done}
 // premio al amanecer: solo si sigues en pie
 async function nightReward(){if(!INF.on||P.alive===false||state==='menu')return;const ch=pick,F=NET.F;
   const say=()=>{INF.rx=(INF.rx||0)+NRW.xp;INF.rc=(INF.rc||0)+NRW.coins;setTimeout(()=>{if(INF.on)msg('+'+NRW.xp.toLocaleString('es-CL')+' XP para '+CHAR_NAME[ch]+' · +'+NRW.coins+' MewCoins',3)},4300)};
   if(NET.user&&F){const me=NET.user.id;
-    try{const [a,b]=await Promise.all([F.get(F.ref(F.db,'users/'+me+'/coins')),F.get(F.ref(F.db,'users/'+me+'/lv/'+ch+'/x'))]);
-      await F.update(F.ref(F.db,'users/'+me),{coins:(+a.val()||0)+NRW.coins,['lv/'+ch+'/x']:(+b.val()||0)+NRW.xp,nr:F.serverTimestamp()});say()}
+    try{await xqRun(async()=>{const [a,b]=await Promise.all([F.get(F.ref(F.db,'users/'+me+'/coins')),F.get(F.ref(F.db,'users/'+me+'/lv/'+ch+'/x'))]);
+      await F.update(F.ref(F.db,'users/'+me),{coins:(+a.val()||0)+NRW.coins,['lv/'+ch+'/x']:(+b.val()||0)+NRW.xp,nr:F.serverTimestamp()})});say()}
     catch(e){console.warn('premio de la noche',e&&e.message)}}
   else{PROF.coins=(PROF.coins||0)+NRW.coins;localStorage.mewCoins=PROF.coins;profUI();const d=CLV.d[ch]=CLV.d[ch]||{};d.x=(+d.x||0)+NRW.xp;lvSave();lvSet(CLV.d);say()}}
 setTimeout(()=>{$('codeX').onclick=closeCode;$('codeGo').onclick=codeRedeem;$('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')codeRedeem()});
   $('codeP').addEventListener('pointerdown',e=>{if(e.target===$('codeP'))closeCode()});
   ['pointerdown','touchstart','mousedown','wheel'].forEach(ev=>$('codeP').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))},0);
+
+// v57: XP por lo que haces en la partida, para el personaje con el que juegas
+//   generador reparado +200 · barricada terminada +50 · disparo a Clark +75 · puñalada a Clark +200
+//   En línea se junta y se guarda en Firebase de a poco (máx. 1.500 cada 30 s, lo que permiten las reglas v57);
+//   lo pendiente queda en el navegador para no perderlo si cierras la página.
+const AXP={gen:200,bar:50,shot:75,stab:200},AXN={gen:'generador',bar:'barricadas',shot:'disparos',stab:'puñaladas'};
+const AXQ={p:{},u:null,busy:false,last:0};let XQ=Promise.resolve();
+function xqRun(f){const p=XQ.then(f,f);XQ=p.catch(()=>{});return p}
+function axReset(){INF.ax={gen:0,bar:0,shot:0,stab:0};INF.axT=0}
+function axLoad(){const id=NET.user&&NET.user.id;if(!id||AXQ.u===id)return;AXQ.u=id;AXQ.p={};
+  try{const s=JSON.parse(localStorage.axPend||'null');if(s&&s.u===id&&s.p)for(const c of CLV_CH){const v=Math.floor(+s.p[c]||0);if(v>0)AXQ.p[c]=Math.min(v,100000)}}catch(e){}}
+function axStore(){try{localStorage.axPend=JSON.stringify({u:AXQ.u,p:AXQ.p})}catch(e){}}
+function axPop(t){let e=$('axPop');if(!e){e=document.createElement('div');e.id='axPop';document.body.appendChild(e)}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function axAdd(k){if(!INF.on||state!=='play'||P.alive===false||!AXP[k])return;const v=AXP[k],ch=pick;if(!INF.ax)axReset();INF.ax[k]++;INF.axT+=v;axPop('+'+v+' XP');
+  if(NET.user&&NET.F){axLoad();AXQ.p[ch]=(AXQ.p[ch]||0)+v;axStore()}
+  else{const d=CLV.d[ch]=CLV.d[ch]||{};d.x=(+d.x||0)+v;lvSave();lvSet(CLV.d)}}
+async function axFlush(){if(AXQ.busy||!NET.user||!NET.F)return;axLoad();const ch=CLV_CH.find(c=>AXQ.p[c]>0);if(!ch||Date.now()-AXQ.last<31000)return;
+  AXQ.busy=true;const n=Math.min(AXQ.p[ch],1500),F=NET.F,me=NET.user.id;
+  try{await xqRun(async()=>{const sn=await F.get(F.ref(F.db,'users/'+me+'/lv/'+ch+'/x'));await F.update(F.ref(F.db,'users/'+me),{['lv/'+ch+'/x']:(+sn.val()||0)+n,ax:F.serverTimestamp()})});
+    if(AXQ.u===me){AXQ.p[ch]-=n;if(AXQ.p[ch]<=0)delete AXQ.p[ch];axStore()}}
+  catch(e){console.warn('XP de acciones',e&&e.message)}
+  finally{AXQ.last=Date.now();AXQ.busy=false}}
+setInterval(axFlush,5000);
+// texto chico bajo XP GANADA con de dónde salió
+function axBreak(){const a=INF.ax||{},out=[];if(INF.rx)out.push('noches +'+INF.rx.toLocaleString('es-CL'));
+  for(const k of ['gen','bar','shot','stab'])if(a[k])out.push(AXN[k]+' +'+(a[k]*AXP[k]).toLocaleString('es-CL'));return out.join(' · ')}
 
 /* ---------- Sala de partidas (v26) ----------
    Por la abertura de la pared izquierda se pasa a una sala pequeña con 2 cuartos. Al llegar a la entrada de un cuarto
