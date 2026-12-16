@@ -438,7 +438,25 @@ body.mobile #lbAct{left:auto;right:18px;bottom:24px;transform:none;font-size:22p
 #lbTalkOpt button.dim{opacity:.72}
 #lbTalkOpt button:hover,#lbTalkOpt button:focus-visible{background:rgba(255,255,255,.16);border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.32)}
 #lbTalkOpt button:focus-visible::after{content:'◂';opacity:.85}
-#lbTalkCoin[hidden]{display:none}#lbTalkOpt button.lock{opacity:.55;border-style:dashed}#lbTalkOpt button.lock .oi{filter:grayscale(1)}
+#lbTalkCoin[hidden]{display:none}
+/* v46: botones de Mewtty con anillo de recarga, mesa de trabajo y sigilo extremo */
+.rd.skb{width:62px;height:62px}
+.rd.skb::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--rc,#ffd34a) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}
+.rd.skb.act{--rc:#7be08a}.rd.skb.cd{--rc:#cfd3d8;opacity:.8}
+.rd.skb b{font-size:21px;line-height:1}.rd.skb span{font-size:11px}.rd.skb small{font:11px/1 VT323,monospace;opacity:.7}
+.rd.skb .cnt{position:absolute;right:-4px;top:-4px;font:14px/1 VT323,monospace;font-style:normal;background:#ffd34a;color:#111;border-radius:8px;padding:2px 5px}
+#bSx{right:272px;bottom:128px}#bZn{right:96px;bottom:164px}#bRa{right:8px;bottom:192px}
+#wbP{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:60;width:min(92vw,340px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);padding:10px 12px 12px}
+#wbP[hidden],#sxFx[hidden]{display:none}
+#wbP .mh{display:flex;justify-content:space-between;align-items:center;font-size:22px;letter-spacing:.08em;margin-bottom:6px}
+#wbM{font-size:17px;opacity:.8;margin-bottom:8px}#wbL{display:grid;gap:8px}
+.wbI{display:grid;text-align:left;gap:2px;padding:8px 10px;font-family:VT323,monospace;min-height:0}
+.wbI b{font-size:20px;letter-spacing:.05em}.wbI span{font-size:16px;color:var(--y)}.wbI small{font-size:15px;opacity:.75}.wbI:disabled{opacity:.45}
+#sxFx{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(8,16,34,.6) 100%);animation:sxB 3s ease-in-out infinite}
+@keyframes sxB{0%,100%{opacity:.7}50%{opacity:1}}
+.bldI.jv b::after{content:' · JVYN';font-size:.7em;color:#7fc8ff}
+.m2xp{margin-top:8px;padding-top:8px;border-top:1px solid rgba(236,236,236,.2)}
+#m2 select{font:18px VT323,monospace;background:#111;color:var(--ink);border:1px solid rgba(236,236,236,.4);padding:4px}#lbTalkOpt button.lock{opacity:.55;border-style:dashed}#lbTalkOpt button.lock .oi{filter:grayscale(1)}
 /* v45: árbol de habilidades */
 #skt{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.55);font-family:VT323,monospace;color:#ececec}
 #skt[hidden]{display:none}#hub.skt #lbAct,#hub.skt #lbChat,#hub.skt #lbDot{display:none}
@@ -634,7 +652,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="tl"><div id="notes">PALANCAS 0/5</div><div id="infMat" hidden></div><div id="stam"><i></i></div><div id="phBar" hidden><span>FLASH</span><b><i id="phBarI"></i></b></div><div id="nvBar" hidden><span>VISIÓN</span><b><i id="nvBarI"></i></b></div><div id="snBar" hidden><span>SENSOR</span><b><i id="snBarI"></i></b></div><div id="knBar" class="hb" hidden><span>NAVAJA</span><b><i id="knBarI"></i></b></div><div id="noBar" class="hb"><span>RUIDO</span><b><i id="noBarI"></i></b></div><div id="anBar" class="hb"><span>ANSIEDAD</span><b><i id="anBarI"></i></b></div><div id="huBar" class="hb" hidden><span>HAMBRE</span><b><i id="huBarI"></i></b></div><div id="thBar" class="hb" hidden><span>SED</span><b><i id="thBarI"></i></b></div></div>
   <div id="tr"><div id="rec">● REC</div><div id="time">00:00:00</div></div>
   <div id="topc"><button id="bAdj" class="sq" title="Configuración" aria-label="Configuración">⚙</button><button id="bChat" class="sq" title="Chat" aria-label="Chat">💬</button><button id="bMod" class="sq" title="Menú de admin" aria-label="Menú de admin" hidden>🛠</button><button id="bEmo" class="sq" title="Emotes (J)" aria-label="Emotes">💃</button><button id="bFs" class="sq" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
-  <canvas id="radar" width="420" height="78"></canvas><div id="exitInd"></div><button id="lvBtn" hidden>✋ INTERACTUAR <small>E</small></button><button id="infBtn" hidden></button><div id="tbL"></div><div id="dragG" hidden></div><button id="bRot" class="ib" hidden>↻ GIRAR <small>R</small></button><div id="wlUI" hidden><button id="wlT">✋ TOMAR <small>T</small></button><button id="wlR">↻ GIRAR <small>R</small></button><button id="wlU">▲ SUBIR <small>X</small></button><button id="wlD">▼ BAJAR <small>Z</small></button></div><button id="bHit" class="ib" hidden>GOLPEAR</button><button id="bPlace" class="ib" hidden>COLOCAR</button><button id="bCancel" class="ib" hidden>✕</button><button id="bSnap" class="ib" hidden>🧲 ACOPLAR: SÍ</button><div id="barHP" hidden></div><div id="powLv" hidden></div><div id="oldVer" hidden><div><b>HAY UNA VERSIÓN NUEVA</b><p>Esta versión del juego ya no sirve para jugar en línea. Recarga para usar la nueva.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">RECARGAR</button></div></div><div id="hot" hidden><button class="hs"></button><button class="hs"></button><button class="hs"></button><button class="hs"></button><button id="bBag">🎒<span>MOCHILA</span></button></div><div id="bag" hidden><div class="bh">MOCHILA <span id="bagAct" hidden><button id="bMv">↔ MOVER</button><button id="bDrop">⬇ SOLTAR</button></span><button id="bagX">✕</button></div><div class="bagC"><div class="bagA"><div id="bagM"></div><div id="bagG"></div><p class="bt">Toca un objeto para pasarlo a la barra rápida (y uno de la barra para guardarlo). Arrástralos para cambiarlos de lugar; si los sueltas fuera de la mochila, los botas al piso.</p></div><div class="bagB"><div id="chS" hidden><p class="lb">🧰 COFRE <button id="chSort">⇅ ORDENAR</button></p><div id="chG"></div><p class="bt">Toca o arrastra para guardar y sacar.</p></div><p class="lb">CONSTRUIR</p><button class="bldI" id="bldCh"><b>COFRE DE MADERA</b><span>6 MADERA</span><small>Guarda hasta 12 cosas. Queda delante de ti.</small></button><div id="bldRvW" hidden><p class="lb">FABRICAR</p><button class="bldI" id="bldRv"><b>3 BALAS DE REVÓLVER</b><span>1 USO DEL TARRO DE PÓLVORA + 1 METAL</span><small id="bldRvS">Van a la mano izquierda (hasta 6).</small></button></div><p class="lb">CONSTRUIR BARRICADA</p><div id="bldL"></div><p class="bt">Pones el plano azul y lo armas pieza por pieza: cada pieza gasta 1 de madera (o de metal).</p></div></div></div><div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bFree" class="rd" aria-label="Cámara libre" hidden>🔓<span>LIBRE</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bRun" class="rd" aria-label="Correr (se queda activado)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg><span>CORRER</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bSn" class="rd" aria-label="Sensor" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.3"/></svg><small>SENSOR</small></button><button id="bSnFix" class="rd" aria-label="Arreglar" hidden disabled><small>ARREGLAR</small></button><button id="bNV" class="rd" aria-label="Visión nocturna" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><ellipse cx="12" cy="12" rx="1.6" ry="4"/></svg><span>VISIÓN</span></button><button id="bKn" class="rd" aria-label="Karambit" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a3 3 0 1 1 3-3l8-11c-1 6-4 9-8 11"/></svg><span>NAVAJA</span></button><button id="bStab" class="rd" aria-label="Apuñalar" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 18 6M14 4l6 6"/></svg><span>APUÑALAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bAim" class="rd" aria-label="Apuntar" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>APUNTAR</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button><button id="bRv" class="rd" aria-label="Revólver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l2 2v2H11l-1 2H8l-1 5H4l1-6-2-1z"/><circle cx="12" cy="10" r="1"/></svg><span>REVÓLVER</span></button><button id="bRvAim" class="rd" aria-label="Apuntar revólver" hidden><span>APUNTAR</span></button><button id="bRvFire" class="rd" aria-label="Disparar (mantener)" hidden><span>DISPARAR</span><small>MANTÉN</small></button><button id="bRvRl" class="rd" aria-label="Recargar" hidden><span>RECARGAR</span></button></div>
+  <canvas id="radar" width="420" height="78"></canvas><div id="exitInd"></div><button id="lvBtn" hidden>✋ INTERACTUAR <small>E</small></button><button id="infBtn" hidden></button><div id="tbL"></div><div id="dragG" hidden></div><button id="bRot" class="ib" hidden>↻ GIRAR <small>R</small></button><div id="wlUI" hidden><button id="wlT">✋ TOMAR <small>T</small></button><button id="wlR">↻ GIRAR <small>R</small></button><button id="wlU">▲ SUBIR <small>X</small></button><button id="wlD">▼ BAJAR <small>Z</small></button></div><button id="bHit" class="ib" hidden>GOLPEAR</button><button id="bPlace" class="ib" hidden>COLOCAR</button><button id="bCancel" class="ib" hidden>✕</button><button id="bSnap" class="ib" hidden>🧲 ACOPLAR: SÍ</button><div id="barHP" hidden></div><div id="powLv" hidden></div><div id="oldVer" hidden><div><b>HAY UNA VERSIÓN NUEVA</b><p>Esta versión del juego ya no sirve para jugar en línea. Recarga para usar la nueva.</p><button onclick="location.replace(location.pathname+'?v='+Date.now())">RECARGAR</button></div></div><div id="hot" hidden><button class="hs"></button><button class="hs"></button><button class="hs"></button><button class="hs"></button><button id="bBag">🎒<span>MOCHILA</span></button></div><div id="bag" hidden><div class="bh">MOCHILA <span id="bagAct" hidden><button id="bMv">↔ MOVER</button><button id="bDrop">⬇ SOLTAR</button></span><button id="bagX">✕</button></div><div class="bagC"><div class="bagA"><div id="bagM"></div><div id="bagG"></div><p class="bt">Toca un objeto para pasarlo a la barra rápida (y uno de la barra para guardarlo). Arrástralos para cambiarlos de lugar; si los sueltas fuera de la mochila, los botas al piso.</p></div><div class="bagB"><div id="chS" hidden><p class="lb">🧰 COFRE <button id="chSort">⇅ ORDENAR</button></p><div id="chG"></div><p class="bt">Toca o arrastra para guardar y sacar.</p></div><p class="lb">CONSTRUIR</p><button class="bldI" id="bldCh"><b>COFRE DE MADERA</b><span>6 MADERA</span><small>Guarda hasta 12 cosas. Queda delante de ti.</small></button><div id="bldRvW" hidden><p class="lb">FABRICAR</p><button class="bldI" id="bldRv"><b>3 BALAS DE REVÓLVER</b><span>1 USO DEL TARRO DE PÓLVORA + 1 METAL</span><small id="bldRvS">Van a la mano izquierda (hasta 6).</small></button></div><p class="lb">CONSTRUIR BARRICADA</p><div id="bldL"></div><p class="bt">Pones el plano azul y lo armas pieza por pieza: cada pieza gasta 1 de madera (o de metal).</p></div></div></div><div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bFree" class="rd" aria-label="Cámara libre" hidden>🔓<span>LIBRE</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bRun" class="rd" aria-label="Correr (se queda activado)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg><span>CORRER</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bSn" class="rd" aria-label="Sensor" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.3"/></svg><small>SENSOR</small></button><button id="bSnFix" class="rd" aria-label="Arreglar" hidden disabled><small>ARREGLAR</small></button><button id="bSx" class="rd skb" aria-label="Sigilo extremo" hidden><b>🫁</b><span>AGUANTAR</span><small class="pc-only">K</small></button><button id="bZn" class="rd skb" aria-label="Zancada" hidden><b>💨</b><span>ZANCADA</span><small class="pc-only">X</small><i class="cnt">2</i></button><button id="bRa" class="rd skb" aria-label="Resistencia atlética" hidden><b>⚡</b><span>RESIST.</span><small class="pc-only">Y</small></button><button id="bNV" class="rd" aria-label="Visión nocturna" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><ellipse cx="12" cy="12" rx="1.6" ry="4"/></svg><span>VISIÓN</span></button><button id="bKn" class="rd" aria-label="Karambit" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a3 3 0 1 1 3-3l8-11c-1 6-4 9-8 11"/></svg><span>NAVAJA</span></button><button id="bStab" class="rd" aria-label="Apuñalar" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 18 6M14 4l6 6"/></svg><span>APUÑALAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bAim" class="rd" aria-label="Apuntar" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>APUNTAR</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button><button id="bRv" class="rd" aria-label="Revólver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l2 2v2H11l-1 2H8l-1 5H4l1-6-2-1z"/><circle cx="12" cy="10" r="1"/></svg><span>REVÓLVER</span></button><button id="bRvAim" class="rd" aria-label="Apuntar revólver" hidden><span>APUNTAR</span></button><button id="bRvFire" class="rd" aria-label="Disparar (mantener)" hidden><span>DISPARAR</span><small>MANTÉN</small></button><button id="bRvRl" class="rd" aria-label="Recargar" hidden><span>RECARGAR</span></button></div>
   <div id="dot"></div>
   <div id="msg"></div>
   <div id="vsub"></div>
@@ -737,12 +755,15 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   </div>
   <div id="pKey" hidden><div><span>🔒 Icono exclusivo. Escribe la clave:</span><input id="pKeyIn" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><div class="prow"><button class="pb" id="pKeyNo">CANCELAR</button><button class="pb" id="pKeyOk">EQUIPAR</button></div><span id="pKeyMsg"></span></div></div>
 </div>
+<div id="wbP" hidden><div class="mh"><span>🛠 MESA DE TRABAJO</span><button class="sq" id="wbX" aria-label="Cerrar">✕</button></div><div id="wbM"></div><div id="wbL"></div></div>
+<div id="sxFx" hidden></div>
 <div id="m2" hidden>
   <div class="mh" id="m2h"><span><img data-ic="coin" alt="" style="width:26px;height:26px;vertical-align:middle"> MEWCOINS</span><button class="sq" id="m2x" aria-label="Cerrar">✕</button></div>
   <div class="mb">
     <div>Tienes <b id="m2n">0</b> MewCoins</div>
     <div class="prow"><input id="m2amt" type="number" min="1" max="1000000" value="100" aria-label="Cantidad"><button class="pb" id="m2get">OBTENER</button></div>
     <div class="prow"><input id="m2to" placeholder="@usuario" autocomplete="off" spellcheck="false" aria-label="Usuario"><button class="pb" id="m2give">DAR</button></div>
+    <div class="m2xp"><div>XP DE PERSONAJE</div><div class="prow"><select id="m2ch" aria-label="Personaje"><option value="tsd">Jvyn</option><option value="eliot">Eliot</option><option value="mewtty">Mewtty</option><option value="zyra">Zyra</option><option value="*">Todos</option></select><input id="m2xp" type="number" min="1" max="10000000" value="500" aria-label="XP"></div><div class="prow"><button class="pb" id="m2xme">DARME XP</button><button class="pb" id="m2xto">DAR XP AL @USUARIO</button></div></div>
     <div id="m2Msg"></div>
   </div>
 </div>
@@ -2672,7 +2693,7 @@ function sfxWhistle(){if(!AC)return;if(WH.buf[WH.sel]){const s=AC.createBufferSo
 /* ---------- Entrada ---------- */
 const keys={};let touchMove=null,touchLook=null,dragLook=false,hadLock=false;
 const cv=$('c');const fadeEl=document.createElement('div');fadeEl.id='fade';cv.after(fadeEl);
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(PW.cin&&pwKey(e))return;if(INF.on&&state==='play'){if(/^Digit[3-6]$/.test(e.code)){invUseHot(+e.code[5]-3);return}if(e.code==='KeyM'&&INF.place){SNAP.on=!SNAP.on;localStorage.setItem('barSnap',SNAP.on?'1':'0');snapBtn();return}if(e.code==='KeyB')infHit();if(e.code==='KeyN'||e.code==='KeyI'||e.code==='Tab'){e.preventDefault();invOpen();return}if(e.code==='KeyE'&&infUse())return;if(e.code==='KeyT'&&wlTakeKey())return;if(e.code==='KeyR'&&wlRotKey())return;if(e.code==='KeyH'){dropOne();return}if(e.code==='KeyX'&&wlTiltKey(1))return;if(e.code==='KeyZ'&&wlTiltKey(-1))return}if(e.code==='KeyV')toggleView();if(e.code==='KeyU')camFree();if(e.code==='KeyF')whistle();if(e.code==='KeyE'&&LV.near)lvStart(LV.near);if(e.code==='KeyL'||e.code==='Digit1')flToggle();if(e.code==='Digit2'){if(CLS.eq==='sensor'&&AV.cur===AV.chars.tsd)snToggle();else if(fel())nvToggle();else if(rev())rvToggle();else phToggle()}if(e.code==='KeyQ'&&fel())nvToggle();if(e.code==='KeyR'&&PHC.want)phAim(!PHC.aimWant);if(e.code==='KeyR'&&rev())rvReload();if(e.code==='Digit4')snToggle();if(e.code==='KeyG')snFix()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(PW.cin&&pwKey(e))return;if(INF.on&&state==='play'){if(/^Digit[3-6]$/.test(e.code)){invUseHot(+e.code[5]-3);return}if(e.code==='KeyM'&&INF.place){SNAP.on=!SNAP.on;localStorage.setItem('barSnap',SNAP.on?'1':'0');snapBtn();return}if(e.code==='KeyB')infHit();if(e.code==='KeyN'||e.code==='KeyI'||e.code==='Tab'){e.preventDefault();invOpen();return}if(e.code==='KeyE'&&infUse())return;if(e.code==='KeyT'&&wlTakeKey())return;if(e.code==='KeyR'&&wlRotKey())return;if(e.code==='KeyH'){dropOne();return}if(e.code==='KeyX'&&wlTiltKey(1))return;if(e.code==='KeyZ'&&wlTiltKey(-1))return}if(e.code==='KeyV')toggleView();if(e.code==='KeyU')camFree();if(e.code==='KeyF')whistle();if(e.code==='KeyE'&&LV.near)lvStart(LV.near);if(e.code==='KeyL'||e.code==='Digit1')flToggle();if(e.code==='Digit2'){if(CLS.eq==='sensor'&&AV.cur===AV.chars.tsd)snToggle();else if(fel())nvToggle();else if(rev())rvToggle();else phToggle()}if(e.code==='KeyQ'&&fel())nvToggle();if(e.code==='KeyR'&&PHC.want)phAim(!PHC.aimWant);if(e.code==='KeyR'&&rev())rvReload();if(e.code==='Digit4')snToggle();if(e.code==='KeyG')snFix();if(state==='play'){if(e.code==='KeyK')mwSx();if(e.code==='KeyX')mwDash();if(e.code==='KeyY')mwRa()}});
 $('bSn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();snToggle()});
 $('bSnFix').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();snFix()});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -2934,6 +2955,10 @@ setTimeout(()=>{tap('m4x',closeM4);tap('m4Less',()=>{M4.n=Math.max(1,M4.n-1);m4D
   ['pointerdown','touchstart','mousedown'].forEach(ev=>$('m4').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))});
 function openM2(){if(!isAdmin())return;$('m2').hidden=false;m2Msg(NET.user?'Solo los administradores pueden dar u obtener.':'Sin cuenta: las monedas son solo de este navegador.');profUI()}
 $('m2x').onclick=()=>{$('m2').hidden=true};
+// v46: XP de personaje desde /Mewtty2 (a ti o al @usuario de arriba)
+$('m2xme').onclick=()=>m2Xp(false);$('m2xto').onclick=()=>m2Xp(true);
+async function m2Xp(other){if(!isAdmin()){m2Msg('Solo administradores.');return}const ch=$('m2ch').value,n=Math.floor(+$('m2xp').value);if(!(n>0&&n<=1e7)){m2Msg('XP entre 1 y 10.000.000.');return}
+  const to=other?cleanU($('m2to').value):'';if(other&&!to){m2Msg('Escribe el @usuario arriba.');return}await xpDo(ch==='*'?CLV_CH:[ch],n,other?'@'+to:null,false,m2Msg)}
 const m2Amt=()=>{const n=Math.floor(+$('m2amt').value);if(!(n>0&&n<=1e6))throw new Error('Cantidad entre 1 y 1.000.000.');return n};
 async function addCoins(uid,n){const F=NET.F;const r=await F.runTransaction(F.ref(F.db,'users/'+uid+'/coins'),v=>(+v||0)+n);if(!r.committed)throw new Error('No se guardó.')}
 const permErr=e=>/permission/i.test(e.code||e.message||'')?'Sin permiso: tu ID debe estar en "admins" de Firebase.':(e.message||e.code);
@@ -3098,8 +3123,8 @@ NET.init();
 const MP={active:false,host:false,round:0,rid:null,sendT:0,remotes:{},clark:null,evSeen:new Set(),unsub:[]};
 function pickTarget(){
   // el más cercano; los del mismo piso que Clark van primero
-  const cs=[];if(P.alive!==false)cs.push({x:P.x,z:P.z,cw:P.cw,local:true,ok:true,f:curF,fe:fel(),nv:NV.on,no:P.noise||0,fl:FL.on});
-  if(MP.active)for(const r of Object.values(MP.remotes))if(r.alive)cs.push({x:r.x,z:r.z,cw:r.cw,local:false,ok:true,f:r.L||0,fe:!!r.fe,nv:!!r.nv,no:r.no||0,fl:!!r.fl});
+  const cs=[];if(P.alive!==false)cs.push({x:P.x,z:P.z,cw:P.cw,local:true,ok:true,f:curF,fe:fel(),nv:NV.on,sx:MW.sx>0,no:P.noise||0,fl:FL.on});
+  if(MP.active)for(const r of Object.values(MP.remotes))if(r.alive)cs.push({x:r.x,z:r.z,cw:r.cw,local:false,ok:true,f:r.L||0,fe:!!r.fe,nv:!!r.nv,sx:!!r.sx,no:r.no||0,fl:!!r.fl});
   let best=null,bd=1e9;for(const c of cs){const d=Math.hypot(c.x-E.x,c.z-E.z)+(c.f===E.f?0:60);if(d<bd){bd=d;best=c}}
   return best||{x:P.x,z:P.z,cw:P.cw,local:true,ok:false,f:curF};
 }
@@ -3123,7 +3148,7 @@ function netPush(ev){if(!MP.active||!NET.F)return;const F=NET.F;
   const nr=F.push(F.ref(F.db,'game/'+MP.rid+'/ev'));(MP.myk=MP.myk||new Set()).add(nr.key);
   F.set(nr,{...ev,u:NET.user.id,nm:NET.user.name,r:MP.round,ts:F.serverTimestamp()}).catch(()=>{})}
 function netSendMe(){if(!MP.active)return;const F=NET.F;
-  F.set(F.ref(F.db,'game/'+MP.rid+'/p/'+NET.user.id),{L:curF,h:+P.y.toFixed(2),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),c:+P.cw.toFixed(2),f:FL.on?1:0,fe:fel()?1:0,nv:NV.on?1:0,no:+(P.noise||0).toFixed(2),ch:pick,a:P.alive===false?0:1,nm:NET.user.name,r:MP.round,hp:EMO.on?null:(tpPack()||null),em:EMO.on&&EMO.ctx==='play'?EMO.st:null,ei:EMO.on&&EMO.ctx==='play'?EMO.on:null,pi:+(AV.hp??P.pitch).toFixed(2),hy:+(AV.hy||0).toFixed(2)}).catch(()=>{})}
+  F.set(F.ref(F.db,'game/'+MP.rid+'/p/'+NET.user.id),{L:curF,h:+P.y.toFixed(2),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),c:+P.cw.toFixed(2),f:FL.on?1:0,fe:fel()?1:0,nv:NV.on?1:0,sx:MW.sx>0?1:0,no:+(P.noise||0).toFixed(2),ch:pick,a:P.alive===false?0:1,nm:NET.user.name,r:MP.round,hp:EMO.on?null:(tpPack()||null),em:EMO.on&&EMO.ctx==='play'?EMO.st:null,ei:EMO.on&&EMO.ctx==='play'?EMO.on:null,pi:+(AV.hp??P.pitch).toFixed(2),hy:+(AV.hy||0).toFixed(2)}).catch(()=>{})}
 function startOnline(r){
   if(MP.active&&MP.round===r.round&&MP.rid===r.id)return;
   netStop();
@@ -3187,7 +3212,7 @@ function remoteUpdate(id,p){
     scene.add(r.g);r.tag=nameTag(r.nm);r.tag.position.y=PH+0.35;r.g.add(r.tag);
     // aviso en el chat (no al empezar la partida, cuando llegan todos a la vez)
     if(performance.now()-(MP.st||0)>5000)chatBoxAdd('<b style="color:#4dff7a">'+esc(r.nm)+' se unió a la partida</b>')}
-  r.hp=p.hp||null;r.em=p.em||0;r.ei=p.ei||0;r.tpi=p.pi||0;r.thy=p.hy||0;r.L=p.L||0;r.th=p.h||0;r.tx=p.x;r.tz=p.z;r.ty=p.y;r.tc=p.c||0;r.alive=p.a!==0;r.fl=p.f;r.fe=p.fe;r.nv=p.nv;r.no=p.no;
+  r.hp=p.hp||null;r.em=p.em||0;r.ei=p.ei||0;r.tpi=p.pi||0;r.thy=p.hy||0;r.L=p.L||0;r.th=p.h||0;r.tx=p.x;r.tz=p.z;r.ty=p.y;r.tc=p.c||0;r.alive=p.a!==0;r.fl=p.f;r.fe=p.fe;r.nv=p.nv;r.sx=p.sx;r.no=p.no;
   if(p.ch&&p.ch!==r.ch){r.ch=p.ch;const want=p.ch;
     loadGLB(CHAR_DATA[want]||'eliotData').then(g=>{if(r.ch!==want||!MP.remotes[id])return;if(r.rig)r.g.remove(r.rig.root);r.rig=rigR6(g.scene,i=>/^Player/i.test(i.o.name));r.g.add(r.rig.root);xrayAdd(r)}).catch(()=>{})}
 }
@@ -3227,9 +3252,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 45';
+const GAME_VER='16-DIC · 46';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=45;
+const GAME_VN=46;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4139,14 +4164,14 @@ function rvUI(tick){const on=rev()&&state==='play';
    (5 % por paso, luego 30 s sin tropiezos). */
 const ANX={v:0,seen:false,trip:0,tripCd:0};
 function anxReset(){ANX.v=0;ANX.seen=false;ANX.trip=0;ANX.tripCd=0;P.noise=0}
-function anxTick(dt,seen){
+function anxTick(dt,seen){if(mwOn('c')){ANX.v=0;ANX.seen=seen;ANX.trip=0;return}
   if(seen&&!ANX.seen)ANX.v=Math.min(1,ANX.v+0.048);ANX.seen=seen;
   ANX.v=Math.max(0,Math.min(1,ANX.v+(seen?0.018:E.state==='chase'?0.006:-0.014)*dt));
   if(ANX.tripCd>0)ANX.tripCd-=dt}
 function anxStep(){if(ANX.v<0.7||ANX.tripCd>0||ANX.trip>0)return;if(Math.random()<0.05){ANX.trip=0.9;ANX.tripCd=30;P.noise=1;sfxSlide();msg('¡Tropezaste!',1.4)}}
-function hudBars(){$('noBarI').style.width=(Math.min(1,P.noise||0)*100)+'%';$('anBarI').style.width=(ANX.v*100)+'%';$('anBar').classList.toggle('hi',ANX.v>=0.7)}
+function hudBars(){$('noBarI').style.width=(Math.min(1,P.noise||0)*100)+'%';$('anBarI').style.width=(ANX.v*100)+'%';$('anBar').classList.toggle('hi',ANX.v>=0.7);{const d=mwOn('c')?'none':'';if($('anBar').style.display!==d)$('anBar').style.display=d}}
 
-function felReset(){nvReset();knReset();rvReset();apgReset();anxReset();ftaReset()}
+function felReset(){nvReset();knReset();rvReset();apgReset();anxReset();ftaReset();try{mwReset();tlReset()}catch(e){}}
 /* ---------- Animaciones compradas: "Sujeción Táctica" (linterna, proyecto 78 del usuario) ----------
    Sacar 0–1,83 s (la izquierda pulsa la cola cerca de 1 s y se enciende), guardar = al revés al doble de velocidad. */
 const ANIM_LIST=[{id:'tactica',n:'SUJECIÓN TÁCTICA',ic:'🔦',price:50,r:'mundano',kind:'Linterna',d:'Un agarre especial para la linterna: la mano derecha la sube firme por delante y la izquierda pulsa la cola para encenderla. Se equipa en PERSONALIZACIÓN → ANIMACIONES.'},
@@ -4283,18 +4308,27 @@ const SK_TREE={
   eliot:{spec:'SUPERVIVENCIA',sd:'Eliot no tiene trucos: sobrevive porque sabe aguantar.',b1:'RECOLECTOR',b2:'RESISTENCIA',a:'Una linterna vieja amarrada con cinta al pecho. No es bonita, pero alumbra.',
     n:{c:{n:'ESTÓMAGO FUERTE',d:'El hambre baja un 15% más lento.',fx:1},cc:{n:'BUEN OJO',d:'Encuentras más objetos al revisar el mapa.'},ccc:{n:'MOCHILA AMPLIA',d:'Un espacio más en la mochila.'},cccc:{n:'RACIONAR',d:'La comida y el agua rinden más.'},ccccc:{n:'VETERANO',d:'Empiezas cada partida con algo útil en la mochila.'},
       cd:{n:'NERVIOS DE ACERO',d:'La ansiedad sube más lento.'},cdc:{n:'SEGUNDO AIRE',d:'Una vez por noche recuperas todo el aliento de golpe.'},cdcc:{n:'DURO DE MATAR',d:'Aguantas un golpe más antes de caer.'},cdccc:{n:'ÚLTIMO EN PIE',d:'Cuando caen tus compañeros, te mueves más rápido un rato.'}}},
-  mewtty:{spec:'SIGILO',sd:'Mewtty no pelea: se mueve sin que nadie lo note.',b1:'SILENCIO',b2:'SENTIDOS',a:'Una luz roja y tenue en el pecho: ves por dónde vas sin que te vean de lejos.',
-    n:{c:{n:'PASOS SUAVES',d:'Caminar y agacharte hacen un 20% menos de ruido.',fx:1},cc:{n:'RESPIRACIÓN CONTENIDA',d:'Agachado, Clark tarda más en notarte.'},ccc:{n:'SOMBRA',d:'Quieto en la oscuridad, Clark no te ve de lejos.'},cccc:{n:'SIN RASTRO',d:'Al correr haces menos ruido.'},ccccc:{n:'FANTASMA',d:'Por unos segundos, Clark pierde tu rastro por completo.'},
-      cd:{n:'OÍDO FELINO',d:'Escuchas los pasos de Clark desde más lejos.'},cdc:{n:'OJOS DE GATO',d:'La visión de Sigilo Felino dura más.'},cdcc:{n:'REFLEJOS',d:'Te levantas más rápido después de deslizarte.'},cdccc:{n:'SIETE VIDAS',d:'Una vez por partida te salvas de un golpe de Clark.'}}},
-  tsd:{spec:'ARQUITECTO',sd:'Jvyn ve planos donde los demás ven escombros.',b1:'CONSTRUCCIÓN',b2:'TECNOLOGÍA',a:'Una lámpara de obra en el pecho, de esas que se usan para trabajar de noche.',
-    n:{c:{n:'AHORRO DE MATERIAL',d:'El cofre de madera cuesta 5 de madera en vez de 6.',fx:1},cc:{n:'PLANOS NUEVOS',d:'Desbloquea barricadas nuevas para construir.'},ccc:{n:'MANOS RÁPIDAS',d:'Construyes más rápido.'},cccc:{n:'REFUERZO',d:'Tus barricadas aguantan más golpes.'},ccccc:{n:'BÚNKER',d:'Puedes construir un refugio con puerta reforzada.'},
-      cd:{n:'TALLER',d:'Fabricas herramientas con metal.'},cdc:{n:'SENSOR MEJORADO',d:'El Sensor de latidos llega más lejos.'},cdcc:{n:'TRAMPAS',d:'Construyes trampas que frenan a Clark.'},cdccc:{n:'TECNOLOGÍA ESPECIAL',d:'Acceso a aparatos que solo Jvyn sabe armar.'}}},
+  mewtty:{spec:'SIGILO',sd:'Mewtty no tiene armas ni aparatos: a cambio, a su máximo nivel todo le resulta cómodo.',b1:'CALMA',b2:'ATLETISMO',a:'Una luz roja y tenue en el pecho: ves por dónde vas sin que te vean de lejos.',
+    n:{c:{n:'TRASTORNO DE ADAPTACIÓN',d:'Ya nada te pone nervioso: la barra de ansiedad desaparece y nunca tropiezas por los nervios.',fx:1},
+      cc:{n:'AHORRO DE ENERGÍA',d:'El hambre y la sed bajan un 20% más lento, y golpear con la palanca o correr casi no te dan hambre ni sed.',fx:1},
+      ccc:{n:'SIGILO EXTREMO',d:'Botón nuevo (tecla K). Con el Sigilo Felino activo aguantas la respiración 10 s: de noche Clark tiene que estar a menos de 5 m para verte y casi no te oye. Se recarga en 35 s.',fx:1},
+      cd:{n:'ZANCADA',d:'Botón nuevo (tecla X). Un saltito rápido hacia delante. Tienes 2 cargas y cada una vuelve en 4 s.',fx:1},
+      cdc:{n:'RESISTENCIA ATLÉTICA',d:'Botón nuevo (tecla Y). Durante 20 s recuperas aliento incluso corriendo (lento) y quieto mucho más rápido. Se recarga en 45 s.',fx:1}}},
+  tsd:{spec:'ARQUITECTO',sd:'Jvyn ve planos donde los demás ven escombros.',b1:'CONSTRUCCIÓN',b2:'TALLER Y RECURSOS',a:'Una lámpara de obra en el pecho, de esas que se usan para trabajar de noche.',
+    n:{c:{n:'AHORRO DE MATERIAL',d:'Todo lo que construyes gasta un poco menos: más o menos 1 de cada 7 piezas de madera o metal te sale gratis, y el cofre cuesta 5 de madera.',fx:1},
+      cc:{n:'PLANOS NUEVOS',d:'Desbloquea la BARRICADA DE METAL y las ESQUINAS de madera y de metal.',fx:1},
+      ccc:{n:'DESARMADOR',d:'Sacas más metal al romper muebles: los escritorios dan 2 más y las cajas casi siempre traen metal.',fx:1},
+      cccc:{n:'REFUERZO',d:'Tus barricadas aguantan más golpes.'},
+      ccccc:{n:'BÚNKER',d:'Puedes construir la PUERTA DE BÚNKER: metálica, con volante, lo más resistente del juego.',fx:1},
+      cd:{n:'TALLER',d:'Construyes una MESA DE TRABAJO. Cualquier jugador puede usarla para fabricar la LLAVE INGLESA y el SOPLETE.',fx:1},
+      cdc:{n:'SENSOR MEJORADO',d:'El Sensor de latidos dura 30 segundos encendido en vez de 20.',fx:1},
+      cdcc:{n:'GESTIÓN DE RECURSOS',d:'Una fila más en la mochila: 16 espacios en vez de 12.',fx:1}}},
   zyra:{spec:'TIRADORA',sd:'Zyra tiene seis balas y no piensa desperdiciar ninguna.',b1:'PRECISIÓN',b2:'MUNICIÓN',a:'Una linterna táctica en el chaleco, apuntando adonde apunta el revólver.',
     n:{c:{n:'MANO FIRME',d:'El retroceso del revólver es menor.'},cc:{n:'OJO DE HALCÓN',d:'Apuntas más rápido.'},ccc:{n:'TIRO CERTERO',d:'Un buen tiro deja cojeando a Clark por más tiempo.'},cccc:{n:'SANGRE FRÍA',d:'Apuntando, la ansiedad no te tiembla la mano.'},ccccc:{n:'EJECUTORA',d:'El primer disparo de cada noche hace el doble.'},
       cd:{n:'RECARGA RÁPIDA',d:'Recargas el revólver más rápido.'},cdc:{n:'BOLSILLO DE BALAS',d:'Llevas más balas.'},cdcc:{n:'PÓLVORA FINA',d:'Fabricas más balas con el mismo material.'},cdccc:{n:'SEIS DE SEIS',d:'Una vez por partida, el tambor se llena solo.'}}}};
 function skNode(ch,id){const t=SK_TREE[ch];if(id==='a')return {n:SK_SHARED.a.n,d:t.a};return SK_SHARED[id]||t.n[id]}
 // por qué no se puede desbloquear (o '' si se puede)
-function skWhy(ch,id){const g=lvGet(ch),nd=skNode(ch,id);if(g.n[id])return 'own';
+function skWhy(ch,id){const g=lvGet(ch),nd=skNode(ch,id);if(!nd)return 'none';if(g.n[id])return 'own';
   if(!charOwned(ch))return 'Primero tienes que tener a '+CHAR_NAME[ch]+'.';
   if(!nd.fx)return 'Próximamente: esta habilidad todavía no hace nada en el juego.';
   if(SK_PRE[id]&&!g.n[SK_PRE[id]])return 'Primero desbloquea '+skNode(ch,SK_PRE[id]).n+'.';
@@ -4325,16 +4359,17 @@ async function xpCmd(t){const a=String(t||'').trim().split(/\s+/).slice(1);let r
   const use='Uso: /XP jvyn 500 · /XP jvyn 500 @usuario · /XP todos 1000 · /XP reset jvyn (personajes: eliot, mewtty, jvyn, zyra)';
   const k=CLV_ALIAS[String(a[0]||'').toLowerCase()];if(!k){chatSys(use);return}const chs=k==='*'?CLV_CH:[k];
   let n=0;if(!reset){n=Math.floor(+String(a[1]||'').replace(/[.,]/g,''));if(!(n>0&&n<=1e7)){chatSys('Escribe cuánta XP (de 1 a 10.000.000). '+use);return}}
-  const ua=a.find(s=>/^@/.test(s));const who=ua?'@'+cleanU(ua):'ti';
-  if(!NET.user||!NET.F){if(ua){chatSys('Para dar XP a otro jugador entra con tu cuenta.');return}
+  const ua=a.find(s=>/^@/.test(s));return xpDo(chs,n,ua,reset,chatSys)}
+async function xpDo(chs,n,ua,reset,out){const who=ua?'@'+cleanU(ua):'ti';
+  if(!NET.user||!NET.F){if(ua){out('Para dar XP a otro jugador entra con tu cuenta.');return}
     for(const ch of chs){if(reset)delete CLV.d[ch];else{const d=CLV.d[ch]=CLV.d[ch]||{};d.x=(+d.x||0)+n}}lvSave();lvSet(CLV.d);
-    chatSys(reset?'Reiniciado el nivel de '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.':'+'+n.toLocaleString('es-CL')+' XP para '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.');return}
+    out(reset?'Reiniciado el nivel de '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.':'+'+n.toLocaleString('es-CL')+' XP para '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.');return}
   const F=NET.F;let uid=NET.user.id;
-  try{if(ua){const sn=await F.get(F.ref(F.db,'usernames/'+cleanU(ua)));if(!sn.exists()){chatSys('No existe '+who+'.');return}uid=sn.val()}
+  try{if(ua){const sn=await F.get(F.ref(F.db,'usernames/'+cleanU(ua)));if(!sn.exists()){out('No existe '+who+'.');return}uid=sn.val()}
     for(const ch of chs){const r=F.ref(F.db,'users/'+uid+'/lv/'+ch);
       if(reset)await F.remove(r);else{const q=await F.runTransaction(F.ref(F.db,'users/'+uid+'/lv/'+ch+'/x'),v=>(+v||0)+n);if(!q.committed)throw new Error('No se guardó.')}}
-    chatSys((reset?'Reiniciado el nivel de ':'+'+n.toLocaleString('es-CL')+' XP para ')+chs.map(c=>CHAR_NAME[c]).join(', ')+(ua?' de '+who:'')+'.'+(!reset&&ua?' Sus niveles suben cuando abra el juego.':''))}
-  catch(e){chatSys(/permission/i.test(e.code||e.message||'')?'Sin permiso: faltan las reglas nuevas de Firebase (v45) o tu ID no está en admins.':'No se pudo ('+(e.code||e.message)+').')}}
+    out((reset?'Reiniciado el nivel de ':'+'+n.toLocaleString('es-CL')+' XP para ')+chs.map(c=>CHAR_NAME[c]).join(', ')+(ua?' de '+who:'')+'.'+(!reset&&ua?' Sus niveles suben cuando abra el juego.':''))}
+  catch(e){out(/permission/i.test(e.code||e.message||'')?'Sin permiso: faltan las reglas nuevas de Firebase (v45) o tu ID no está en admins.':'No se pudo ('+(e.code||e.message)+').')}}
 /* --- pantalla del árbol --- */
 const SKT={ch:null,sel:null};
 function sktMsg(t){const el=$('sktMsg');if(!el)return;el.textContent=t||'';el.classList.toggle('on',!!t);clearTimeout(sktMsg.tm);if(t)sktMsg.tm=setTimeout(()=>el.classList.remove('on'),3200)}
@@ -4357,7 +4392,7 @@ function sktRender(){const ch=SKT.ch;if(!ch||$('skt').hidden)return;const t=SK_T
   head('COMPARTIDAS',2,2);head(t.spec+' · '+t.b1,4,1,'sp');head(t.spec+' · '+t.b2,5,1,'sp');
   for(let i=0;i<5;i++){const d=document.createElement('div');d.className='skr'+(g.l>=CLV_RANKS[i].a?' ok':'');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=CLV_RANKS[i].n;d.querySelector('small').textContent='NV '+CLV_RANKS[i].a+' · '+(i+1)+' PT';d.style.gridRow=String(i+2);d.style.gridColumn='1';G.appendChild(d)}
   const col={a:2,aa:2,b:3,bb:3,c:4,cc:4,ccc:4,cccc:4,ccccc:4,cd:5,cdc:5,cdcc:5,cdccc:5};
-  for(const id of SK_IDS){const nd=skNode(ch,id),w=skWhy(ch,id),b=document.createElement('button');
+  for(const id of SK_IDS){const nd=skNode(ch,id);if(!nd)continue;const w=skWhy(ch,id),b=document.createElement('button');
     b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?' ln':'');
     b.style.gridRow=String(SK_ROW(id)+1);b.style.gridColumn=id==='c'?'4 / span 2':String(col[id]);
     b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=nd.n;b.querySelector('small').textContent=w==='own'?'✓ DESBLOQUEADA':!nd.fx?'PRÓXIMAMENTE':SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO');
@@ -4614,10 +4649,10 @@ function updatePlayer(dt){
   P.cw+=((P.crouch?1:0)-P.cw)*Math.min(1,dt*(sliding?16:9));
   const run=wantRun&&!P.crouch;P.wasRun=run;
   // v45: AGUANTE (corres un 15% más antes de cansarte) y RECUPERACIÓN (el aliento vuelve un 15% más rápido), del árbol del personaje
-  P.stam=Math.max(0,Math.min(1,P.stam+(run?-0.1/1.2*(skOn('b')?0.85:1):0.12*(skOn('bb')?1.15:1))*dt));
+  P.stam=Math.max(0,Math.min(1,P.stam+mwStam(run,len)*dt));
   const SG=fel()&&NV.on,sp=(P.crouch?1.1:(run?4.2:1.9)*(SG?0.9:1))*(ANX.trip>0?0.25:1);
   // ruido: agachado casi nada; con el sigilo felino lo mismo que agachado
-  {let nt=len<=0||(sliding&&P.slideT<0.2)?0:sliding?0.8:P.crouch?(SG?0.04:0.12):SG?0.12:run?1:0.42;if(!run&&!sliding&&pick==='mewtty'&&skOn('c'))nt*=0.8;P.noise=(P.noise||0)+(nt-(P.noise||0))*Math.min(1,dt*(nt>(P.noise||0)?6:2.5))}
+  {let nt=len<=0||(sliding&&P.slideT<0.2)?0:sliding?0.8:P.crouch?(SG?0.04:0.12):SG?0.12:run?1:0.42;P.noise=(P.noise||0)+(nt-(P.noise||0))*Math.min(1,dt*(nt>(P.noise||0)?6:2.5))}
   if(ANX.trip>0)ANX.trip-=dt;
   if(sliding){
     P.slideT-=dt;P.slideV=Math.max(1.1,P.slideV*Math.exp(-dt*2.6));
@@ -4631,6 +4666,7 @@ function updatePlayer(dt){
     if(!pBlk(P.x+mx,P.z,0.2,P.crouch))P.x+=mx;
     if(!pBlk(P.x,P.z+mz,0.2,P.crouch))P.z+=mz;
   }
+  mwMove(dt);
   const moved=Math.hypot(P.x-P.px,P.z-P.pz);P.px=P.x;P.pz=P.z;
   // gravedad: se pisa el suelo más alto que quede debajo (suelo, escalón o piso de arriba); en el vacío no hay nada
   {const g=surf(P.x,P.z,P.y);
@@ -4720,7 +4756,9 @@ function clarkAI(dt){
   // apagón: Clark ve poco (salvo linterna) y oye desde más lejos; a un felino no lo ve y casi no lo oye
   let sees=tg.ok&&d<18&&losBody(E.x,E.z,tg.x,tg.z,tg.cw>0.5);
   if(APG.on&&sees&&((tg.fe&&tg.nv)||(d>5&&!tg.fl)))sees=false;
-  const hearR=Math.max(0.6,(tg.no||0)*9*(APG.on?1.4:1));
+  // v46: SIGILO EXTREMO de Mewtty: de noche solo te ve a menos de 5 m y casi no te oye
+  const sxN=tg.sx&&mwNight();if(sxN&&d>5)sees=false;
+  const hearR=Math.max(0.6,(tg.no||0)*9*(APG.on?1.4:1))*(sxN?0.35:1);
   E.timer-=dt;E.repath-=dt;
   if((sees||d<hearR)&&E.state==='hunt'){E.state='chase';E.repath=0;if(me){ckDet();msg('¡Te ha encontrado! ¡CORRE!',1.8)}}
   if((sees||d<hearR)&&E.state==='wander'){E.state=d>6?'stare':'chase';E.timer=1.6;if(me){if(E.state==='chase')ckDet();else msg('Hay algo al fondo del pasillo…',2)}}
@@ -4974,7 +5012,7 @@ function snPing(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.5)}
 function snBlip(k){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=k==='e'?520:1500;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.025,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.1)}
-function snUpdate(dt){const b=$('bSn'),fx=$('bSnFix');const show=state==='play'&&!!SN.model&&CLS.eq==='sensor'&&AV.cur===AV.chars.tsd&&!LV.cin&&!DR.cin;if(b.hidden!==!show)b.hidden=!show;if(fx.hidden!==!(show&&SN.st!=='off'))fx.hidden=!(show&&SN.st!=='off');
+function snUpdate(dt){SN.USE=jvOn('cdc')?30:20;const b=$('bSn'),fx=$('bSnFix');const show=state==='play'&&!!SN.model&&CLS.eq==='sensor'&&AV.cur===AV.chars.tsd&&!LV.cin&&!DR.cin;if(b.hidden!==!show)b.hidden=!show;if(fx.hidden!==!(show&&SN.st!=='off'))fx.hidden=!(show&&SN.st!=='off');
   if(!SN.model)return;
   if(SN.st==='off'){if(SN.rest>0)SN.rest=Math.max(0,SN.rest-dt);else SN.en=Math.min(SN.USE,SN.en+dt*SN.USE/SN.CD)}
   b.classList.toggle('on',SN.st!=='off');b.classList.toggle('cd',SN.st==='off'&&SN.en<0.5);
@@ -5149,7 +5187,12 @@ const BARS=[
   {id:'tablas',name:'TABLONES',w:1,wood:4,metal:0,hp:3,desc:'Tres tablas clavadas entre dos postes. Rápida y barata. Se puede reforzar.'},
   {id:'muro',name:'MURO DE MADERA',w:1,wood:8,metal:1,hp:6,desc:'Panel cerrado de tablas verticales con una franja de metal.'},
   {id:'ancha',name:'BARRICADA ANCHA',w:2,wood:12,metal:2,hp:9,desc:'Dos metros de tablas cruzadas en X con placas de metal. Se puede poner aunque una pared estorbe. Se puede reforzar.'},
-  {id:'puerta',name:'PUERTA DE MADERA',w:1,wood:9,metal:2,hp:6,desc:'Marco con una hoja que se abre y se cierra (E). Cerrada, Clark tiene que romperla.'}];
+  {id:'puerta',name:'PUERTA DE MADERA',w:1,wood:9,metal:2,hp:6,desc:'Marco con una hoja que se abre y se cierra (E). Cerrada, Clark tiene que romperla.'},
+  // v46: planos de Jvyn (PLANOS NUEVOS y BÚNKER de su árbol)
+  {id:'metal',name:'BARRICADA DE METAL',w:1,hp:10,sk:'cc',mt:1,desc:'Postes y planchas de metal. Aguanta casi el doble que la madera y el SOPLETE la repara rápido.'},
+  {id:'esqm',name:'ESQUINA DE MADERA',w:1,hp:4,sk:'cc',corner:1,desc:'Dos medios paneles en L para cerrar una esquina entre barricadas. ↻ (R) para girarla.'},
+  {id:'esqx',name:'ESQUINA DE METAL',w:1,hp:7,sk:'cc',corner:1,mt:1,desc:'Esquina en L de planchas de metal. ↻ (R) para girarla.'},
+  {id:'bunker',name:'PUERTA DE BÚNKER',w:1,hp:16,sk:'ccccc',mt:1,desc:'Puerta metálica gruesa con volante. Se abre y se cierra (E). Es lo más resistente que puedes construir.'}];
 let infRoot=null;
 async function loadFurn(){try{
   const d=await loadGLB('deskData'),c=await loadGLB('cratesData');
@@ -5362,6 +5405,7 @@ function wlGhost(on){let g=WL.ghost;if(!on){if(g)g.visible=false;return}
 // 8 direcciones fijas: el foco puesto apunta exactamente a donde muestra el plano azul
 const snap8=a=>Math.round(a/(Math.PI/4))*(Math.PI/4);
 function wlRotKey(){if(!INF.on||state!=='play')return false;
+  if(INF.place&&INF.place.def&&INF.place.def.corner){CRN.r=(CRN.r+1)%4;sfxSlide();return true}
   if(INF.place&&INF.place.chest){INF.place.ry=snap8(INF.place.ry+Math.PI/4);sfxSlide();return true}
   if(WL.st==='hold'||WL.st==='draw'){WL.ry=snap8((WL.ry??snap8(P.yaw))+Math.PI/4);sfxSlide();return true}
   const w=WL.st==="off"?wlFoc():null;if(!w||!w.placed)return false;w.g.rotation.y=snap8(w.g.rotation.y+Math.PI/4);ix({k:'wr',id:w.id,r:+w.g.rotation.y.toFixed(4)});sfxSlide();return true}
@@ -5417,6 +5461,7 @@ function tpModel(id,st){st=st||TP.m;if(st[id])return st[id];const g=new THREE.Gr
   else if(id==='can'&&T.can){const m=new THREE.Mesh(T.can.geo,T.can.mat);m.position.y=-0.075;g.add(m)}
   else if(id==='wlight'&&T.wl){g.add(T.wl.raw.clone(true))}
   else if(id==='karambit'&&KN.model){const m=new THREE.Mesh(KN.model.geometry,KN.model.material);g.add(m);g.matrixAutoUpdate=false;g.visible=false;g.traverse(o=>{o.frustumCulled=false});scene.add(g);return st[id]=g}
+  else if(id==='wrench'||id==='torch'){const t=tlBuild(id);g.add(t);g.userData.tl=t;g.matrixAutoUpdate=false;g.visible=false;g.traverse(o=>{o.frustumCulled=false});scene.add(g);return st[id]=g}
   else if(id==='sneak')return null;
   else if(id==='revolver'&&RV.g){g.add(new THREE.Mesh(RV.g.geometry,RV.g.material));
     // fogonazo del disparo (en la punta del cañón)
@@ -5447,7 +5492,8 @@ function tpState(){const c=AV.cur;
       if(PZH.st==='bite'){k=1;const e=tpSm(2.0,2.4,PZH.t)*(1-tpSm(2.9,3.5,PZH.t));R=[0.85+1.75*e,-0.55*e]}}
     else if(CN.st!=='off'){id='can';const op=CN.it&&CN.it.op;k=op?Math.min(1,(CNA.P1-Math.max(CN.t,CNA.S1))/(CNA.P1-CNA.S1)):Math.min(1,CN.t/CNA.C1);
       if(CN.st==='act'){k=1;const o=tpSm(1.0,1.2,CN.t)*(1-tpSm(1.7,1.95,CN.t)),e=tpSm(2.2,2.7,CN.t)*(1-tpSm(4.2,4.9,CN.t));R=[0.85+1.8*e,-0.5*e];if(o>0)L=[0.95*o,0.35*o]}}
-    else if(WL.st!=='off'){id='wlight';two=true;show=!WL.put;t3=WL.t;k=WL.st==='act'?1:Math.min(1,WL.t/0.45)}}
+    else if(WL.st!=='off'){id='wlight';two=true;show=!WL.put;t3=WL.t;k=WL.st==='act'?1:Math.min(1,WL.t/0.45)}
+    else if(tlHeld()){id=tlHeld();k=Math.min(1,TL.t/0.3);R=[1.2,-0.25];pz=TL.work?1:0}}
   // Sigilo Felino sin nada en la mano: postura agazapada de la animación (torso inclinado y piernas) con pasos cortos
   if(!id&&c&&c.A[1]&&state==='play'&&fel()&&NV.on)return {id:'sneak',k:1,R,L:null,two:false,show:false,pz:0,t3:1,sn:1};
   return id?{id,k,R,L,two,show,pz,t3}:null}
@@ -5489,11 +5535,11 @@ function tpApply(c,G,S,st){const {id,k,R,L,two,show,pz}=S;const M=tpModel(id,st)
   if(two&&A0){pos=hand(A1).add(hand(A0)).multiplyScalar(0.5);G.getWorldQuaternion(q)}
   else{pos=hand(A1);A1.getWorldQuaternion(q);q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)))}
   if(id==='pizza')M.children.forEach(m=>m.visible=m.userData.b===pz);
-  M.matrix.compose(pos,q,new THREE.Vector3(1,1,1));M.matrixWorldNeedsUpdate=true;M.visible=show&&k>0.15}
+  M.matrix.compose(pos,q,new THREE.Vector3(1,1,1));M.matrixWorldNeedsUpdate=true;M.visible=show&&k>0.15;if(M.userData.tl)tlFlame(M.userData.tl,!!pz,performance.now()/1000)}
 /* ---- hambre y sed (modo infinito): la pizza quita hambre y el agua de almendra quita sed ---- */
 function needTick(dt){const lp=INF.lp||(INF.lp={x:P.x,z:P.z}),sp=dt>0?Math.hypot(P.x-lp.x,P.z-lp.z)/dt:0;lp.x=P.x;lp.z=P.z;const run=P.wasRun&&sp>1.6;
   // 2,5 veces más lento que antes (hambre 20 min, sed 15 min); corriendo la sed baja 2,2 veces más rápido
-  INF.hu=Math.max(0,(INF.hu??1)-dt/1200*(pick==='eliot'&&skOn('c')?0.85:1));INF.th=Math.max(0,(INF.th??1)-dt*(run?2.2:1)/900);
+  {const ae=mwOn('cc');INF.hu=Math.max(0,(INF.hu??1)-dt/1200*(pick==='eliot'&&skOn('c')?0.85:1)*(ae?0.8:1));INF.th=Math.max(0,(INF.th??1)-dt*(run?(ae?1.1:2.2):1)/900*(ae?0.8:1))}
   $('huBar').hidden=false;$('thBar').hidden=false;$('huBarI').style.width=(INF.hu*100)+'%';$('thBarI').style.width=(INF.th*100)+'%';
   $('huBar').classList.toggle('lo',INF.hu<0.2);$('thBar').classList.toggle('lo',INF.th<0.2);
   for(const [k,v,t] of [['hu',INF.hu,'Tienes hambre… busca pizza en los escritorios.'],['th',INF.th,'Tienes sed… hay agua de almendra en las cajas.']]){const f='w'+k;if(v<0.2&&!INF[f]){INF[f]=1;msg(t,3)}if(v>0.3)INF[f]=0}
@@ -5562,7 +5608,7 @@ function chStartPlace(){if(INF.wood<chCost()){msg('Necesitas '+chCost()+' de MAD
   INF.place={chest:true,g,gm,ry:snap8(P.yaw),W:'c'};infPlaceTick();$('bPlace').hidden=false;$('bCancel').hidden=false;msg('Elige dónde va el cofre (↻ para girarlo) y pulsa COLOCAR.',2.5)}
 function chSpot(){const fw=camFwd(),l=Math.hypot(fw.x,fw.z)||1,fx=fw.x/l,fz=fw.z/l;const x=P.x+fx*1.0,z=P.z+fz*1.0;
   const ok=!wallAt(x,z)&&!obsHit(x,z)&&!wallAt(x+fx*0.3,z+fz*0.3)&&!wallAt(x+0.3,z)&&!wallAt(x-0.3,z)&&!wallAt(x,z+0.3)&&!wallAt(x,z-0.3);return {x,z,ok}}
-function chBuild(){const pl=INF.place;if(!pl||!pl.chest)return chStartPlace();const q=chSpot();if(!q.ok){msg('No hay espacio ahí.',1.6);return}if(INF.wood<chCost()){msg('Necesitas '+chCost()+' de MADERA.',1.8);infCancel();return}
+function chBuild(){const pl=INF.place;if(pl&&pl.bench)return wbBuild();if(!pl||!pl.chest)return chStartPlace();const q=chSpot();if(!q.ok){msg('No hay espacio ahí.',1.6);return}if(INF.wood<chCost()){msg('Necesitas '+chCost()+' de MADERA.',1.8);infCancel();return}
   const x=q.x,z=q.z,ry=pl.ry;infCancel();
   for(let k=0,n=chCost();k<n;k++)invDrop('wood');const g=chModel();g.position.set(x,P.y,z);g.rotation.y=ry;infMats(g);infRoot.add(g);
   g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),box={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,y1:bb.max.y};FLD[curF].obs.push(box);
@@ -5617,7 +5663,7 @@ function infSpawnApply(S,sd,n){if(!S.length)return;const k0=seed;seed=sd;INF.idp
   setF(curF);INF.idp='g';seed=k0^sd;msg('Se oyen cosas moviéndose… aparecieron muebles cerca.',3)}
 function infBuildObjs(){if(!INF.tpl){INF.pend=true;return}INF.pend=false;seed=(INF.sd||0)+7;INF.oid=0;INF.wid=0;INF.idp='g';
   INF.objs.length=0;
-  INF.wls.forEach(w=>infRoot.remove(w.g));INF.wls.length=0;INF.tbs.length=0;INF.chs.length=0;$('tbL').innerHTML='';INF.hu=1;INF.th=1;
+  INF.wls.forEach(w=>infRoot.remove(w.g));INF.wls.length=0;INF.tbs.length=0;INF.chs.length=0;INF.wbs=[];$('tbL').innerHTML='';INF.hu=1;INF.th=1;
   INF.gb=[];INF.gw=[];try{for(const s of INF.spots){setF(s.f);if(s.k==='desk')infMkDesk(s);else infMkCrates(s)}
   wlAlone(4)}finally{INF.gb=INF.gw=null}
   setF(curF);const q=INF.q||[];INF.q=[];for(const e of q)infNet(e)}
@@ -5705,7 +5751,7 @@ function infShatter(o,dir){
   for(const m of o.mats){m.side=THREE.DoubleSide;m.needsUpdate=true}
   if(o.pz)pzFall(o,dir);
   infRoot.remove(o.g);o.dead=true;
-  const bi=FLD[o.f].obs.indexOf(o.box);if(bi>=0)FLD[o.f].obs.splice(bi,1);
+  const bi=FLD[o.f].obs.indexOf(o.box);if(bi>=0)FLD[o.f].obs.splice(bi,1);if(o.box2){const b2=FLD[o.f].obs.indexOf(o.box2);if(b2>=0)FLD[o.f].obs.splice(b2,1)}
   INF.objs=INF.objs.filter(q=>q!==o);
   for(const q of INF.objs)if(q.on===o){q.on=o.on;q.fall=true}
   if(o.kind==='bar'){INF.bars=INF.bars.filter(b=>b!==o);for(const t of o.tiles)FLD[o.f].fb[t]=0}else infFreeTile(o)
@@ -5717,7 +5763,7 @@ function infDebris(dt){const q=new THREE.Quaternion(),ax=new THREE.Vector3();
       if(wallAt(d.m.position.x,d.m.position.z)){d.v.x*=-0.4;d.v.z*=-0.4;d.m.position.x+=d.v.x*dt*2;d.m.position.z+=d.v.z*dt*2}
       if(d.m.position.y<d.fy+d.r){d.m.position.y=d.fy+d.r;if(Math.abs(d.v.y)<0.6){d.v.set(0,0,0);d.w.multiplyScalar(0);d.rest=true}else{d.v.y*=-0.32;d.v.x*=0.55;d.v.z*=0.55;d.w.multiplyScalar(0.5)}}}
     if(d.t>d.life){const k2=Math.max(0,1-(d.t-d.life)/0.8);d.m.scale.setScalar(Math.max(0.001,k2));if(k2<=0){infRoot.remove(d.m);if(!d.keep&&d.m.geometry)d.m.geometry.dispose();INF.deb.splice(k,1)}}}}
-function infReward(o){let w=0,m=0;if(o.kind==='desk'){w=8+Math.floor(rng()*7);m=2+Math.floor(rng()*3)}else if(o.kind==='crate'){w=3+Math.floor(rng()*4);m=rng()<0.25?1:0}else return;
+function infReward(o){let w=0,m=0;if(o.kind==='desk'){w=8+Math.floor(rng()*7);m=2+Math.floor(rng()*3)}else if(o.kind==='crate'){w=3+Math.floor(rng()*4);m=rng()<(jvOn('ccc')?0.75:0.25)?1:0}else return;if(o.kind==='desk'&&jvOn('ccc'))m+=2;
   invGiveWood(w);INF.metal+=m;infHud();msg(`+${w} MADERA`+(m?` · +${m} METAL`:''),2.2);sfxPick()}
 function camFwd(){camera.updateMatrixWorld();return camera.getWorldDirection(new THREE.Vector3())}
 const infRay=new THREE.Raycaster();
@@ -5733,8 +5779,8 @@ function infFocus(){if(!INF.on||state!=='play'||INF.place||PW.cin)return null;co
   const C=[],add=(k,o,g,r)=>{if(!g||(o.f!=null&&o.f!==curF))return;const p=g.position;const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<=r)C.push({k,o,g,d})};
   for(const c of INF.cbs)add('cb',c,c.g,1.6);
   if(WL.st!=='put')for(const w of INF.wls)add('wl',w,w.g,1.9);
-  for(const b of INF.tbs)add('tb',b,b.g,1.7);for(const c of INF.chs)add('ch',c,c.g,1.8);pwFocusAdd(add);
-  const wih=woodInHand();for(const o of INF.objs){if(o.kind!=='bar'||o.dead||o.f!==curF)continue;const d=Math.hypot(o.cx-P.x,o.cz-P.z);if(d>2.4)continue;if(o.built<o.parts.length||o.door||(o.rb<o.refs.length&&wih))C.push({k:'bar',o,g:o.g,d})}
+  for(const b of INF.tbs)add('tb',b,b.g,1.7);for(const c of INF.chs)add('ch',c,c.g,1.8);for(const w of (INF.wbs||[]))add('wb',w,w.g,1.9);pwFocusAdd(add);
+  const wih=woodInHand();for(const o of INF.objs){if(o.kind!=='bar'||o.dead||o.f!==curF)continue;const d=Math.hypot(o.cx-P.x,o.cz-P.z);if(d>2.4)continue;if(o.built<o.parts.length||o.door||(o.rb<o.refs.length&&wih)||tlCan(o,tlHeld()))C.push({k:'bar',o,g:o.g,d})}
   const a=INF.aim,aOk=a&&a.o&&a.o.kind!=='bar'&&((a.can&&a.o.can)||(a.pz&&a.o.pz)||a.dr);
   // rayo: lo primero que toca (de lo que se puede usar) gana
   infRay.set(eye,fw);infRay.far=view3?6:2.6;let best=null,bd=1e9;
@@ -5775,12 +5821,14 @@ function infAct(f){if(!f)return false;const o=f.o;if(f.k==='gen'||f.k==='pbx')re
   if(f.k==='wl'){if(o.placed)wlToggle(o);else wlTake(o);return true}
   if(f.k==='tb'){tbTake(o);return true}
   if(f.k==='ch'){chOpen(o);return true}
+  if(f.k==='wb'){wbOpen();return true}
+  if(f.k==='bar'&&tlCan(o,tlHeld())){TL.tgt=o;return true}
   if(f.k==='bar'){if(o.built<o.parts.length){barAddPart(o);return true}if(o.door){barDoor(o);return true}if(o.rb<o.refs.length){barReinforce(o);return true}return false}
   const a=f.a;if(a.can&&a.o.can){canTake(a.o);return true}if(a.pz&&a.o.pz){pzTake(a.o);return true}
   if(!a.dr)return false;if(a.dr.tg&&a.dr.loot){powTake(a.o,a.dr);return true}
   a.dr.tg=a.dr.tg?0:1;sfxSlide();if(a.dr.tg)setTimeout(()=>{if(a.dr.tg&&state==='play')msg(a.dr.loot?'¡Hay PÓLVORA en el cajón!':a.dr.kb?'La bandeja está vacía.':'El cajón está vacío.',2)},350);return true}
 function infHit(){if(P.alive===false)return;cbSwing()}
-function infStrike(){const fw=camFwd();INF.hu=Math.max(0,(INF.hu??1)-0.004);P.noise=Math.max(P.noise||0,0.7);
+function infStrike(){const fw=camFwd();INF.hu=Math.max(0,(INF.hu??1)-0.004*(mwOn('cc')?0.1:1));P.noise=Math.max(P.noise||0,0.7);
   // el objetivo es lo que mirabas al empezar el golpe (si sigue cerca) o lo que miras ahora
   let a=INF.aim;const t=CB.tg;if(!a&&t&&!t.o.dead&&Math.hypot(t.o.cx-P.x,t.o.cz-P.z)<2.6)a=t;if(!a){sfxWhoosh();return}
   const o=a.o;ix({k:'hit',id:o.id,d:o.kind==='bar'?2:1,dx:+fw.x.toFixed(2),dz:+fw.z.toFixed(2)});if(o.kind==='bar'&&!o.built){infRemoveBP(o);sfxWood(false);return}
@@ -5843,6 +5891,8 @@ function infNet(e){if(!INF.on)return;if(INF.pend||!infRoot){(INF.q=INF.q||[]).pu
   else if(e.k==='dl'){const o=infById(e.id),dr=o&&o.drs&&o.drs[e.i];if(dr&&dr.loot){dr.n.remove(dr.loot.m);dr.loot=null}}
   else if(e.k==='chb'){if(INF.chs.some(q=>q.id===e.id))return;const g=chModel();g.position.set(e.x,e.y,e.z);g.rotation.y=e.r;infMats(g);infRoot.add(g);g.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(g),box={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,y1:bb.max.y};FLD[e.f].obs.push(box);INF.chs.push({id:e.id,g,items:new Array(12).fill(null),f:e.f,box,last:''});if(near(e.x,e.z))sfxHammer()}
+  else if(e.k==='wbb'){if((INF.wbs||[]).some(q=>q.id===e.id))return;wbAdd(e.id,e.x,e.y,e.z,e.r||0,e.f);if(near(e.x,e.z))sfxHammer()}
+  else if(e.k==='rp'){const o=infById(e.id);if(o&&!o.dead&&o.hpMax)o.hp=Math.min(o.hpMax,Math.max(o.hp,+e.hp||0))}
   else if(e.k==='chi'){const c=INF.chs.find(q=>q.id===e.id);if(!c)return;let it;try{it=JSON.parse(e.it)}catch(er){return}c.items=it;c.last=e.it;if(CHS.cur===c)invDraw()}
   else if(e.k==='sm'){let S;try{S=JSON.parse(e.s)}catch(er){return}infSpawnApply(S,e.sd,e.n)}}
 /* ---- barricadas ---- */
@@ -5859,6 +5909,16 @@ function barGroup(def,mw,mm,W,ext){W=W||def.w;ext=ext||0;const g=new THREE.Group
     [[0.42,0.06],[0.92,-0.05],[1.38,0.04]].forEach(([y,r])=>bx(1.12,0.17,0.04,mw,0,y,0.07,r));ref(1.04,1.8,0.112,-0.1)}
   else if(def.id==='muro'){for(let k=0;k<6;k++)bx(0.165,2.05,0.07,mw,-0.42+k*0.168,1.025+(rng()-0.5)*0.04,0,(rng()-0.5)*0.015);
     bx(1.04,0.14,0.05,mw,0,0.45,0.06);bx(1.04,0.14,0.05,mw,0,1.6,0.06);bx(1.06,0.09,0.012,mm,0,1.05,0.045)}
+  else if(def.id==='metal'){for(const x of [-0.46,0.46])bx(0.1,1.9,0.1,mm,x,0.95,-0.03);
+    for(let k=0;k<4;k++)bx(1.06,0.42,0.025,mm,0,0.3+k*0.44,0.04,(rng()-0.5)*0.02)}
+  else if(def.corner){const mt=def.id==='esqx';bx(0.14,mt?1.9:1.8,0.14,mt?mm:mw,0,mt?0.95:0.9,0);
+    if(mt){for(const y of [0.48,1.4]){bx(0.5,0.9,0.03,mm,-0.29,y,0);bx(0.03,0.9,0.5,mm,0,y,0.29)}}
+    else for(const y of [0.42,0.92,1.38]){bx(0.52,0.17,0.04,mw,-0.28,y,0,(rng()-0.5)*0.06);bx(0.04,0.17,0.52,mw,0,y,0.28)}}
+  else if(def.id==='bunker'){bx(0.14,2.2,0.18,mm,-0.47,1.1,0);bx(0.14,2.2,0.18,mm,0.47,1.1,0);bx(1.08,0.16,0.18,mm,0,2.12,0);
+    const leaf=new THREE.Group();leaf.position.set(-0.41,0,0);g.add(leaf);g.userData.leaf=leaf;
+    for(let k=0;k<3;k++)bx(0.8,0.66,0.07,mm,0.41,0.36+k*0.67,0,0,0,leaf);
+    const wh=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.022,6,16),mm);wh.position.set(0.41,1.05,0.07);leaf.add(wh);parts.push({me:wh,k:'m'});
+    if(ext>0.04)for(const sg of [-1,1]){const pw=ext/2,n=Math.max(1,Math.round(pw/0.3)),w=pw/n;for(let k=0;k<n;k++)bx(w-0.008,2.2,0.06,mm,sg*(0.54+w*(k+0.5)),1.1,0)}}
   else if(def.id==='puerta'){bx(0.12,2.2,0.14,mw,-0.47,1.1,0);bx(0.12,2.2,0.14,mw,0.47,1.1,0);bx(1.06,0.14,0.14,mw,0,2.13,0);
     // hoja con bisagra a la izquierda: gira sobre su borde
     const leaf=new THREE.Group();leaf.position.set(-0.41,0,0);g.add(leaf);g.userData.leaf=leaf;
@@ -5880,24 +5940,24 @@ const inHand=id=>INV.eq>=0&&INV.hot[INV.eq]&&INV.hot[INV.eq].id===id;const woodI
 const hotKey=id=>{const k=INV.hot.findIndex(s=>s&&s.id===id);return k>=0?` (tecla ${k+3})`:''};
 function barPop(o,p,rem){p.me.visible=true;p.me.scale.setScalar(0.01);p.pop=0;o.popping=(o.popping||[]);o.popping.push(p);if(!rem||Math.hypot(o.cx-P.x,o.cz-P.z)<16)sfxHammer();if(!rem)P.noise=Math.max(P.noise||0,0.35)}
 function barAddPart(o){const p=o.parts[o.built];
-  if(p.k==='m'){if(INF.metal<1){msg('Te falta METAL para esta pieza.',1.8);return}if(!inHand('metal')){msg('Esta pieza es de METAL: ten el metal en la mano'+hotKey('metal')+'.',2);return}invTake('metal')}
-  else{if(!woodInHand()){msg(invCount('wood')?'Ten la MADERA en la mano para construir'+hotKey('wood')+'.':'Te falta MADERA.',2);return}invTakeWood()}
+  if(p.k==='m'){if(INF.metal<1){msg('Te falta METAL para esta pieza.',1.8);return}if(!inHand('metal')){msg('Esta pieza es de METAL: ten el metal en la mano'+hotKey('metal')+'.',2);return}if(jvSave('metal'))jvFree();else invTake('metal')}
+  else{if(!woodInHand()){msg(invCount('wood')?'Ten la MADERA en la mano para construir'+hotKey('wood')+'.':'Te falta MADERA.',2);return}if(jvSave('wood'))jvFree();else invTakeWood()}
   ix({k:'ba',id:o.id});barPart(o);const tot=o.parts.length;
   if(o.built===tot){o.hp=Math.max(o.hp,o.hpBase);msg(o.def.name+' terminada.'+(o.refs.length?' Puedes reforzarla con más madera.':o.door?' Pulsa E para abrirla o cerrarla.':''),2.5)}infHud()}
 function barPart(o,rem){const p=o.parts[o.built];if(!p)return;p.me.material=p.k==='m'?o.mats[1]:o.mats[0];p.me.userData.ghost=false;barPop(o,p,rem);o.built++;
   const tot=o.parts.length;o.hp=Math.min(o.hpMax,o.hp+o.hpBase/tot);
   if(o.built===1){barBlock(o,true);if(INF.clark){E.repath=0}}if(o.built===tot)o.hp=Math.max(o.hp,o.hpBase)}
 function barReinforce(o){if(!woodInHand()){msg(invCount('wood')?'Ten la MADERA en la mano para reforzar.':'Te falta MADERA.',1.8);return}
-  const p=o.refs[o.rb];if(!p)return;invTakeWood();barRef(o);ix({k:'br',id:o.id});infHud()}
+  const p=o.refs[o.rb];if(!p)return;if(jvSave('wood'))jvFree();else invTakeWood();barRef(o);ix({k:'br',id:o.id});infHud()}
 function barRef(o,rem){const p=o.refs[o.rb];if(!p)return;p.me.userData.ghost=false;barPop(o,p,rem);o.rb++;o.hpMax+=1;o.hp+=1}
-function barBlock(o,on){const F=FLD[o.f];if(on){for(const t of o.tiles)F.fb[t]=2;if(!F.obs.includes(o.box))F.obs.push(o.box)}else{for(const t of o.tiles)if(F.fb[t]===2)F.fb[t]=0;const k=F.obs.indexOf(o.box);if(k>=0)F.obs.splice(k,1)}}
+function barBlock(o,on){const F=FLD[o.f],B=o.box2?[o.box,o.box2]:[o.box];if(on){for(const t of o.tiles)F.fb[t]=2;for(const b of B)if(!F.obs.includes(b))F.obs.push(b)}else{for(const t of o.tiles)if(F.fb[t]===2)F.fb[t]=0;for(const b of B){const k=F.obs.indexOf(b);if(k>=0)F.obs.splice(k,1)}}}
 function barDoor(o){const d=o.door;if(d.open){// cerrar: no si estás en medio
     const b=o.box;if(P.x>b.x0-0.25&&P.x<b.x1+0.25&&P.z>b.z0-0.25&&P.z<b.z1+0.25){msg('Muévete para cerrar la puerta.',1.5);return}
     d.open=false;barBlock(o,true);if(INF.clark)E.repath=0}
   else{d.open=true;barBlock(o,false);if(INF.clark)E.repath=0}
   ix({k:'bd',id:o.id,o:d.open?1:0});sfxSlide()}
 function infRemoveBP(o){barBlock(o,false);infRoot.remove(o.g);o.dead=true;INF.objs=INF.objs.filter(q=>q!==o);INF.bars=INF.bars.filter(q=>q!==o);o.g.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
-function infBarPose(def){// celda frente al jugador; la barricada cruza la mirada (eje x o z)
+function infBarPose(def){if(def.corner)return cornerPose(def);// celda frente al jugador; la barricada cruza la mirada (eje x o z)
   const fw=camFwd();fw.y=0;fw.normalize();const along=Math.abs(fw.x)>Math.abs(fw.z)?'z':'x';
   const px=P.x+fw.x*1.35,pz=P.z+fw.z*1.35;let tx=Math.round(px),tz=Math.round(pz);
   const okT=i=>{const x=i%N,y=(i/N)|0;return x>0&&y>0&&x<N-1&&y<N-1&&grid[i]===0&&!fb[i]&&!stair[i]&&!INF.bars.some(b=>b.f===curF&&b.tiles.includes(i))&&!(Math.round(P.x)===x&&Math.round(P.z)===y)&&!(INF.clark&&E.f===curF&&tileOf(E.x)===x&&tileOf(E.z)===y)};
@@ -5913,7 +5973,7 @@ function infBarPose(def){// celda frente al jugador; la barricada cruza la mirad
   let dl=scan(-1),dr=scan(1);const L=dl!=null?dl:h,R=dr!=null?dr:h;let wid=Math.max(0.6,Math.min(W+1.6,L+R)),mid=(R-L)/2;
   cx+=ax*mid;cz+=az*mid;
   // la puerta no se estira (la hoja se deformaría al abrirla): se rellena a los lados
-  if(def.id==='puerta'){const ext=Math.max(0,wid-1.06);wid=Math.max(1.06,wid);return {tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W,sx:wid/W,ext,gs:1}}
+  if(isDoorDef(def)){const ext=Math.max(0,wid-1.06);wid=Math.max(1.06,wid);return {tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W,sx:wid/W,ext,gs:1}}
   const r0={tiles,cx,cz,ry:along==='x'?0:Math.PI/2,along,ok,W,sx:wid/W,px,pz};return SNAP.on?barSnap(def,r0,okT):r0}
 // ACOPLAR: si hay una construcción tuya cerca, la nueva se pega a su borde (en línea o en esquina)
 const SNAP={on:localStorage.getItem('barSnap')!=='0'};
@@ -5940,7 +6000,7 @@ function infPlaceTick(){const pl=INF.place;if(!pl)return;if(pl.chest){const q=ch
   pl.g.position.set(p.cx,curF*FH,p.cz);pl.g.rotation.y=p.ry;pl.g.scale.x=p.gs||p.sx;pl.gm.color.set(p.ok?0x4aa8ff:0xff4a3d)}
 function infPlace(){const pl=INF.place;if(pl&&pl.chest){chBuild();return}if(!pl||!pl.p)return;const p=pl.p,def=pl.def;
   if(!p.ok){msg('No cabe ahí.',1.5);return}
-  const id=netId('b');barCreate(def,p,curF,id);ix({k:'bp',id,d:def.id,f:curF,p:JSON.stringify({cx:p.cx,cz:p.cz,ry:p.ry,along:p.along,W:p.W,sx:p.sx,ext:p.ext||0,gs:p.gs||0,tiles:p.tiles})});
+  const id=netId('b');barCreate(def,p,curF,id);ix({k:'bp',id,d:def.id,f:curF,p:JSON.stringify({cx:p.cx,cz:p.cz,ry:p.ry,along:p.along,W:p.W,sx:p.sx,ext:p.ext||0,gs:p.gs||0,tiles:p.tiles,corner:p.corner?1:0})});
   sfxClick();infCancel();msg('Plano puesto: con la MADERA en la mano, mira la barricada azul y pulsa E (o PONER) para armarla.',3.5)}
 function barCreate(def,p,f,id){
   const mw=barMat(),mm=new THREE.MeshStandardMaterial({map:metalTex,color:0xffffff,metalness:0.6,roughness:0.5,emissive:new THREE.Color(0xffffff),emissiveMap:metalTex,emissiveIntensity:0.18});
@@ -5949,9 +6009,9 @@ function barCreate(def,p,f,id){
   for(const q of g.userData.parts){q.me.material=BP_MAT;q.me.userData.ghost=true}
   for(const q of g.userData.refs){q.me.userData.ghost=true}
   const hb=barHpBase(def,p.W);
-  const o={id,g,kind:'bar',def,W:p.W,f,hp:0,hpBase:hb,hpMax:hb,cx:p.cx,cz:p.cz,y0:f*FH,sh:0,drs:[],mats:[mw,mm],lk:0.2,tiles:p.tiles,parts:g.userData.parts,refs:g.userData.refs,rb:0,built:0,door:def.id==='puerta'?{open:false,a:0}:null,leaf:g.userData.leaf||null};
+  const o={id,g,kind:'bar',def,W:p.W,f,hp:0,hpBase:hb,hpMax:hb,cx:p.cx,cz:p.cz,y0:f*FH,sh:0,drs:[],mats:[mw,mm],lk:0.2,tiles:p.tiles,parts:g.userData.parts,refs:g.userData.refs,rb:0,built:0,door:isDoorDef(def)?{open:false,a:0}:null,leaf:g.userData.leaf||null};
   infLight(o);g.traverse(m=>{if(m.isMesh)m.userData.io=o});infRoot.add(g);INF.objs.push(o);INF.bars.push(o);
-  const hw=p.W*p.sx/2,hx=p.along==='x'?hw:0.13,hz=p.along==='x'?0.13:hw;o.box={x0:p.cx-hx,x1:p.cx+hx,z0:p.cz-hz,z1:p.cz+hz,o};return o}
+  const hw=p.W*p.sx/2,hx=p.along==='x'?hw:0.13,hz=p.along==='x'?0.13:hw;o.box={x0:p.cx-hx,x1:p.cx+hx,z0:p.cz-hz,z1:p.cz+hz,o};if(p.corner){const [A,B]=cornerBoxes(p.cx,p.cz,p.ry);o.box={...A,o};o.box2={...B,o}}return o}
 // barra de vida de la barricada más cercana (o la que miras)
 function infBarHP(){const el=$('barHP');let o=INF.aim&&INF.aim.o.kind==='bar'?INF.aim.o:null;
   if(!o){let bd=3;for(const b of INF.bars){if(b.f!==curF||!b.built)continue;const d=Math.hypot(b.cx-P.x,b.cz-P.z);if(d<bd){bd=d;o=b}}}
@@ -5987,7 +6047,7 @@ function infStart(){if(infRoot)scene.remove(infRoot);infRoot=new THREE.Group();s
   cbReset();invReset();infGen();infBuildObjs();infDropCrowbars();pwReset();pwBuild();infClarkAway();apgSet(false);APG.k=0;infHud()}
 function infStop(){INF.on=false;pwReset();INF.skip=false;$('bMod').hidden=true;closeM4();WLP.forEach(l=>l.intensity=0);INF.clark=false;if(infRoot){scene.remove(infRoot);infRoot=null}INF.objs.length=0;INF.deb.length=0;INF.bars.length=0;INF.place=null;
   for(const F of FLD){F.fb.fill(0);F.obs.length=0}
-  cbReset();INF.ui=false;INF.cbs.length=0;INV.eq=-1;hiReset();pzhReset();cnReset();wlReset();$('tbL').innerHTML='';for(const id of ['bRot','huBar','thBar','wlUI','infMat','hot','bHit','bPlace','bCancel','bSnap','bag','infBtn','barHP'])$(id).hidden=true;$('notes').style.color=''}
+  cbReset();INF.ui=false;INF.cbs.length=0;INV.eq=-1;hiReset();tlReset();pzhReset();cnReset();wlReset();$('tbL').innerHTML='';for(const id of ['bRot','huBar','thBar','wlUI','infMat','hot','bHit','bPlace','bCancel','bSnap','bag','infBtn','barHP'])$(id).hidden=true;$('notes').style.color=''}
 function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==='play';if(bm.hidden===sh)bm.hidden=!sh}
   INF.t-=dt;INF.hitCd=Math.max(0,INF.hitCd-dt);
   if(INF.ph==='col'&&INF.t<=10&&!INF.warn){INF.warn=true;msg('Las luces parpadean… ya casi se van.',3)}
@@ -6013,10 +6073,10 @@ function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==
     else{o.bx=o.g.position.x;o.bz=o.g.position.z}
     if(o.fall){const tg=o.on?o.on.g.position.y+0.348*INF_CRATE_S:o.f*FH;o.vy-=9.8*dt;o.g.position.y+=o.vy*dt;if(o.g.position.y<=tg){o.g.position.y=tg;o.vy=0;o.fall=false;sfxWood(false)}}
     for(const dr of o.drs){if(dr.k!==dr.tg){dr.k+=(dr.tg?1:-1)*dt*3.2;dr.k=Math.max(0,Math.min(1,dr.k));const e2=dr.k*dr.k*(3-2*dr.k);dr.n.position.copy(dr.base).addScaledVector(dr.od,e2)}}}
-  pwLight();infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
+  pwLight();infDebris(dt);cbTick(dt);wdTick(dt);pzhTick(dt);cnTick(dt);wlTick(dt);tpTick(dt);tlTick(dt);wlLights();needTick(dt);tbLabels();infBarHP();
   for(const o of INF.bars)if(o.leaf){const tg=o.door.open?-1.75:0;o.door.a+=(tg-o.door.a)*Math.min(1,dt*6);o.leaf.rotation.y=o.door.a}
   for(const o of INF.objs)if(o.popping&&o.popping.length){for(const q of o.popping){q.pop=Math.min(1,q.pop+dt*5);const e=1+Math.sin(q.pop*Math.PI)*0.12;q.me.scale.setScalar(Math.max(0.01,q.pop)*e)}o.popping=o.popping.filter(q=>q.pop<1);if(!o.popping.length)o.popping.length=0}
-  {const sh=state==='play'&&(WL.st==='hold'||WL.st==='draw'||!!(INF.place&&INF.place.chest));if($('bRot').hidden===sh)$('bRot').hidden=!sh}
+  {const sh=state==='play'&&(WL.st==='hold'||WL.st==='draw'||!!(INF.place&&(INF.place.chest||(INF.place.def&&INF.place.def.corner))));if($('bRot').hidden===sh)$('bRot').hidden=!sh}
   if(INF.place)infPlaceTick();else infPick();
   const b=$('infBtn'),f=INF.fc=infFocus(),fo=f&&f.o,dir=!!(f&&f.direct);let lbl='';olSet(f?f.g:null);
   const held=!dir&&(INV.eq>=0&&INV.hot[INV.eq]&&INV.hot[INV.eq].id==='pizza'?`🍕 COMER (${INV.hot[INV.eq].b?'2º':'1er'} mordisco) <small>E</small>`:cnHeld()?(CN.st==='hold'?`🥫 ${cnHeld().op?'BEBER':'ABRIR Y BEBER'} (${cnHeld().s}/4) <small>E</small>`:' '):wlHeld()?(WL.st==='hold'?'💡 PONER EN EL PISO <small>E</small>':' '):'');
@@ -6026,6 +6086,8 @@ function infTick(dt){if(!INF.on)return;{const bm=$('bMod'),sh=isAdmin()&&state==
   else if(f&&f.k==='wl')lbl=fo.placed?(fo.on?'💡 APAGAR':'💡 ENCENDER')+' FOCO <small>E</small>':'💡 TOMAR FOCO <small>E</small>';
   else if(f&&f.k==='tb')lbl='🗑 TOMAR BOLSA <small>E</small>';
   else if(f&&f.k==='ch')lbl='🧰 ABRIR COFRE <small>E</small>';
+  else if(f&&f.k==='wb')lbl='🛠 USAR MESA DE TRABAJO <small>E</small>';
+  else if(f&&f.k==='bar'&&tlCan(fo,tlHeld()))lbl=(tlHeld()==='torch'?'🔥 SOLDAR ':'🔧 REPARAR ')+Math.ceil(fo.hp)+'/'+Math.round(fo.hpMax)+' · MANTÉN <small>E</small>';
   else if(f&&f.k==='bar'){if(fo.built<fo.parts.length){const nx=fo.parts[fo.built];lbl=`🔨 PONER ${nx.k==='m'?'METAL':'MADERA'} (${fo.built}/${fo.parts.length}) <small>E</small>`}else if(fo.door)lbl=(fo.door.open?'🚪 CERRAR':'🚪 ABRIR')+' PUERTA <small>E</small>';else lbl=`🔨 REFORZAR (${fo.rb}/${fo.refs.length}) <small>E</small>`}
   else if(f&&f.k==='obj'){const a=f.a;if(a.can&&a.o.can)lbl='🥫 TOMAR AGUA DE ALMENDRA <small>E</small>';else if(a.pz&&a.o.pz)lbl=a.o.pz.sl.length?`🍕 TOMAR PIZZA (${a.o.pz.sl.length}) <small>E</small>`:'📦 CAJA VACÍA';else if(a.dr&&a.dr.tg&&a.dr.loot)lbl='🧨 TOMAR PÓLVORA <small>E</small>';else if(a.dr)lbl=(a.dr.tg?'✋ CERRAR':'✋ ABRIR')+(a.dr.kb?' BANDEJA':' CAJÓN')+' <small>E</small>'}
   const a=INF.aim,cbn=!INF.place&&infCbNear();
@@ -6093,13 +6155,13 @@ function cbPose(){const c=AV.cur,fr=cbFrame(CB.t);
     c.A[1].visible=true;place(c.A[1],fr.r,armPost(prsGeo(c,c.A[1])));if(c.A[0]){c.A[0].visible=true;place(c.A[0],fr.l,armPost(prsGeo(c,c.A[0])))}}}
 /* ---- inventario: barra rápida (4) + mochila (12); la madera va en pilas de 10 ---- */
 const INV={hot:[null,null,null,null],bag:new Array(12).fill(null),eq:-1};
-const ITEMS={crowbar:{n:'PALANCA',ic:'⚒'},wood:{n:'MADERA',ic:'🪵',max:5},metal:{n:'METAL',ic:'⛓',max:5},pizza:{n:'PIZZA',ic:'🍕',max:5},can:{n:'AGUA',ic:'🥫',max:1},wlight:{n:'FOCO',ic:'💡',max:1},powder:{n:'PÓLVORA',ic:'🧨',max:1}};
+const ITEMS={crowbar:{n:'PALANCA',ic:'⚒'},wood:{n:'MADERA',ic:'🪵',max:5},metal:{n:'METAL',ic:'⛓',max:5},pizza:{n:'PIZZA',ic:'🍕',max:5},can:{n:'AGUA',ic:'🥫',max:1},wlight:{n:'FOCO',ic:'💡',max:1},powder:{n:'PÓLVORA',ic:'🧨',max:1},wrench:{n:'LLAVE INGLESA',ic:'🔧',max:1},torch:{n:'SOPLETE',ic:'🔥',max:1}};
 const STK=id=>id==='wood'||id==='metal';
 // objetos que se sostienen con las animaciones de HI (madera, metal y el tarro de pólvora)
 const HIK=id=>STK(id)||id==='powder';
 Object.defineProperty(INF,'wood',{get:()=>invCount('wood'),set:()=>{},configurable:true});
 Object.defineProperty(INF,'metal',{get:()=>invCount('metal'),set:v=>{const c=invCount('metal');if(v>c)invGive('metal',v-c,true);else for(let k=c;k>v;k--)invDrop('metal')},configurable:true});
-function invReset(){INV.hot.fill(null);INV.bag.fill(null);INV.eq=-1;invDraw()}
+function invReset(){INV.hot.fill(null);INV.bag.fill(null);invBagSize();INV.eq=-1;invDraw()}
 const invAll=()=>[...INV.hot,...INV.bag];
 function invCount(id){let n=0;for(const s of invAll())if(s&&s.id===id)n+=s.n||1;return n}
 function invHasCB(){return invAll().some(s=>s&&s.id==='crowbar')}
@@ -6128,12 +6190,12 @@ function invUseHot(k){if(!INF.on||state!=='play')return;const it=INV.hot[k];
   if(!$('bag').hidden){if(it){const j=INV.bag.indexOf(null);if(j>=0){if(INV.eq===k){if(it.id==='crowbar')cbPut();INV.eq=-1}INV.bag[j]=it;INV.hot[k]=null;invDraw()}}return}
   if(!it)return;
   if(it.id==='crowbar'){if(CB.st==='off'){cbDraw();INV.eq=k}else{cbPut();INV.eq=-1}}
-  else if(HIK(it.id)||it.id==='pizza'||it.id==='can'||it.id==='wlight'){if(INV.eq===k){INV.eq=-1}else{if(CB.st!=='off')cbPut();INV.eq=k;sfxSlide()}}
+  else if(HIK(it.id)||it.id==='pizza'||it.id==='can'||it.id==='wlight'||TLK(it.id)){if(INV.eq===k){INV.eq=-1}else{if(CB.st!=='off')cbPut();INV.eq=k;sfxSlide()}}
   invDraw()}
 function invBagTap(j){const it=INV.bag[j];if(!it)return;if(CHS.cur){const c=CHS.cur.items.indexOf(null);if(c<0){msg('El cofre está lleno.',1.5);return}CHS.cur.items[c]=it;INV.bag[j]=null;invDraw();return}const k=INV.hot.indexOf(null);if(k<0){msg('La barra rápida está llena.',1.5);return}INV.hot[k]=it;INV.bag[j]=null;invDraw()}
 const invCell=it=>it?`<b>${ITEMS[it.id].ic}</b><span>${ITEMS[it.id].n}</span>${it.n>1||STK(it.id)||it.id==='pizza'?`<i>${it.n}</i>`:''}${it.id==='pizza'&&it.b?'<u>½</u>':''}${it.id==='can'?`<i>${it.s??4}/4</i>`:''}`:'';
 function invDraw(){const h=$('hot');if(!h)return;{const w=$('bldRvW');if(w){w.hidden=!rev();if(rev())$('bldRvS').textContent=`Van a la mano izquierda: llevas ${RV.res} de ${RV_MAX}.`}}
-  h.querySelectorAll('.hs').forEach((e,k)=>{const it=INV.hot[k];e.innerHTML=`<em>${k+3}</em>`+invCell(it);e.classList.toggle('sel',!!(INV.sel&&INV.sel.kind==='hot'&&INV.sel.j===k));e.classList.toggle('on',!!it&&((it.id==='crowbar'&&CB.st!=='off'&&CB.st!=='put')||((STK(it.id)||it.id==='pizza'||it.id==='can'||it.id==='wlight')&&INV.eq===k)))});
+  h.querySelectorAll('.hs').forEach((e,k)=>{const it=INV.hot[k];e.innerHTML=`<em>${k+3}</em>`+invCell(it);e.classList.toggle('sel',!!(INV.sel&&INV.sel.kind==='hot'&&INV.sel.j===k));e.classList.toggle('on',!!it&&((it.id==='crowbar'&&CB.st!=='off'&&CB.st!=='put')||((STK(it.id)||it.id==='pizza'||it.id==='can'||it.id==='wlight'||TLK(it.id))&&INV.eq===k)))});
   if($('bag').hidden)return;
   $('bagG').innerHTML=INV.bag.map((it,j)=>`<button class="bs" data-sl="bag" data-j="${j}">${invCell(it)}</button>`).join('');
   $('bagG').querySelectorAll('.bs').forEach(e=>e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();slotDown('bag',+e.dataset.j,ev)}));
@@ -6141,9 +6203,9 @@ function invDraw(){const h=$('hot');if(!h)return;{const w=$('bldRvW');if(w){w.hi
   {const q=INV.sel,A=q&&slotArr(q.kind);if(q&&!(A&&A[q.j]))INV.sel=null;document.querySelectorAll('#bag .bs.sel,#hot .hs.sel').forEach(e=>e.classList.remove('sel'));
    if(INV.sel){const e=document.querySelector(INV.sel.kind==='hot'?`#hot .hs[data-j="${INV.sel.j}"]`:`#${INV.sel.kind==='bag'?'bagG':'chG'} .bs[data-j="${INV.sel.j}"]`);if(e)e.classList.add('sel')}$('bagAct').hidden=!INV.sel}
   $('bagM').innerHTML=`<span>🪵 MADERA <b>${INF.wood}</b></span><span>⛓ METAL <b>${INF.metal}</b></span>`;
-  $('bldL').innerHTML=BARS.map((b,k)=>{const c=barCost(b);return `<button class="bldI" data-k="${k}"><b>${b.name}</b><span>${c.w} MADERA${c.m?' · '+c.m+' METAL':''} · ${b.w} m${c.r?' · refuerzo +'+c.r:''}</span><small>${b.desc}</small></button>`}).join('');
-  $('bldL').querySelectorAll('.bldI').forEach(e=>e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();infStartPlace(BARS[+e.dataset.k])}))}
-function invOpen(on){if(!INF.on||state!=='play')return;const b=$('bag');if(on===undefined)on=b.hidden;if(on){const s=$('bldCh').querySelector('span');if(s)s.textContent=chCost()+' MADERA'}if(on&&INF.place)infCancel();b.hidden=!on;if(!on){CHS.cur=null;INV.sel=null}
+  $('bldL').innerHTML=BARS.filter(b=>!b.sk||jvOn(b.sk)).map(b=>{const k=BARS.indexOf(b),c=barCost(b),mat=[c.w?c.w+' MADERA':'',c.m?c.m+' METAL':''].filter(Boolean).join(' · ');return `<button class="bldI${b.sk?' jv':''}" data-k="${k}"><b>${b.name}</b><span>${mat} · ${b.corner?'esquina':b.w+' m'}${c.r?' · refuerzo +'+c.r:''}</span><small>${b.desc}</small></button>`}).join('')+(jvOn('cd')?`<button class="bldI jv" data-k="wb"><b>MESA DE TRABAJO</b><span>${WB_COST.wood} MADERA · ${WB_COST.metal} METAL</span><small>Para fabricar la LLAVE INGLESA y el SOPLETE. La puede usar cualquiera.</small></button>`:'');
+  $('bldL').querySelectorAll('.bldI').forEach(e=>e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(e.dataset.k==='wb')wbStartPlace();else infStartPlace(BARS[+e.dataset.k])}))}
+function invOpen(on){if(!INF.on||state!=='play')return;invBagSize();const b=$('bag');if(on===undefined)on=b.hidden;if(on){const s=$('bldCh').querySelector('span');if(s)s.textContent=chCost()+' MADERA'}if(on&&INF.place)infCancel();b.hidden=!on;if(!on){CHS.cur=null;INV.sel=null}
   if(on){INF.ui=true;if(document.pointerLockElement)document.exitPointerLock();invDraw()}else INF.ui=false}
 // madera en la mano (provisional hasta la animación del usuario): tres tablas abajo a la derecha
 // madera / metal en la mano (proyectos de Prisma TablasDeMadera y TrozosDeMetal): sacar 0–0,75 s y quieto; las piezas se van del 1 al 5 al gastarlas
@@ -6474,6 +6536,130 @@ function lbAptVis(){const A=LB.apt;if(!A)return;const p=LB.p,c=LB.cam,dx=LBW-p.x
   A.visible=p.x>LBW-0.7||f>0.25||(EMO.on&&EMO.ctx==='lobby')}
 function lbNpcNear(){if(!LB.npcs||LB.p.x<LBA_X0-0.25)return null;let best=null,bd=1.55;for(const id in LB.npcs){const n=LB.npcs[id],d=Math.hypot(LB.p.x-n.x,LB.p.z-n.z);if(d<bd){bd=d;best=id}}return best}
 function lbNpcOpen(id){if(LB.talk||!LB.npcs||!LB.npcs[id])return;LB.talk={mode:'main',npc:id,t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos()}
+/* ---------- v46: árbol de Jvyn (taller, metal, búnker) y de Mewtty (comodidad), herramientas ---------- */
+const jvOn=id=>pick==='tsd'&&skOn(id),mwOn=id=>pick==='mewtty'&&skOn(id);
+// AHORRO DE MATERIAL: cada pieza suma 0,15; al juntar 1 la pieza sale gratis (más o menos 1 de cada 7)
+const JV={sv:{wood:0,metal:0}};
+function jvSave(id){if(!jvOn('c'))return false;JV.sv[id]=(JV.sv[id]||0)+0.15;if(JV.sv[id]>=1){JV.sv[id]-=1;return true}return false}
+function jvFree(){msg('AHORRO DE MATERIAL: esta pieza te salió gratis.',1.4)}
+// GESTIÓN DE RECURSOS: una fila más en la mochila (16 espacios)
+function invBagSize(){const n=jvOn('cdcc')?16:12;if(INV.bag.length<n){while(INV.bag.length<n)INV.bag.push(null)}else if(INV.bag.length>n&&INV.bag.slice(n).every(x=>!x))INV.bag.length=n}
+const isDoorDef=d=>d.id==='puerta'||d.id==='bunker';
+/* --- esquinas: dos medios paneles en L que se juntan en el centro de la celda (brazos hacia -x y +z antes de girar) --- */
+function cornerBoxes(cx,cz,ry){const t=0.08,A=[[-0.5,t],[-t,t]],B=[[-t,t],[-t,0.5]],c=Math.round(Math.cos(ry)),s=Math.round(Math.sin(ry));
+  const rot=([x0,x1],[z0,z1])=>{const P=[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].map(([x,z])=>[cx+x*c+z*s,cz-x*s+z*c]);const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);return {x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}};
+  return [rot(A[0],A[1]),rot(B[0],B[1])]}
+const CRN={r:0};
+function cornerPose(def){const fw=camFwd();fw.y=0;fw.normalize();const px=P.x+fw.x*1.3,pz=P.z+fw.z*1.3,tx=Math.round(px),tz=Math.round(pz),t0=gi(tx,tz);
+  const ok=tx>0&&tz>0&&tx<N-1&&tz<N-1&&grid[t0]===0&&!fb[t0]&&!stair[t0]&&!INF.bars.some(b=>b.f===curF&&b.tiles.includes(t0))&&!(Math.round(P.x)===tx&&Math.round(P.z)===tz)&&!(INF.clark&&E.f===curF&&tileOf(E.x)===tx&&tileOf(E.z)===tz);
+  return {tiles:[t0],cx:tx,cz:tz,ry:CRN.r*Math.PI/2,along:'x',ok,W:1,sx:1,gs:1,corner:1}}
+/* --- MESA DE TRABAJO (TALLER de Jvyn): la usa cualquiera para fabricar herramientas --- */
+const WB_COST={wood:6,metal:2};
+function wbModel(){const g=new THREE.Group(),w=barMat(),m=new THREE.MeshStandardMaterial({map:metalTex,metalness:0.5,roughness:0.5,emissive:new THREE.Color(0xffffff),emissiveMap:metalTex,emissiveIntensity:0.25}),r=new THREE.MeshStandardMaterial({color:0x8a2a20,roughness:0.6,emissive:new THREE.Color(0x3a0d08),emissiveIntensity:0.6});
+  const bx=(a,b,c,x,y,z,mat)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat);me.position.set(x,y,z);g.add(me);return me};
+  bx(1.2,0.07,0.62,0,0.86,0,w);for(const x of [-0.54,0.54])for(const z of [-0.25,0.25])bx(0.07,0.83,0.07,x,0.415,z,w);
+  bx(1.1,0.04,0.52,0,0.25,0,w);bx(1.2,0.55,0.03,0,1.17,-0.3,w);
+  bx(0.14,0.08,0.12,0.42,0.94,0.22,m);bx(0.05,0.05,0.2,0.42,0.94,0.34,m);
+  bx(0.03,0.18,0.012,-0.32,1.17,-0.28,m);bx(0.075,0.035,0.014,-0.32,1.27,-0.28,m);bx(0.025,0.22,0.012,-0.12,1.16,-0.28,w);bx(0.1,0.04,0.02,-0.12,1.27,-0.28,m);
+  bx(0.34,0.14,0.18,-0.25,0.34,0,r);bx(0.2,0.02,0.02,-0.25,0.43,0,m);return g}
+function wbStartPlace(){if(INF.wood<WB_COST.wood||INF.metal<WB_COST.metal){msg('La MESA DE TRABAJO necesita '+WB_COST.wood+' de MADERA y '+WB_COST.metal+' de METAL.',2.2);return}
+  invOpen(false);if(CB.st!=='off')cbPut();if(INF.place)infCancel();
+  const gm=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.4,depthWrite:false,toneMapped:false}),g=wbModel();g.traverse(o=>{if(o.isMesh)o.material=gm});infRoot.add(g);
+  INF.place={chest:true,bench:true,g,gm,ry:snap8(P.yaw),W:'w'};infPlaceTick();$('bPlace').hidden=false;$('bCancel').hidden=false;msg('Elige dónde va la mesa (↻ para girarla) y pulsa COLOCAR.',2.5)}
+function wbAdd(id,x,y,z,r,f){const g=wbModel();g.position.set(x,y,z);g.rotation.y=r;infMats(g);infRoot.add(g);g.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(g),box={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,y1:bb.max.y};FLD[f].obs.push(box);const w={id,g,f,box};(INF.wbs=INF.wbs||[]).push(w);return w}
+function wbBuild(){const pl=INF.place;const q=chSpot();if(!q.ok){msg('No hay espacio ahí.',1.6);return}
+  if(INF.wood<WB_COST.wood||INF.metal<WB_COST.metal){msg('Te falta material para la mesa.',1.8);infCancel();return}
+  const x=q.x,z=q.z,ry=pl.ry;infCancel();let fr=0;
+  for(const [k,n] of [['wood',WB_COST.wood],['metal',WB_COST.metal]])for(let i=0;i<n;i++){if(jvSave(k))fr++;else invDrop(k)}
+  const w=wbAdd(netId('w'),x,P.y,z,ry,curF);ix({k:'wbb',id:w.id,x:+x.toFixed(3),y:+P.y.toFixed(3),z:+z.toFixed(3),r:+ry.toFixed(4),f:curF});sfxHammer();
+  msg('Mesa de trabajo construida. Cualquiera puede usarla (E) para fabricar herramientas.'+(fr?' Ahorraste '+fr+' de material.':''),3);invOpen(false)}
+const WB_REC=[{id:'wrench',n:'LLAVE INGLESA',metal:2,d:'Repara cualquier barricada (mantén E mirándola).'},{id:'torch',n:'SOPLETE',metal:4,d:'Solo repara barricadas de metal, pero mucho más rápido.'}];
+function wbOpen(){const P_=$('wbP');P_.hidden=false;INF.ui=true;if(document.pointerLockElement)document.exitPointerLock();wbDraw()}
+function wbClose(){$('wbP').hidden=true;INF.ui=!$('bag').hidden}
+function wbDraw(){const L=$('wbL');L.innerHTML='';$('wbM').textContent='Tienes '+INF.metal+' de METAL.';
+  for(const r of WB_REC){const b=document.createElement('button');b.className='wbI';b.innerHTML='<b></b><span></span><small></small>';b.querySelector('b').textContent=ITEMS[r.id].ic+' '+r.n;b.querySelector('span').textContent=r.metal+' METAL';b.querySelector('small').textContent=r.d;b.disabled=INF.metal<r.metal;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wbCraft(r)});L.appendChild(b)}}
+function wbCraft(r){if(INF.metal<r.metal){msg('Te falta METAL.',1.5);return}if(!INV.hot.includes(null)&&!INV.bag.includes(null)){msg('No tienes espacio en la mochila.',1.6);return}
+  for(let i=0;i<r.metal;i++)invDrop('metal');invAdd(r.id);sfxHammer();msg('Fabricaste: '+r.n+'.',1.8);wbDraw();infHud()}
+/* --- herramientas: LLAVE INGLESA (repara todo) y SOPLETE (solo metal, mucho más rápido) --- */
+const TLK=id=>id==='wrench'||id==='torch';
+const TL={t:0,k:null,tgt:null,btn:false,acc:0,work:false,wt:0,vm:{},mats:null,sp:[],hiss:null,pt:null};
+const tlHeld=()=>{const it=INV.eq>=0&&INV.hot[INV.eq];return it&&TLK(it.id)?it.id:null};
+const tlCan=(o,k)=>!!(k&&o&&o.kind==='bar'&&!o.dead&&o.built>=o.parts.length&&o.hp<o.hpMax-0.01&&(k==='wrench'||o.def.mt));
+function tlMats(){if(TL.mats)return TL.mats;const S=(c,e,mt,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:mt,roughness:ro,emissive:new THREE.Color(e),emissiveIntensity:1});
+  return TL.mats={st:S(0xa8adb3,0x2a2c30,0.7,0.35),rd:S(0xb8362a,0x40100c,0.3,0.45),br:S(0xc29a45,0x3a2a10,0.8,0.3),bk:S(0x1d1d20,0x0a0a0c,0.1,0.8)}}
+function tlBuild(k){const g=new THREE.Group(),M=tlMats(),add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,par=g)=>{const me=new THREE.Mesh(geo,mat);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);par.add(me);return me};
+  if(k==='wrench'){add(new THREE.BoxGeometry(0.03,0.2,0.012),M.st,0,0,0);add(new THREE.BoxGeometry(0.036,0.075,0.018),M.bk,0,-0.06,0);
+    add(new THREE.BoxGeometry(0.075,0.04,0.016),M.st,0,0.115,0);add(new THREE.BoxGeometry(0.016,0.055,0.016),M.st,-0.03,0.158,0);add(new THREE.BoxGeometry(0.016,0.042,0.016),M.st,0.03,0.152,0);
+    add(new THREE.CylinderGeometry(0.009,0.009,0.032,10),M.br,0.012,0.09,0,0,0,Math.PI/2)}
+  else{add(new THREE.CylinderGeometry(0.035,0.035,0.15,14),M.rd,0,-0.02,0);add(new THREE.SphereGeometry(0.035,14,8,0,Math.PI*2,0,Math.PI/2),M.rd,0,0.055,0);
+    add(new THREE.CylinderGeometry(0.012,0.014,0.03,10),M.br,0,0.1,0);add(new THREE.CylinderGeometry(0.016,0.016,0.012,10),M.bk,0.02,0.1,0,0,0,Math.PI/2);
+    add(new THREE.CylinderGeometry(0.006,0.008,0.12,8),M.br,0,0.165,0.018,0.3,0,0);
+    // llama: cono azul por dentro, naranjo por fuera y un brillo; crece al soldar
+    const fl=new THREE.Group();fl.position.set(0,0.225,0.036);fl.rotation.x=0.3;g.add(fl);
+    const A=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+    const i=add(new THREE.ConeGeometry(0.007,0.045,8),A(0x6fb7ff),0,0.022,0,0,0,0,fl),o=add(new THREE.ConeGeometry(0.014,0.085,8),A(0xff9a3c),0,0.04,0,0,0,0,fl);o.material.opacity=0.55;
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffa04a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));gl.scale.setScalar(0.1);gl.position.y=0.03;fl.add(gl);
+    g.userData.fx=fl;g.userData.fp=[i,o,gl]}
+  g.traverse(o=>{o.frustumCulled=false});return g}
+// llama: chica (piloto) sin soldar, grande y temblando al soldar
+function tlFlame(g,work,t){const fl=g.userData.fx;if(!fl)return;fl.visible=true;const k=work?1.6+Math.sin(t*61)*0.18+Math.random()*0.2:0.55+Math.sin(t*23)*0.05;fl.scale.set(work?1.15:0.8,k,work?1.15:0.8);g.userData.fp[2].scale.setScalar(work?0.16+Math.random()*0.05:0.07)}
+function tlVM(k){if(TL.vm[k])return TL.vm[k];const g=tlBuild(k);g.matrixAutoUpdate=false;g.visible=false;scene.add(g);return TL.vm[k]=g}
+// chispas del soplete (y unas pocas al apretar con la llave)
+function tlSpark(p,n,col){for(let i=0;i<n;i++){let s=TL.sp.find(q=>q.t<=0);if(!s){if(TL.sp.length>=26)break;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb050,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));m.scale.setScalar(0.045);scene.add(m);s={m,v:new THREE.Vector3(),t:0};TL.sp.push(s)}
+  s.m.material.color.set(col||0xffb050);s.m.position.copy(p);s.v.set((Math.random()-0.5)*2.4,0.6+Math.random()*1.8,(Math.random()-0.5)*2.4);s.t=0.25+Math.random()*0.35;s.m.visible=true}}
+function tlSparks(dt){for(const s of TL.sp){if(s.t<=0)continue;s.t-=dt;s.v.y-=9*dt;s.m.position.addScaledVector(s.v,dt);s.m.scale.setScalar(0.03+Math.max(0,s.t)*0.06);if(s.t<=0)s.m.visible=false}}
+function tlHiss(on){if(!AC)return;if(on&&!TL.hiss){const n=AC.createBufferSource();n.buffer=noiseBuf(1.2);n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=0.6;const g=AC.createGain();g.gain.value=0.0001;g.gain.setTargetAtTime(0.06,AC.currentTime,0.05);n.connect(bp);bp.connect(g);g.connect(master);n.start();TL.hiss={n,g}}
+  else if(!on&&TL.hiss){const h=TL.hiss;TL.hiss=null;h.g.gain.setTargetAtTime(0.0001,AC.currentTime,0.05);setTimeout(()=>{try{h.n.stop()}catch(e){}},300)}}
+function sfxWrench(){if(!AC)return;const t=AC.currentTime;for(const [d,f] of [[0,1900],[0.06,1250]]){const o=AC.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f,t+d);o.frequency.exponentialRampToValueAtTime(f*0.6,t+d+0.08);env(o,t+d,0.05,0.12);o.start(t+d);o.stop(t+d+0.14)}}
+// punto de la barricada donde trabajas (para las chispas)
+function tlPoint(o){const eye=new THREE.Vector3();camera.getWorldPosition(eye);infRay.set(eye,camFwd());infRay.far=4;const h=infRay.intersectObject(o.g,true).find(q=>!q.object.userData.ghost);return h?h.point:new THREE.Vector3(o.cx,o.y0+1,o.cz)}
+function tlTick(dt){const k=tlHeld();TL.t=k?(TL.k===k?TL.t+dt:0):0;TL.k=k;
+  const hold=!!(keys.KeyE||TL.btn),o=TL.tgt,ok=k&&o&&hold&&INF.fc&&INF.fc.o===o&&tlCan(o,k)&&state==='play'&&!INF.ui;
+  if(ok){if(!TL.work){TL.acc=0;TL.pt=tlPoint(o)}TL.work=true;TL.wt+=dt;TL.acc+=dt;const per=k==='torch'?0.35:1.4;P.noise=Math.max(P.noise||0,k==='torch'?0.3:0.45);
+    if(k==='torch'&&Math.random()<dt*30)tlSpark(TL.pt,2);
+    while(TL.acc>=per){TL.acc-=per;o.hp=Math.min(o.hpMax,o.hp+1);ix({k:'rp',id:o.id,hp:+o.hp.toFixed(2)});if(k==='wrench'){sfxWrench();tlSpark(TL.pt,3,0xfff0c0)}
+      if(o.hp>=o.hpMax-0.01){msg(o.def.name+' reparada.',1.6);TL.tgt=null;break}}}
+  else{TL.work=false;if(!hold||!k)TL.tgt=null}
+  tlHiss(TL.work&&k==='torch');tlSparks(dt);
+  // en 1ª persona la herramienta va abajo a la derecha de la cámara (en 3ª la lleva el personaje)
+  for(const id of ['wrench','torch']){const g=TL.vm[id];if(g&&(id!==k||view3||state!=='play'))g.visible=false}
+  if(!k||view3||state!=='play'||P.alive===false)return;const g=tlVM(k),up=Math.min(1,TL.t/0.3),e=1-Math.pow(1-up,3),w=TL.work?1:0,t=TL.wt;
+  const m=new THREE.Matrix4().copy(camera.matrixWorld),bob=Math.sin(performance.now()/1000*7)*0.004*(P.wasRun?3:1);
+  if(k==='wrench'){m.multiply(new THREE.Matrix4().makeTranslation(0.2,-0.24-(1-e)*0.25+bob,-0.42+w*Math.max(0,Math.sin(t*4.5))*0.04)).multiply(new THREE.Matrix4().makeRotationX(-1.05)).multiply(new THREE.Matrix4().makeRotationZ(0.35+w*Math.sin(t*4.5)*0.55))}
+  else{const j=w?(Math.random()-0.5)*0.004:0;m.multiply(new THREE.Matrix4().makeTranslation(0.19+j,-0.25-(1-e)*0.25+bob+j,-0.4-w*0.05)).multiply(new THREE.Matrix4().makeRotationX(-1.15)).multiply(new THREE.Matrix4().makeRotationZ(0.25))}
+  g.matrix.copy(m);g.matrixWorldNeedsUpdate=true;g.visible=true;tlFlame(g,TL.work,performance.now()/1000)}
+function tlReset(){TL.tgt=null;TL.work=false;TL.btn=false;tlHiss(false);try{$('wbP').hidden=true}catch(e){}for(const g of Object.values(TL.vm))g.visible=false}
+/* --- Mewtty: SIGILO EXTREMO (K), ZANCADA (X) y RESISTENCIA ATLÉTICA (Y), con anillo de recarga en cada botón --- */
+const MW={sx:0,sxCd:0,zn:2,znT:0,dash:0,dx:0,dz:0,ra:0,raCd:0},MW_SX=10,MW_SXCD=35,MW_ZN=2,MW_ZNT=4,MW_RA=20,MW_RACD=45;
+function mwReset(){Object.assign(MW,{sx:0,sxCd:0,zn:MW_ZN,znT:0,dash:0,ra:0,raCd:0})}
+const mwNight=()=>(INF.on&&INF.ph!=='col')||APG.on;
+function mwBeep(f1,f2,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+0.25);env(o,t,v||0.05,0.3);o.start(t);o.stop(t+0.32)}
+function mwSx(){if(state!=='play'||!mwOn('ccc')||P.alive===false)return;if(MW.sx>0){MW.sx=0;MW.sxCd=MW_SXCD;mwBeep(500,300);return}
+  if(MW.sxCd>0){msg('SIGILO EXTREMO se está recargando.',1.4);return}if(!(fel()&&NV.on)){msg('Primero activa el Sigilo Felino.',1.6);return}
+  MW.sx=MW_SX;mwBeep(320,180,0.06);msg(mwNight()?'Aguantas la respiración: Clark tiene que acercarse mucho para verte.':'Aguantas la respiración (funciona de noche).',2)}
+function mwDash(){if(state!=='play'||!mwOn('cd')||P.alive===false||EMO.on||LV.cin||PW.cin||DR.cin)return;if(MW.zn<1){msg('La ZANCADA se está recargando.',1.2);return}if(MW.dash>0||!P.gr)return;
+  MW.zn--;if(MW.znT<=0)MW.znT=MW_ZNT;MW.dash=0.24;MW.dx=-Math.sin(P.yaw);MW.dz=-Math.cos(P.yaw);P.vy=3.3;P.gr=false;P.y+=0.02;P.noise=Math.max(P.noise||0,0.45);sfxSlide()}
+function mwRa(){if(state!=='play'||!mwOn('cdc')||P.alive===false)return;if(MW.ra>0)return;if(MW.raCd>0){msg('RESISTENCIA ATLÉTICA se está recargando.',1.4);return}MW.ra=MW_RA;mwBeep(400,700,0.05);msg('Resistencia atlética: recuperas aliento incluso corriendo.',2)}
+// el aliento con RESISTENCIA ATLÉTICA: sube lento corriendo y rápido quieto
+function mwStam(run,len){const b=skOn('b')?0.85:1,bb=skOn('bb')?1.15:1;if(MW.ra>0)return run?0.035:0.12*bb*(len>0?1.3:2.4);return run?-0.1/1.2*b:0.12*bb}
+function mwMove(dt){if(MW.dash<=0)return;MW.dash-=dt;const v=8.6*dt,mx=MW.dx*v,mz=MW.dz*v;if(!pBlk(P.x+mx,P.z,0.2,false))P.x+=mx;else MW.dash=0;if(!pBlk(P.x,P.z+mz,0.2,false))P.z+=mz;else MW.dash=0}
+function mwRing(id,show,p,cls,cnt){const b=$(id);if(!b)return;if(b.hidden===show)b.hidden=!show;if(!show)return;const v=Math.max(0,Math.min(1,p)).toFixed(3);if(b.dataset.p!==v){b.dataset.p=v;b.style.setProperty('--p',v)}
+  for(const c of ['act','cd'])b.classList.toggle(c,cls===c);if(cnt!=null){const i=b.querySelector('.cnt');if(i&&i.textContent!==String(cnt))i.textContent=cnt}}
+function mwTick(dt){const pl=state==='play'&&P.alive!==false;
+  if(MW.sx>0){MW.sx-=dt;if(!(fel()&&NV.on)||!pl)MW.sx=0;if(MW.sx<=0){MW.sx=0;MW.sxCd=MW_SXCD;mwBeep(500,300)}}else if(MW.sxCd>0)MW.sxCd=Math.max(0,MW.sxCd-dt);
+  if(MW.zn<MW_ZN){MW.znT-=dt;if(MW.znT<=0){MW.zn++;MW.znT=MW.zn<MW_ZN?MW_ZNT:0}}
+  if(MW.ra>0){MW.ra-=dt;if(MW.ra<=0){MW.ra=0;MW.raCd=MW_RACD}}else if(MW.raCd>0)MW.raCd=Math.max(0,MW.raCd-dt);
+  const fx=$('sxFx');if(fx){const on=MW.sx>0&&pl;if(fx.hidden===on)fx.hidden=!on}
+  mwRing('bSx',pl&&mwOn('ccc')&&fel(),MW.sx>0?MW.sx/MW_SX:MW.sxCd>0?1-MW.sxCd/MW_SXCD:1,MW.sx>0?'act':MW.sxCd>0||!NV.on?'cd':'');
+  mwRing('bZn',pl&&mwOn('cd'),MW.zn>=MW_ZN?1:1-MW.znT/MW_ZNT,MW.zn<1?'cd':'',MW.zn);
+  mwRing('bRa',pl&&mwOn('cdc'),MW.ra>0?MW.ra/MW_RA:MW.raCd>0?1-MW.raCd/MW_RACD:1,MW.ra>0?'act':MW.raCd>0?'cd':'')}
+setTimeout(()=>{tap('bSx',mwSx);tap('bZn',mwDash);tap('bRa',mwRa);
+  $('wbX').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wbClose()});
+  ['pointerdown','touchstart','mousedown','wheel'].forEach(ev=>$('wbP').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  const ib=$('infBtn');ib.addEventListener('pointerdown',()=>{TL.btn=true});for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{TL.btn=false})},0);
+
 /* ---------- Sala de partidas (v26) ----------
    Por la abertura de la pared izquierda se pasa a una sala pequeña con 2 cuartos. Al llegar a la entrada de un cuarto
    te lleva adentro, la cámara lo muestra desde fuera y aparece el panel para crear la partida (modo y 1 a 4 jugadores).
@@ -6860,7 +7046,7 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
     if(whT>0){whT-=dt;if(whT<=0)$('bWh').classList.remove('cd')}
     if(E.state==='caught')updateCaught(dt);
     else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0}else if(INF.on&&!INF.clark){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;RED.o=0;if(droneGain)droneGain.gain.value=0}else{updateEntity(dt);holder.visible=true}if(state==='play'&&!TEST)updateWorld(dt)}
-    if(!TEST)apgTick(dt);nvTick(dt);hudBars();
+    if(!TEST)apgTick(dt);nvTick(dt);mwTick(dt);hudBars();
     if(!INF.on)tpTick(dt);
     netTick(dt);
     adapt(dt);
