@@ -4424,7 +4424,10 @@ function updatePlayer(dt){
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
   if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;
   if(touchMove){const l=Math.hypot(touchMove.dx,touchMove.dy);if(l>10){s=touchMove.dx/l;f=-touchMove.dy/l;sprintT=l>70}}
-  if(EMO.on){f=0;s=0;sprintT=false}
+  // v44: con el emote te mueves muy despacio (según la cámara libre) y el personaje gira hacia donde vas, sin cortar el baile
+  if(EMO.on){const l=Math.hypot(f,s);if(l>0.05){const cyw=CAM.free?CAM.yaw:P.yaw,a=Math.sin(cyw),b=Math.cos(cyw),fn=f/l,sn=s/l,dx=-a*fn+b*sn,dz=-b*fn-a*sn,v=EMO_SP*Math.min(1,l)*dt;
+      if(!pBlk(P.x+dx*v,P.z,0.2,false))P.x+=dx*v;if(!pBlk(P.x,P.z+dz*v,0.2,false))P.z+=dz*v;P.yaw=lerpAng(P.yaw,Math.atan2(-dx,-dz),Math.min(1,dt*7))}
+    f=0;s=0;sprintT=false}
   const len=Math.hypot(f,s);
   // agacharse (C o Ctrl, o botón en móvil). Si no cabes de pie, sigues agachado.
   const wantC=!EMO.on&&(keys.KeyC||keys.ControlLeft||keys.ControlRight||P.crouchT);
@@ -4468,7 +4471,7 @@ function updatePlayer(dt){
    const pf=nF>1&&P.y>FH*0.5?1:0;if(pf!==curF)setCur(pf)}
   // balanceo de cabeza ligado a los pasos: baja en cada pisada, se mece de lado cada dos pasos
   const stepLen=P.crouch?0.55:run?1.45:0.9,prevStep=Math.floor(P.bob/Math.PI);
-  if(!sliding)P.bob+=Math.PI*moved/stepLen;
+  if(!sliding&&!EMO.on)P.bob+=Math.PI*moved/stepLen;
   if(Math.floor(P.bob/Math.PI)!==prevStep){sfxStep(SG?(P.crouch?0.03:0.06):(P.crouch?0.06:run?0.26:0.14));if(len>0&&!sliding)anxStep()}
   P.ba+=((len>0&&!sliding?(run?1:P.crouch?0.35:0.55):0)-P.ba)*Math.min(1,dt*5);
   const vy=-Math.abs(Math.cos(P.bob))*0.022*P.ba+0.011*P.ba,sx=Math.sin(P.bob)*0.011*P.ba,roll=Math.sin(P.bob)*0.004*P.ba;
@@ -6395,7 +6398,14 @@ function lbScrJoin(k){const r=(LB.scrRows||[])[k];if(!r)return;const say=t=>{LB.
 /* --- movimiento: WASD o flechas (← → giran la cámara), Shift corre, E o Enter interactúa; en el celular joystick a la izquierda y arrastrar a la derecha para mirar --- */
 function lbMove(dt){const p=LB.p,c=LB.cam;let f=0,s=0,run=keys.ShiftLeft||keys.ShiftRight;
   if(LB.cub){const ch=AV.cur;LB.sp=0;if(ch){AV.g.visible=true;ch.root.visible=true;ch.root.scale.set(1,1,1);ch.root.rotation.z=0;AV.g.position.set(p.x,0,p.z);AV.g.rotation.y=p.yaw;animateAvatar(0,dt,0,false,0,false);headLook(ch,0,0)}return}
-  if(EMO.on&&EMO.ctx==='lobby'){const ch=AV.cur;LB.sp=0;if(ch&&EMO.D[EMO.on]){AV.g.visible=true;ch.root.visible=true;AV.g.position.set(p.x,0,p.z);AV.g.rotation.y=EMO.yaw;animateAvatar(0,dt,0,false,0,false);emApply(ch,emSample(EMO.D[EMO.on],emPhase(),EMO.S))}return}
+  if(EMO.on&&EMO.ctx==='lobby'){const ch=AV.cur;LB.sp=0;
+    if(lbInputOK()){f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+      if(LB.joy){const j=LB.joy,m=Math.min(1,Math.hypot(j.dx,j.dy)/55);if(m>0.12){const a=Math.atan2(j.dx,-j.dy);f+=Math.cos(a)*m;s+=Math.sin(a)*m}}
+      const m=Math.min(1,Math.hypot(f,s));if(m>0.05){const fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),rx=Math.cos(c.yaw),rz=-Math.sin(c.yaw),vx=fx*f+rx*s,vz=fz*f+rz*s,l=Math.hypot(vx,vz)||1,dx=vx/l,dz=vz/l,v=EMO_SP*m*dt;
+        const nx=p.x+dx*v,nz=p.z+dz*v;if(lbWalk(nx,nz)){p.x=nx;p.z=nz}else if(lbWalk(nx,p.z))p.x=nx;else if(lbWalk(p.x,nz))p.z=nz;
+        EMO.yaw=lerpAng(EMO.yaw,Math.atan2(-dx,-dz),Math.min(1,dt*7))}}
+    p.yaw=EMO.yaw;
+    if(ch&&EMO.D[EMO.on]){AV.g.visible=true;ch.root.visible=true;AV.g.position.set(p.x,0,p.z);AV.g.rotation.y=EMO.yaw;animateAvatar(0,dt,0,false,0,false);emApply(ch,emSample(EMO.D[EMO.on],emPhase(),EMO.S))}return}
   if(lbInputOK()){f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
     c.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;
     if(LB.joy){const j=LB.joy,m=Math.min(1,Math.hypot(j.dx,j.dy)/55);if(m>0.12){const a=Math.atan2(j.dx,-j.dy);f+=Math.cos(a)*m;s+=Math.sin(a)*m;if(m>0.9)run=true}}}
@@ -6507,6 +6517,7 @@ function menuLook(on){if(on===MLOOK.on)return;let M=null;
    giro de cada parte respecto al cuerpo + desplazamiento de su articulación, normalizado por la altura, así sirve en todos los personajes.
    Se repite hasta volver a apretar el botón de emote. Los demás jugadores lo ven y oyen la música según la distancia. */
 const EMO_V='43a';
+const EMO_SP=0.35; // m/s al moverte con el emote puesto (caminar normal = 1,9)
 const EMOTES=[{id:1,aid:'findcash',nm:'FIND CASH',ic:'💸',data:'assets/emotes/findcash.json?v='+EMO_V,snd:'assets/emotes/findcash.mp3?v='+EMO_V,vol:0.42}];
 const EMO={on:0,ctx:null,t0:0,st:0,wheel:false,prev3:false,yaw:0,D:{},Dp:{},buf:{},bufP:{},src:null,g:null,rs:{},off:0,offOn:false,S:new Float32Array(50)};
 const emDef=id=>EMOTES.find(e=>e.id===id);
