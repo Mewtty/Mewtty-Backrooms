@@ -397,17 +397,6 @@ body.mobile #cls .cli{min-height:36px;font-size:17px}body.mobile #cls .clcard p{
 #fin .fst>div{background:rgba(255,255,255,.05);outline:1px solid rgba(236,236,236,.22);padding:7px 6px;display:grid;gap:3px}
 #fin .fst>div[hidden]{display:none}#fin .fst small{font-size:15px;letter-spacing:.08em;color:#9d9d9d}#fin .fst b{font-weight:400;font-size:28px;color:#f2f2f2}
 #finMsg{margin:0;min-height:20px;color:var(--y);font-size:18px}
-#rankS{position:fixed;inset:0;z-index:32;background:rgba(6,6,8,.9);display:grid;place-items:center;padding:12px;font-family:VT323,monospace;color:var(--ink)}
-#rankS[hidden]{display:none}
-#rankS .rkw{width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
-#rankS .rkh{display:flex;align-items:center;gap:10px}#rankS .rkh h2{flex:1;margin:0;font:400 30px VT323,monospace;letter-spacing:.18em;color:var(--y)}
-#rankS .ab2{font:20px/1 VT323,monospace;min-height:40px;padding:4px 14px;letter-spacing:.08em;background:rgba(18,18,20,.62);color:var(--ink);outline:1px solid rgba(236,236,236,.45)}
-#rankS .rks{margin:0;font-size:18px;letter-spacing:.12em;color:#a8a8a8}
-#rkList{overflow:auto;display:grid;gap:4px;min-height:0}
-#rkList .rki{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:5px 10px;background:rgba(255,255,255,.05);outline:1px solid rgba(236,236,236,.18);font-size:20px}
-#rkList .rki.me{outline:2px solid var(--y)}#rkList .rki b{font-weight:400;color:var(--y);font-size:22px}#rkList .rki .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rkList .rki small{color:#a0a0a0;font-size:16px}#rkList .rki .rt{font-size:22px}#rkList .rk1 b{color:#ffd65a}#rkList .rk2 b{color:#d8d8e0}#rkList .rk3 b{color:#d99a5b}
-#rkList .empty{padding:14px;text-align:center;color:#a8a8a8;font-size:19px}#rkMe{margin:0;color:var(--y);font-size:18px;min-height:20px}
 
 #hubTitle{position:absolute;right:16px;top:12px;font-size:24px;letter-spacing:.12em;color:var(--y);opacity:.85;pointer-events:none}
 .hcol{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:12px;width:min(28vw,250px)}
@@ -741,7 +730,6 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div class="hcol" id="hubR">
     <button class="hbtn" id="hubCust"><img class="ic" data-ic="shirt" alt="">PERSONALIZACIÓN</button>
     <button class="hbtn" id="hubClass"><img class="ic" data-ic="skills" alt="">CLASES</button>
-    <button class="hbtn" id="hubRank"><span class="ic">🏆</span>RANKING</button>
   </div>
   <div id="hubToast"></div>
   <button id="hubPlay">JUGAR</button>
@@ -917,12 +905,6 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   </div>
   <div class="row"><button id="finMenu">VOLVER AL MENÚ</button><button class="ghost" id="finPub">PUBLICAR EN EL RANKING</button></div>
   <p id="finMsg"></p>
-</div></div>
-<div id="rankS" hidden><div class="rkw">
-  <div class="rkh"><button class="ab2" id="rkBack">◀ VOLVER</button><h2>RANKING</h2><button class="ab2" id="rkRef" aria-label="Actualizar">↻</button></div>
-  <p class="rks">MÁS TIEMPO SOBREVIVIDO</p>
-  <div id="rkList"></div>
-  <p id="rkMe"></p>
 </div></div>
 <script type="application/octet-stream" id="clarkData">url:assets/clark_s.glb?v=4d1fa8edbb</script>
 <div id="fpsTag" hidden style="position:fixed;left:6px;top:4px;z-index:60;font:14px VT323,monospace;color:#d8ffb0;background:rgba(0,0,0,.45);padding:1px 6px;pointer-events:none">-- FPS</div>
@@ -3106,24 +3088,9 @@ async function finPublish(){if(FIN.pub||FIN.busy)return;const m=t=>$('finMsg').t
   catch(e){b.disabled=false;m(/permission/i.test(e.code||e.message||'')?'Firebase no dejó guardarlo: faltan las reglas nuevas del ranking.':'No se pudo publicar ('+(e.code||e.message)+').')}
   finally{FIN.busy=false}}
 $('finPub').onclick=finPublish;$('finMenu').onclick=()=>{$('finMenu').blur();goHub()};
-// pantalla de ranking en el menú: los 50 mejores tiempos (uno por jugador)
-async function rankLoad(){const L=$('rkList'),me=$('rkMe');L.innerHTML='<div class="empty">Cargando…</div>';me.textContent='';
-  if(!NET.F){L.innerHTML='<div class="empty">Sin conexión con el servidor.</div>';return}
-  let rows=[];
-  try{rows=await rankFetch()}
-  catch(e){L.innerHTML='<div class="empty">'+(/permission/i.test(e.code||e.message||'')?(NET.user?'Faltan las reglas nuevas del ranking en Firebase.':'Entra con tu cuenta de Google para ver el ranking.'):'No se pudo cargar el ranking.')+'</div>';return}
-  if($('rankS').hidden)return;L.innerHTML='';
-  if(!rows.length){L.innerHTML='<div class="empty">Todavía nadie publicó un tiempo. Al terminar una partida toca PUBLICAR EN EL RANKING.</div>';return}
-  rows.forEach((r,k)=>{const d=document.createElement('div');d.className='rki'+(k<3?' rk'+(k+1):'')+(NET.user&&r.id===NET.user.id?' me':'');
-    d.innerHTML='<b>'+(k+1)+'</b><span class="rn"></span><small>'+r.nt+(r.nt===1?' noche':' noches')+'</small><span class="rt">'+fmt(r.t)+'</span>';
-    d.querySelector('.rn').textContent=r.n+(CHAR_NAME[r.ch]?' · '+CHAR_NAME[r.ch]:'');L.appendChild(d)});
-  if(NET.user){const k=rows.findIndex(r=>r.id===NET.user.id);me.textContent=k>=0?'Tu puesto: '+(k+1)+' de '+rows.length+'.':'Aún no tienes un tiempo publicado.'}}
+// ranking: los 50 mejores tiempos (uno por jugador), para la pantalla de la sala
 async function rankFetch(){const F=NET.F;const sn=await F.get(F.query(F.ref(F.db,'rank'),F.orderByChild('t'),F.limitToLast(50)));const v=sn.val()||{};
   return Object.entries(v).map(([id,r])=>({id,n:String(r.n||'Jugador'),t:+r.t||0,nt:+r.nt||0,ch:r.ch})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t)}
-function openRank(){$('hub').hidden=true;$('rankS').hidden=false;rankLoad()}
-function closeRank(){$('rankS').hidden=true;if(HUB.on)$('hub').hidden=false}
-$('hubRank').onclick=openRank;$('rkBack').onclick=closeRank;$('rkRef').onclick=rankLoad;
-addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('rankS').hidden){e.preventDefault();e.stopPropagation();closeRank()}},true);
 // pantalla de carga de 10 s antes de jugar (pedido de Mewtty), con porcentaje
 const LOAD_TXT=['Entrando al Nivel Amarillo…','Encendiendo los fluorescentes…','Electrificando las palancas…','Despertando a Clark…','Cuidado con los pasos…'];
 let loadingOn=false;
@@ -3349,9 +3316,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 51';
+const GAME_VER='16-DIC · 52';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=50;
+const GAME_VN=52;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
