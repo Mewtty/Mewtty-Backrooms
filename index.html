@@ -452,6 +452,14 @@ body.mobile #lbAct{left:auto;right:18px;bottom:24px;transform:none;font-size:22p
 #lbTalkOpt button:hover,#lbTalkOpt button:focus-visible{background:rgba(255,255,255,.16);border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.32)}
 #lbTalkOpt button:focus-visible::after{content:'◂';opacity:.85}
 #lbTalkCoin[hidden]{display:none}
+.skgo img{width:18px;height:18px;vertical-align:-3px}.skgo.skrv{background:transparent;border:1px solid rgba(255,255,255,.45);color:#f0f0f0}.skgo.skrv.arm{background:#7a1414;border-color:#ff6b6b;color:#fff}
+/* v53: /Mewtty5 */
+#m5{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;width:min(92vw,320px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#m5[hidden]{display:none}#m5 .mh{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(214,214,214,.16);font-size:20px;letter-spacing:.08em}
+#m5 .mh span{flex:1}#m5 .mb{padding:10px;display:grid;gap:8px;font-size:19px}#m5 .mb .prow{display:flex;gap:6px}#m5 input{flex:1;min-width:0;font:20px VT323,monospace;background:#0e0e10;color:var(--ink);border:1px solid rgba(236,236,236,.35);padding:5px 8px}
+#m5 button.pb{font:19px/1 VT323,monospace;min-height:36px;padding:4px 10px}#m5Msg{min-height:20px;color:var(--y)}
+#m5 select{font:18px VT323,monospace;background:#111;color:var(--ink);border:1px solid rgba(236,236,236,.4);padding:4px}#lbTalkOpt button.lock{opacity:.55;border-style:dashed}#lbTalkOpt button.lock .oi{filter:grayscale(1)}
+#m5{top:12%}.m5o{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.m5o input{flex:none;width:20px;height:20px}#m5 button.pb.dang{background:#7a1414;color:#fff;outline:1px solid #ff6b6b}
 /* v46: botones de Mewtty con anillo de recarga, mesa de trabajo y sigilo extremo */
 .rd.skb{width:62px;height:62px}
 .rd.skb::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--rc,#ffd34a) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}
@@ -778,6 +786,17 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
     <div class="prow"><input id="m2to" placeholder="@usuario" autocomplete="off" spellcheck="false" aria-label="Usuario"><button class="pb" id="m2give">DAR</button></div>
     <div class="m2xp"><div>XP DE PERSONAJE</div><div class="prow"><select id="m2ch" aria-label="Personaje"><option value="tsd">Jvyn</option><option value="eliot">Eliot</option><option value="mewtty">Mewtty</option><option value="zyra">Zyra</option><option value="*">Todos</option></select><input id="m2xp" type="number" min="1" max="10000000" value="500" aria-label="XP"></div><div class="prow"><button class="pb" id="m2xme">DARME XP</button><button class="pb" id="m2xto">DAR XP AL @USUARIO</button></div></div>
     <div id="m2Msg"></div>
+  </div>
+</div>
+<div id="m5" hidden>
+  <div class="mh"><span>🗑 BORRAR PROGRESO</span><button class="sq" id="m5x" aria-label="Cerrar">✕</button></div>
+  <div class="mb">
+    <div class="prow"><input id="m5to" placeholder="@usuario" autocomplete="off" spellcheck="false" aria-label="Usuario"></div>
+    <label class="m5o"><input type="checkbox" id="m5c"> MEWCOINS A 0</label>
+    <label class="m5o"><input type="checkbox" id="m5x2"> XP, NIVEL Y HABILIDADES DE <select id="m5ch" aria-label="Personaje"><option value="*">TODOS</option><option value="tsd">Jvyn</option><option value="eliot">Eliot</option><option value="mewtty">Mewtty</option><option value="zyra">Zyra</option></select></label>
+    <label class="m5o"><input type="checkbox" id="m5p"> COMPRAS (personajes, clases y animaciones)</label>
+    <button class="pb" id="m5go">BORRAR</button>
+    <div id="m5Msg"></div>
   </div>
 </div>
 <div id="m4" hidden>
@@ -2951,7 +2970,7 @@ async function profLogin(u){const F=NET.F,me=u.uid;PROF.offs.forEach(f=>f());PRO
   }catch(e){}
   F.get(F.ref(F.db,'keys/'+me)).then(sn=>{if(sn.exists()){PROF.greenOK=true;profUI()}}).catch(()=>{});
   PROF.tester=false;
-  Promise.all([F.get(F.ref(F.db,'admins/'+me)).then(sn=>{PROF.admin=sn.val()===true}).catch(()=>{}),
+  Promise.all([F.get(F.ref(F.db,'admins/'+me)).then(sn=>{PROF.admin=sn.val()===true;if(PROF.admin||me===ADMIN_UID)setTimeout(skpSync,2500)}).catch(()=>{}),
     NET.user.email?F.get(F.ref(F.db,'testers/'+testerKey(NET.user.email))).then(sn=>{PROF.tester=sn.val()===true}).catch(()=>{}):null]).then(()=>{PROF.adminKnown=true;maintUI()});
   PROF.offs.push(F.onValue(F.ref(F.db,'users/'+me+'/coins'),sn=>{PROF.coins=+sn.val()||0;profUI()},()=>{}));
   PROF.offs.push(F.onValue(F.ref(F.db,'friends/'+me),sn=>{PROF.friends=sn.val()||{};profList()},()=>{}));
@@ -2963,6 +2982,29 @@ function profLogout(){PROF.offs.forEach(f=>f());PROF.offs=[];PROF.u='';PROF.admi
 setTimeout(profUI,0);
 /* /Mewtty2: menú flotante para obtener MewCoins o dárselas a otro jugador por su @ (Firebase solo lo permite a los administradores) */
 function m2Msg(t){$('m2Msg').textContent=t}
+/* /Mewtty5 (v53): borrar el progreso de un jugador por su @. Pide confirmar antes porque no se puede deshacer.
+   MewCoins a 0, XP/nivel/habilidades de un personaje o de todos, y compras (personajes, clases, animaciones y lo equipado). */
+const M5={arm:0,sum:''};
+function m5Msg(t){$('m5Msg').textContent=t||''}
+function m5Disarm(){M5.arm=0;$('m5go').textContent='BORRAR';$('m5go').classList.remove('dang')}
+function openM5(){if(!isAdmin())return;$('m5').hidden=false;m5Disarm();m5Msg(NET.user?'Elige qué borrar y toca BORRAR.':'Para borrar progreso entra con tu cuenta.')}
+async function m5Go(){if(!isAdmin()){m5Msg('Solo administradores.');return}if(!NET.user||!NET.F){m5Msg('Para borrar progreso entra con tu cuenta.');return}
+  const to=cleanU($('m5to').value),c=$('m5c').checked,x=$('m5x2').checked,p=$('m5p').checked,ch=$('m5ch').value;
+  if(!to){m5Msg('Escribe el @usuario.');m5Disarm();return}if(!c&&!x&&!p){m5Msg('Marca al menos una cosa para borrar.');m5Disarm();return}
+  const what=[c?'sus MewCoins':'',x?'el nivel y las habilidades de '+(ch==='*'?'todos sus personajes':CHAR_NAME[ch]):'',p?'sus compras':''].filter(Boolean).join(', ');
+  const sum=to+'|'+c+x+p+ch;
+  if(!M5.arm||M5.sum!==sum||performance.now()-M5.arm>10000){M5.arm=performance.now();M5.sum=sum;$('m5go').textContent='CONFIRMAR BORRADO';$('m5go').classList.add('dang');
+    m5Msg('Vas a borrar '+what+' de @'+to+'. No se puede deshacer. Toca CONFIRMAR BORRADO para seguir.');return}
+  m5Disarm();const F=NET.F;
+  try{const sn=await F.get(F.ref(F.db,'usernames/'+to));if(!sn.exists())throw new Error('No existe @'+to+'.');const uid=sn.val(),u={};
+    if(c)u.coins=0;
+    if(x)for(const k of (ch==='*'?CLV_CH:[ch]))u['lv/'+k]=null;
+    if(p)for(const k of ['classes','anims','chars','eqc','eqa','eqch','emo'])u[k]=null;
+    await F.update(F.ref(F.db,'users/'+uid),u);m5Msg('Listo: borré '+what+' de @'+to+'.')}
+  catch(e){m5Msg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v53).':(e.message||String(e)))}}
+setTimeout(()=>{$('m5x').onclick=()=>{$('m5').hidden=true;m5Disarm()};$('m5go').onclick=m5Go;
+  for(const id of ['m5to','m5c','m5x2','m5p','m5ch'])$(id).addEventListener('input',m5Disarm);
+  ['pointerdown','touchstart','mousedown','wheel','keydown'].forEach(ev=>$('m5').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))},0);
 /* /Mewtty4: menú de admin en la partida (Supervivencia): darse objetos del mapa y pasar a la siguiente noche */
 const M4={sel:'wood',n:1};
 function m4Msg(t){$('m4Msg').textContent=t||''}
@@ -3316,9 +3358,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 52';
+const GAME_VER='16-DIC · 53';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=52;
+const GAME_VN=53;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3394,6 +3436,7 @@ const CMDS={
   mewtty2:{d:'menú de MewCoins: obtener o dar a un @usuario',f:()=>openM2()},
   mewtty3:{d:'editor de admins: objetos en mano, animaciones y cámara del menú',f:()=>openAdm()},
   mewtty4:{d:'menú de admin en la partida: darte objetos del mapa y pasar a la siguiente noche',f:()=>openM4()},
+  mewtty5:{d:'borrar el progreso de un @usuario: MewCoins, XP o compras',f:()=>openM5()},
   chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   mantenimientoon:{n:'MantenimientoOn',d:'cierra el juego para los que no son admins',f:()=>maintSet(true)},
   mantenimientooff:{n:'MantenimientoOff',d:'vuelve a abrir el juego para todos',f:()=>maintSet(false)},
@@ -4352,18 +4395,31 @@ const CLV_T=[0,100,150,225,338,507,761,1142,1713,2398,3357,4700,6580,9212,12897,
 const CLV_MAX=25,CLV_C=[0,0];for(let L=1;L<CLV_MAX;L++)CLV_C[L+1]=CLV_C[L]+CLV_T[L];
 const CLV_RANKS=[{n:'NOVATO',a:1},{n:'SUPERVIVIENTE',a:6},{n:'EXPERIMENTADO',a:11},{n:'ESPECIALISTA',a:16},{n:'ÉLITE',a:21}];
 // precio en MewCoins para entrar a cada rango (provisorio: fácil de cambiar aquí y en las reglas)
-const CLV_GATE={6:500,11:1500,16:3000,21:6000};
+// v53: ya no se paga por pasar de rango (antes 500/1500/3000/6000); ahora cada habilidad cuesta MewCoins
+const CLV_GATE={};
 const CLV_CH=['eliot','mewtty','tsd','zyra'];
 const lvRank=l=>{let r=0;for(let i=0;i<CLV_RANKS.length;i++)if(l>=CLV_RANKS[i].a)r=i;return r};
 const CLV={d:{},busy:{}};
 try{CLV.d=JSON.parse(localStorage.getItem('charLv')||'{}')||{}}catch(e){CLV.d={}}
 function lvGet(ch){const d=CLV.d[ch]||{};return {l:Math.max(1,Math.min(CLV_MAX,+d.l||1)),x:Math.max(0,+d.x||0),s:Math.max(0,+d.s||0),n:d.n&&typeof d.n==='object'?d.n:{}}}
-const lvPts=g=>Math.max(0,g.l-1-g.s);
+// v53: 2 puntos por nivel, así al nivel 21 (40 puntos) alcanza para todo el árbol de cualquier personaje (el más caro cuesta 35)
+const CLV_PPL=2,lvPts=g=>Math.max(0,(g.l-1)*CLV_PPL-g.s);
 const skOn=id=>{const d=CLV.d[pick];return !!(d&&d.n&&d.n[id])};
 // árbol: filas 1-5 (una por rango). Compartidas (a, aa, b, bb) en todos; c es la raíz de la especialización y de ahí salen 2 ramas (cc… y cd…)
 const SK_ROW=id=>id.length,SK_COST=id=>id.length,SK_LVL=id=>CLV_RANKS[id.length-1].a;
 const SK_PRE={aa:'a',bb:'b',cc:'c',cd:'c',ccc:'cc',cccc:'ccc',ccccc:'cccc',cdc:'cd',cdcc:'cdc',cdccc:'cdcc'};
 const SK_IDS=['a','b','c','aa','bb','cc','cd','ccc','cdc','cccc','cdcc','ccccc','cdccc'];
+// v53: precio en MewCoins de cada habilidad (50 a 500 según lo buena que es). Revertir devuelve los puntos, no las MewCoins.
+// Un admin guarda esta tabla en cfg/skp al entrar, y las reglas de Firebase cobran según ella.
+const SK_PRICE={_:{a:100,aa:150,b:80,bb:120},
+  eliot:{c:60,cc:150,ccc:250,cccc:300,ccccc:450,cd:120,cdc:250,cdcc:400,cdccc:450},
+  mewtty:{c:50,cc:200,ccc:350,cd:150,cdc:300},
+  tsd:{c:80,cc:200,ccc:220,cccc:400,ccccc:500,cd:180,cdc:200,cdcc:300},
+  zyra:{c:80,cc:180,ccc:280,cccc:350,ccccc:500,cd:120,cdc:220,cdcc:300,cdccc:450}};
+const skPrice=(ch,id)=>(SK_PRICE[ch]&&SK_PRICE[ch][id])||SK_PRICE._[id]||50;
+const skKids=(g,id)=>SK_IDS.filter(k=>k!==id&&g.n[k]&&(()=>{let p=SK_PRE[k];while(p){if(p===id)return true;p=SK_PRE[p]}return false})());
+async function skpSync(){try{if(!isAdmin()||!NET.user||!NET.F)return;const F=NET.F,want={};for(const ch of CLV_CH){want[ch]={};for(const id of SK_IDS)if(skNode(ch,id))want[ch][id]=skPrice(ch,id)}
+  const sn=await F.get(F.ref(F.db,'cfg/skp'));if(JSON.stringify(sn.val())!==JSON.stringify(want)){const cur=sn.val()||{};let same=true;for(const ch in want)for(const id in want[ch])if(!cur[ch]||cur[ch][id]!==want[ch][id])same=false;if(!same)await F.set(F.ref(F.db,'cfg/skp'),want)}}catch(e){}}
 // fx: 1 = ya hace algo en el juego; sin fx = PRÓXIMAMENTE (se ve pero aún no se puede desbloquear)
 const SK_SHARED={a:{n:'LINTERNA EN EL PECHO',d:'Una linterna sujeta al pecho que alumbra sin ocupar las manos.'},
   aa:{n:'PILAS DE REPUESTO',d:'La linterna del pecho dura más y falla menos cerca de Clark.'},
@@ -4398,7 +4454,8 @@ function skWhy(ch,id){const g=lvGet(ch),nd=skNode(ch,id);if(!nd)return 'none';if
   if(!nd.fx)return 'Próximamente: esta habilidad todavía no hace nada en el juego.';
   if(SK_PRE[id]&&!g.n[SK_PRE[id]])return 'Primero desbloquea '+skNode(ch,SK_PRE[id]).n+'.';
   if(g.l<SK_LVL(id))return 'Necesitas rango '+CLV_RANKS[SK_ROW(id)-1].n+' (nivel '+SK_LVL(id)+').';
-  if(lvPts(g)<SK_COST(id))return 'Te faltan puntos: cuesta '+SK_COST(id)+' y tienes '+lvPts(g)+'.';return ''}
+  if(lvPts(g)<SK_COST(id))return 'Te faltan puntos: cuesta '+SK_COST(id)+' y tienes '+lvPts(g)+'.';
+  {const pr=skPrice(ch,id),c=PROF.coins||0;if(c<pr)return 'Te faltan '+(pr-c).toLocaleString('es-CL')+' MewCoins: cuesta '+pr.toLocaleString('es-CL')+'.'}return ''}
 function lvSave(){try{localStorage.setItem('charLv',JSON.stringify(CLV.d))}catch(e){}}
 // llega la información (de Firebase o del navegador): los niveles que no piden MewCoins suben solos
 function lvSet(d){CLV.d=d&&typeof d==='object'?d:{};lvAuto();if(typeof sktRender==='function')sktRender();if(typeof lbNpcTags==='function')lbNpcTags()}
@@ -4413,11 +4470,21 @@ async function lvRankUp(ch){const g=lvGet(ch),L=g.l+1,price=CLV_GATE[L];if(!pric
     try{await F.update(F.ref(F.db,'users/'+me),{coins:PROF.coins-price,['lv/'+ch+'/l']:L});sktMsg('¡'+CHAR_NAME[ch]+' ahora es '+CLV_RANKS[lvRank(L)].n+'!')}
     catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v45).':'No se pudo ('+(e.code||e.message)+').')}}
   else{PROF.coins-=price;localStorage.mewCoins=PROF.coins;profUI();const d=CLV.d[ch]=CLV.d[ch]||{};d.l=L;lvSave();lvSet(CLV.d);sktMsg('¡'+CHAR_NAME[ch]+' ahora es '+CLV_RANKS[lvRank(L)].n+'!')}}
-async function skUnlock(ch,id){if(skWhy(ch,id))return;const g=lvGet(ch),c=SK_COST(id),nd=skNode(ch,id);
-  if(NET.user&&NET.F){const F=NET.F;
-    try{await F.update(F.ref(F.db,'users/'+NET.user.id+'/lv/'+ch),{['n/'+id]:true,s:g.s+c,k:id});sktMsg('Desbloqueaste '+nd.n+'.')}
-    catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v45).':'No se pudo ('+(e.code||e.message)+').')}}
-  else{const d=CLV.d[ch]=CLV.d[ch]||{};d.n=Object.assign({},d.n,{[id]:true});d.s=g.s+c;d.k=id;lvSave();lvSet(CLV.d);sktMsg('Desbloqueaste '+nd.n+'.')}}
+async function skUnlock(ch,id){if(skWhy(ch,id))return;const g=lvGet(ch),c=SK_COST(id),nd=skNode(ch,id),pr=skPrice(ch,id);
+  if(NET.user&&NET.F){const F=NET.F,P_='lv/'+ch+'/';
+    try{await F.update(F.ref(F.db,'users/'+NET.user.id),{coins:PROF.coins-pr,[P_+'n/'+id]:true,[P_+'s']:g.s+c,[P_+'k']:id});sktMsg('Desbloqueaste '+nd.n+'.')}
+    catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v53).':'No se pudo ('+(e.code||e.message)+').')}}
+  else{PROF.coins-=pr;localStorage.mewCoins=PROF.coins;profUI();const d=CLV.d[ch]=CLV.d[ch]||{};d.n=Object.assign({},d.n,{[id]:true});d.s=g.s+c;d.k=id;lvSave();lvSet(CLV.d);sktMsg('Desbloqueaste '+nd.n+'.')}}
+// v53: revertir una habilidad: devuelve sus puntos (y los de las que salen de ella, que también se quitan). Las MewCoins no se devuelven.
+const SKR={id:null,t:0};
+async function skRevert(ch,id){const g=lvGet(ch);if(!g.n[id])return;const ks=[id,...skKids(g,id)],back=ks.reduce((a,k)=>a+SK_COST(k),0);
+  if(SKR.id!==ch+'/'+id||performance.now()-SKR.t>10000){SKR.id=ch+'/'+id;SKR.t=performance.now();sktRender();return}
+  SKR.id=null;const s=Math.max(0,g.s-back);
+  if(NET.user&&NET.F){const F=NET.F,u={s,k:''};for(const k of ks)u['n/'+k]=null;
+    try{await F.update(F.ref(F.db,'users/'+NET.user.id+'/lv/'+ch),u);sktMsg('Revertiste '+ks.map(k=>skNode(ch,k).n).join(', ')+': recuperaste '+back+(back>1?' puntos.':' punto.'))}
+    catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v53).':'No se pudo ('+(e.code||e.message)+').')}}
+  else{const d=CLV.d[ch]=CLV.d[ch]||{};d.n=Object.assign({},d.n);for(const k of ks)delete d.n[k];d.s=s;d.k='';lvSave();lvSet(CLV.d);sktMsg('Recuperaste '+back+(back>1?' puntos.':' punto.'))}
+  sktRender()}
 /* /XP (solo admins): /XP jvyn 500 · /XP jvyn 500 @usuario · /XP todos 1000 · /XP reset jvyn [@usuario] */
 const CLV_ALIAS={eliot:'eliot',jvyn:'tsd',tsd:'tsd',mewtty:'mewtty',zyra:'zyra',todos:'*',all:'*'};
 async function xpCmd(t){const a=String(t||'').trim().split(/\s+/).slice(1);let reset=false;if(/^(reset|reiniciar|borrar)$/i.test(a[0]||'')){reset=true;a.shift()}
@@ -4460,16 +4527,18 @@ function sktRender(){const ch=SKT.ch;if(!ch||$('skt').hidden)return;const t=SK_T
   for(const id of SK_IDS){const nd=skNode(ch,id);if(!nd)continue;const w=skWhy(ch,id),b=document.createElement('button');
     b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?' ln':'');
     b.style.gridRow=String(SK_ROW(id)+1);b.style.gridColumn=id==='c'?'4 / span 2':String(col[id]);
-    b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=nd.n;b.querySelector('small').textContent=w==='own'?'✓ DESBLOQUEADA':!nd.fx?'PRÓXIMAMENTE':SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO');
+    b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=nd.n;b.querySelector('small').textContent=w==='own'?'✓ DESBLOQUEADA':!nd.fx?'PRÓXIMAMENTE':SK_COST(id)+(SK_COST(id)>1?' PTS':' PT')+' · '+skPrice(ch,id)+' MC';
     b.onclick=()=>{SKT.sel=id;sktRender()};G.appendChild(b)}
   const D=$('sktDet'),id=SKT.sel;
-  if(!id){D.innerHTML='<p class="skd0">Toca una habilidad para ver qué hace.</p><p class="skd0">Cada nivel da 1 punto. Las habilidades cuestan los puntos de su fila y piden el rango de esa fila.</p>';return}
+  if(!id){D.innerHTML='<p class="skd0">Toca una habilidad para ver qué hace.</p><p class="skd0">Cada nivel da 2 puntos. Las habilidades cuestan los puntos de su fila y MewCoins, y piden el rango de esa fila. Puedes revertirlas para recuperar los puntos (las MewCoins no se devuelven).</p>';return}
   const nd=skNode(ch,id),w=skWhy(ch,id);D.innerHTML='';
   const el=(tag,cl,tx)=>{const e=document.createElement(tag);if(cl)e.className=cl;e.textContent=tx;D.appendChild(e);return e};
-  el('b','skdn',nd.n);el('small','skdk',(id.length<=2&&id[0]!=='c'?'COMPARTIDA':t.spec+(id.length>1?' · '+(id[1]==='d'?t.b2:t.b1):''))+' · FILA '+SK_ROW(id)+' · '+SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO'));
+  el('b','skdn',nd.n);el('small','skdk',(id.length<=2&&id[0]!=='c'?'COMPARTIDA':t.spec+(id.length>1?' · '+(id[1]==='d'?t.b2:t.b1):''))+' · FILA '+SK_ROW(id)+' · '+SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO')+' · '+skPrice(ch,id).toLocaleString('es-CL')+' MEWCOINS');
   el('p','skdd',nd.d);if(!nd.fx)el('p','skds','PRÓXIMAMENTE');
-  if(w==='own')el('p','skdo','✓ Ya la tienes.');
-  else{const b=document.createElement('button');b.className='skgo';b.textContent='DESBLOQUEAR';b.disabled=!!w;b.onclick=()=>skUnlock(ch,id);D.appendChild(b);if(w)el('p','skdw',w)}}
+  if(w==='own'){el('p','skdo','✓ Ya la tienes.');const gg=lvGet(ch),ks=[id,...skKids(gg,id)],back=ks.reduce((a,k)=>a+SK_COST(k),0),arm=SKR.id===ch+'/'+id&&performance.now()-SKR.t<10000;
+    const b=document.createElement('button');b.className='skgo skrv'+(arm?' arm':'');b.textContent=arm?'CONFIRMAR REVERTIR':'REVERTIR';b.onclick=()=>skRevert(ch,id);D.appendChild(b);
+    el('p','skdw',(arm?'¿Seguro? ':'')+'Recuperas '+back+(back>1?' puntos':' punto')+'. '+(ks.length>1?'También se quitan las que salen de esta: '+ks.slice(1).map(k=>skNode(ch,k).n).join(', ')+'. ':'')+'Las MewCoins no se devuelven.')}
+  else{const b=document.createElement('button');b.className='skgo';b.innerHTML='DESBLOQUEAR · <img src="'+ICONS.coin+'" alt=""> '+skPrice(ch,id).toLocaleString('es-CL');b.disabled=!!w;b.onclick=()=>skUnlock(ch,id);D.appendChild(b);if(w)el('p','skdw',w)}}
 setTimeout(()=>{tap('sktX',sktClose);tap('sktUp',()=>{if(SKT.ch)lvRankUp(SKT.ch)});
   ['pointerdown','touchstart','mousedown','wheel'].forEach(ev=>$('skt').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))});
 const SHOP={open:null,show:true,sel:null};
