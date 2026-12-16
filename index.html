@@ -3358,7 +3358,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 53';
+const GAME_VER='16-DIC · 54';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
 const GAME_VN=53;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
@@ -6658,7 +6658,7 @@ function lbApt(){const S=LB.scene,M=LB.M,W=LBW,X0=LBA_X0,X1=LBA_X1,Z0=LBA_Z0,Z1=
   lbBox(X0,0,Z0-0.1,X1+0.1,LBH,Z0,M.wall,2.2,A);lbBox(X0,0,Z1,X1+0.1,LBH,Z1+0.1,M.wall,2.2,A);lbBox(X1,0,Z0,X1+0.1,LBH,Z1,M.wall,2.2,A);
   bb(X0,Z0,X1,Z0+BT,A);bb(X0,Z1-BT,X1,Z1,A);bb(X1-BT,Z0,X1,Z1,A);bb(X0,Z0,X0+BT,a0-0.07,A);bb(X0,a1+0.07,X0+BT,Z1,A);
   // alfombra y lámpara del techo (v48: la alfombra queda delante del sofá)
-  lbBox(4.55,0,-0.15,6.45,0.012,2.65,new THREE.MeshStandardMaterial({color:0x4a3a33,roughness:1}),1,A);
+  lbBox(4.55,0,-0.93,6.45,0.012,1.87,new THREE.MeshStandardMaterial({color:0x4a3a33,roughness:1}),1,A);
   lbBox(5.4,LBH-0.04,LBA_DZ-0.3,6.4,LBH,LBA_DZ+0.3,M.lamp,1,A);
   {const l=new THREE.PointLight(0xfff1d8,11,7,2);l.position.set(5.9,LBH-0.3,LBA_DZ);S.add(l)}
   // v48: el sofá con Mewtty, Jvyn y Zyra posados, y Eliot sentado en el suelo (ver lbAptLoad)
@@ -6686,11 +6686,12 @@ function lbNpcOpen(id){if(LB.talk||!LB.npcs||!LB.npcs[id])return;LB.talk={mode:'
    (inactivo, y cuando alguien se acerca). Jvyn lleva la cabeza actual del juego. Eliot no venía posado: se sienta en el suelo,
    apoyado en el sofá. Jvyn, Zyra y Eliot respiran despacio. Mewtty y Jvyn giran la cabeza hacia ti; Zyra evita tu mirada. */
 // v49: el sofá va 7 cm más atrás, con el respaldo tocando la pared del fondo (antes quedaba a 8 cm)
-const APT_K=0.533,APT_TX=8.02,APT_TZ=-0.68;
+// v54: y 78 cm hacia la pared izquierda (mirando desde la entrada): la punta del sofá queda pegada a esa pared, en la esquina
+const APT_K=0.533,APT_TX=8.02,APT_TZ=-1.46;
 // v49: Zyra de pie en la esquina del fondo a la derecha (mirando la entrada), ya no al lado del sofá
 const APT_ZY={x:7.4,z:2.62,tx:5.5,tz:1.0};
 // dónde está cada uno (se corrige con la posición real de la cabeza al cargar)
-const LB_NPC_POS={eliot:[7.05,1.55],mewtty:[7.52,-0.19],tsd:[7.52,0.75],zyra:[7.4,2.4]};
+const LB_NPC_POS={eliot:[7.05,0.77],mewtty:[7.52,-0.97],tsd:[7.52,-0.03],zyra:[7.4,2.4]};
 const _aq1=new THREE.Quaternion(),_aq2=new THREE.Quaternion(),_aq3=new THREE.Quaternion(),_aq4=new THREE.Quaternion(),_av1=new THREE.Vector3(),_av2=new THREE.Vector3(),_av3=new THREE.Vector3(),_av4=new THREE.Vector3(),_av5=new THREE.Vector3(),_aim={y:0,p:0};
 const aptWrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),aptCl=(v,a)=>Math.max(-a,Math.min(a,v));
 // ángulos desde la pose actual de la cabeza h hasta un punto: y = giro sobre su eje de arriba, p = arriba/abajo. fl = hacia dónde mira la cara (ejes de la cabeza)
@@ -6707,7 +6708,7 @@ function aptBreathSet(node,mesh,ax){if(!node||!mesh||!mesh.geometry)return null;
 function aptBreath(b,v){if(!b)return;const {node:n,c,p0,s0,ax}=b,kx=1+ax[0]*v,ky=1+ax[1]*v,kz=1+ax[2]*v;n.scale.set(s0.x*kx,s0.y*ky,s0.z*kz);n.position.set(c.x+(p0.x-c.x)*kx,c.y+(p0.y-c.y)*ky,c.z+(p0.z-c.z)*kz)}
 function lbAptLoad(A){const T=LB.apt3={t:0};
   loadGLB('aptData').then(gl=>{const R=gl.scene,G=new THREE.Group();G.position.set(APT_TX,0,APT_TZ);G.rotation.y=Math.PI;G.scale.setScalar(APT_K);G.add(R);A.add(G);T.G=G;
-    R.traverse(o=>{if(o.isMesh)o.frustumCulled=true});const N=n=>R.getObjectByName(n)||A.getObjectByName(n);
+    R.traverse(o=>{if(o.isMesh)o.frustumCulled=true});const N=n=>R.getObjectByName(n)||A.getObjectByName(n);T.sofa=N('SOFA_Sof_');
     // Zyra quedaba un poco hundida en el piso
     const zr=N('ZY_Gabrielbasadote');T.roots=T.roots||[];if(zr){zr.position.y+=0.1;
       // v49: Zyra sale del modelo del sofá y se para en la esquina; gira para mirar hacia la entrada del departamento
@@ -6745,7 +6746,9 @@ function lbAptLoad(A){const T=LB.apt3={t:0};
     if(r.A[0])r.A[0].rotation.set(-1.7,0,-0.12);if(r.A[1])r.A[1].rotation.set(0.8,0,-0.3);
     A.add(E);T.el={E,B,lean,r};(T.roots||(T.roots=[])).push({id:'eliot',o:E});lbAptAnchors()}).catch(e=>console.warn('Eliot',e))}
 // el punto para hablar y la altura del cartel salen de donde quedó la cabeza de cada uno
-function lbAptAnchors(){const T=LB.apt3;if(!T||!LB.npcs)return;const set=(id,o)=>{const n=LB.npcs[id];if(!n||!o)return;o.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(_av1);
+function lbAptAnchors(){const T=LB.apt3;if(!T||!LB.npcs)return;
+  {const B=[],bx=new THREE.Box3(),add=o=>{if(!o)return;o.updateWorldMatrix(true,true);o.traverse(m=>{if(!m.isMesh)return;bx.makeEmpty().expandByObject(m,false);if(!bx.isEmpty()&&bx.min.y<1.6)B.push([bx.min.x,bx.max.x,bx.min.z,bx.max.z])})};
+   add(T.sofa);for(const r of (T.roots||[]))add(r.o);LB.aptBlk=B}const set=(id,o)=>{const n=LB.npcs[id];if(!n||!o)return;o.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(_av1);
     n.x=c.x;n.z=c.z;n.y=c.y;n.g.position.set(c.x,0,c.z);n.th=b.max.y+0.2;if(n.tag)n.tag.m.position.y=n.th};
   if(T.heads){set('mewtty',T.heads.mewtty);set('tsd',T.heads.tsd);set('zyra',T.heads.zyra)}
   if(T.el){const h=T.el.r.head;if(h&&h.length){const b=new THREE.Box3();T.el.E.updateWorldMatrix(true,true);for(const o of h)b.expandByObject(o);const n=LB.npcs.eliot,c=b.getCenter(_av1);n.x=c.x;n.z=c.z;n.y=c.y;n.g.position.set(c.x,0,c.z);n.th=b.max.y+0.2;if(n.tag)n.tag.m.position.y=n.th}}}
@@ -6923,9 +6926,11 @@ const LBH_X0=-7.6,LBH_X1=-3.65,LBH_Z0=-1.4,LBH_Z1=3.4,LB_CX0=-10.0,LB_CZ=[-0.25,
 // zonas por las que se puede caminar (ya descontado el radio del personaje)
 const LB_WALK=[[-LBW+0.26,LBW-0.26,-LBW+0.31,LBW-0.26],[-LBW-0.45,-LBW+0.3,LB_DZ-0.34,LB_DZ+0.34],[LBH_X0+0.26,LBH_X1-0.26,LBH_Z0+0.26,LBH_Z1-0.26],
   [LBW-0.3,LBA_X0+0.45,LBA_DZ-0.34,LBA_DZ+0.34],
-  // v48: el departamento sin el sofá, Zyra ni las piernas de Eliot
-  [LBA_X0+0.26,5.05,LBA_Z0+0.26,LBA_Z1-0.26],[5.05,6.0,0.25,LBA_Z1-0.26],[6.0,6.3,0.36,LBA_Z1-0.26],[6.3,6.72,0.36,0.82],[6.3,7.62,2.48,LBA_Z1-0.26]];
-function lbWalk(x,z){for(const a of LB_WALK)if(x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3])return true;return false}
+  // v53: el departamento entero; el sofá y los personajes se descuentan con su forma real (lbAptBlk), ya no con rectángulos fijos
+  [LBA_X0+0.26,LBA_X1-0.26,LBA_Z0+0.26,LBA_Z1-0.26,1]];
+function lbWalk(x,z){for(const a of LB_WALK)if(x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3]){if(a[4]&&lbAptBlk(x,z))continue;return true}return false}
+// lo que ocupa cada pieza del sofá y cada parte de los personajes, visto desde arriba (más el radio del personaje)
+function lbAptBlk(x,z){const B=LB.aptBlk;if(!B)return false;const r=0.2;for(const b of B)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;return false}
 function lbCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return {c,g:c.getContext('2d'),t,w,h}}
 function lbHall(){const S=LB.scene,M=LB.M,W=LBW,X0=LBH_X0,X1=LBH_X1,Z0=LBH_Z0,Z1=LBH_Z1,CX=LB_CX0,EH=2.1,BT=0.025,BH=0.13,bb=(x0,z0,x1,z1)=>lbBox(x0,0,z0,x1,BH,z1,M.base,0.6);
   const glow=new THREE.MeshBasicMaterial({color:0xd8d8d8,toneMapped:false});LB.M.glow=glow;
