@@ -3358,7 +3358,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 54';
+const GAME_VER='16-DIC · 55';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
 const GAME_VN=53;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
@@ -6626,11 +6626,14 @@ function lbNpcUI(T,O,tx){const id=T.npc,own=charOwned(id),g=lvGet(id),L=LB_NPC_T
   const btn=(ic,t,sub,f,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.innerHTML='<span class="oi">'+ic+'</span><span class="ot"><b></b>'+(sub?'<small></small>':'')+'</span>';
     b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=e=>{if(performance.now()-(T.t0||0)<400)return;f(e)};O.appendChild(b);return b};
   if(T.say){tx.textContent=T.a;O.classList.add('say');return}
+  // v55: HABLAR abre una lista de preguntas como la de Morrow (por ahora vacía; las preguntas van en LB_NPC_Q)
+  if(T.mode==='ask'){const Q=LB_NPC_Q[id]||[];tx.textContent=Q.length?'Elige una pregunta.':'Todavía no hay preguntas.';
+    Q.forEach(o=>btn('?',o.q,'',()=>lbAsk(T,o)));btn('◂','VOLVER','',()=>{T.mode='main';T.a='';lbTalkUI()},'dim');
+    const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}return}
   tx.textContent=T.a||(own?L.hi:L.no);
   if(own)btn('🌳','ÁRBOL','Puntos: '+lvPts(g)+' · habilidades de '+CHAR_NAME[id],()=>{lbTalkClose();sktOpen(id)},'big');
   else btn('🔒','ÁRBOL','Bloqueado: consíguelo en la tienda de Morrow',()=>{T.a='Primero tienes que tener a '+CHAR_NAME[id]+'. Está en la tienda de Morrow.';lbTalkUI()},'big lock');
-  btn('💬','HABLAR','',()=>{const id2=(T.sayId||0)+1;T.sayId=id2;T.say=true;T.a=id==='mewtty'?mewVoz(mwTalkLine()):own?L.talk:L.no;lbTalkUI();
-    setTimeout(()=>{if(LB.talk!==T||T.sayId!==id2)return;T.say=false;T.a='';lbTalkUI()},Math.max(2500,Math.min(7000,T.a.length*60)))},'big');
+  btn('💬','HABLAR','Elegir preguntas',()=>{T.mode='ask';T.a='';lbTalkUI()},'big');
   btn('✕','ADIÓS','',()=>lbTalkClose(),'dim');
   const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
 function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scrR')lbScrRefresh();else if(n==='rkR')lbRkRefresh();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
@@ -6639,6 +6642,8 @@ function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOp
    Ahí están los 4 personajes (v48: en el sofá, ver más abajo). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
    Si no tienes ese personaje igual puedes hablarle, pero el ÁRBOL sale bloqueado y te dice otra cosa. */
 const LBA_X0=LBW+0.15,LBA_X1=8.0,LBA_Z0=-1.4,LBA_Z1=3.4,LBA_DZ=1.0,LBA_NX=7.3;
+// preguntas de HABLAR de cada personaje, igual que las de Morrow: {q:'pregunta',a:'respuesta',v:'clave de voz'}
+const LB_NPC_Q={eliot:[],mewtty:[],tsd:[],zyra:[]};
 const LB_NPC_TXT={
   eliot:{hi:'Aquí estoy. Si quieres que aguante más allá abajo, mira mi árbol.',no:'',talk:'No tengo mucho que contar todavía. Vuelve más tarde.'},
   mewtty:{hi:'Mmm… ¿me despertaste para esto? Bueno, mira mi árbol si quieres que sea más silencioso.',no:'¿Y tú quién eres? Todavía no trabajo contigo. Habla con Morrow.',talk:'Ahora tengo sueño. Después conversamos.'},
@@ -6780,18 +6785,17 @@ function lbAptTick(dt){const T=LB.apt3;if(!T||!LB.apt||!LB.apt.visible)return;T.
   const e=T.el;if(e){const v=0.012*Math.sin(t*Math.PI*2/4.2+2.4);e.B.rotation.x=e.lean+v;e.r.L.forEach(l=>l.rotation.x=Math.PI/2-e.lean-v)}
   // los carteles miran hacia ti
   if(LB.npcs)for(const id in LB.npcs){const n=LB.npcs[id];if(n.tag)n.tag.m.rotation.y=Math.atan2(p.x-n.x,p.z-n.z)}}
-/* --- líneas de voz de Mewtty (v48): suenan al abrir su menú y con HABLAR ---
-   Si no lo tienes: la primera vez "I don't know you. Who are you?", después "No, I definitely don't know you."
-   Si lo tienes: al abrir "Oh, you again, you seem needy." (la primera vez en la sesión) o "What do you want now?";
-   con HABLAR "Tell me one thing, why do you come to see me so often?" y "What do you want now?" se van turnando. */
+/* --- líneas de voz de Mewtty (v55): suenan al hablarle (abrir su menú); HABLAR ya no dice nada, abre las preguntas ---
+   Si no lo tienes: 1 "I don't know you. Who are you?" (la primera vez) y 5 "No, I definitely don't know you.", turnándose.
+   Si lo tienes: 2 "Oh, you again, you seem needy.", 3 "Tell me one thing, why do you come to see me so often?"
+   y 4 "What do you want now?", en ese orden y vuelta a empezar. */
 VOZ.mw1='url:assets/vo/mewtty_l1.mp3?v=07fa6ded4f';VOZ.mw2='url:assets/vo/mewtty_l2.mp3?v=796837c0ea';VOZ.mw3='url:assets/vo/mewtty_l3.mp3?v=8dd40cb299';VOZ.mw4='url:assets/vo/mewtty_l4.mp3?v=40a4db46a6';VOZ.mw5='url:assets/vo/mewtty_l5.mp3?v=c77e3d3dc3';
 const MW_LINES={mw1:["I don't know you. Who are you?",'No te conozco. ¿Quién eres?'],mw2:['Oh, you again, you seem needy.','Oh, tú otra vez. Pareces necesitado.'],
   mw3:['Tell me one thing, why do you come to see me so often?','Dime una cosa, ¿por qué vienes a verme tan seguido?'],mw4:['What do you want now?','¿Qué quieres ahora?'],mw5:["No, I definitely don't know you.",'No, definitivamente no te conozco.']};
 const MWV={open:0,talk:0};
 function mewVoz(k){const L=MW_LINES[k];if(!L)return '';uiAudioInit();if(UIA.ctx){if(UIA.ctx.state==='suspended')UIA.ctx.resume();voxPlay(k,UIA.ctx,UIA.ctx.destination,1,true,b=>lbSub('Mewtty: '+L[0],b.duration+0.6))}return L[1]}
-function mwOpenLine(){MWV.talk=0;if(!charOwned('mewtty')){let met=false;try{met=localStorage.getItem('mewttyMet')==='1';localStorage.setItem('mewttyMet','1')}catch(e){}return met?'mw5':'mw1'}
-  return MWV.open++?'mw4':'mw2'}
-function mwTalkLine(){if(!charOwned('mewtty'))return MWV.talk++%2?'mw1':'mw5';return MWV.talk++%2?'mw4':'mw3'}
+function mwOpenLine(){if(!charOwned('mewtty')){let met=false;try{met=localStorage.getItem('mewttyMet')==='1';localStorage.setItem('mewttyMet','1')}catch(e){}if(!met)return 'mw1';return MWV.talk++%2?'mw1':'mw5'}
+  return ['mw2','mw3','mw4'][MWV.open++%3]}
 /* ---------- v46: árbol de Jvyn (taller, metal, búnker) y de Mewtty (comodidad), herramientas ---------- */
 const jvOn=id=>pick==='tsd'&&skOn(id),mwOn=id=>pick==='mewtty'&&skOn(id);
 // AHORRO DE MATERIAL: cada pieza suma 0,15; al juntar 1 la pieza sale gratis (más o menos 1 de cada 7)
