@@ -893,6 +893,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <script type="application/octet-stream" id="tsdData">url:assets/tangsoo_do_q.glb?v=07b4ad9262</script>
 <script type="application/octet-stream" id="zyraData">url:assets/zyra_q.glb?v=f1bb0ad4cf</script>
 <script type="application/octet-stream" id="eliotData">url:assets/eliot_q.glb?v=5dc4795355</script>
+<script type="application/octet-stream" id="aptData">url:assets/apt_s.glb?v=86b4365107</script>
 <script type="application/octet-stream" id="leverData">url:assets/lever_s.glb?v=e96820aa30</script>
 <script type="application/octet-stream" id="morrowData">url:assets/morrow_s.glb?v=6bab7ab02e</script>
 <script type="text/plain" id="lobbyTex">0ba80ea289</script>
@@ -3252,9 +3253,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 47';
+const GAME_VER='16-DIC · 48';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=47;
+const GAME_VN=48;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -6488,17 +6489,16 @@ function lbNpcUI(T,O,tx){const id=T.npc,own=charOwned(id),g=lvGet(id),L=LB_NPC_T
   tx.textContent=T.a||(own?L.hi:L.no);
   if(own)btn('🌳','ÁRBOL','Puntos: '+lvPts(g)+' · habilidades de '+CHAR_NAME[id],()=>{lbTalkClose();sktOpen(id)},'big');
   else btn('🔒','ÁRBOL','Bloqueado: consíguelo en la tienda de Morrow',()=>{T.a='Primero tienes que tener a '+CHAR_NAME[id]+'. Está en la tienda de Morrow.';lbTalkUI()},'big lock');
-  btn('💬','HABLAR','',()=>{const id2=(T.sayId||0)+1;T.sayId=id2;T.say=true;T.a=own?L.talk:L.no;lbTalkUI();
+  btn('💬','HABLAR','',()=>{const id2=(T.sayId||0)+1;T.sayId=id2;T.say=true;T.a=id==='mewtty'?mewVoz(mwTalkLine()):own?L.talk:L.no;lbTalkUI();
     setTimeout(()=>{if(LB.talk!==T||T.sayId!==id2)return;T.say=false;T.a='';lbTalkUI()},Math.max(2500,Math.min(7000,T.a.length*60)))},'big');
   btn('✕','ADIÓS','',()=>lbTalkClose(),'dim');
   const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
 function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
 /* ---------- Departamento de los personajes (v45, provisorio) ----------
    Por la abertura de la pared derecha (mirando hacia la tienda) se pasa a un departamento chico sin ventanas.
-   Ahí están de pie los 4 personajes (sin animación por ahora). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
-   Si no tienes ese personaje igual puedes hablarle, pero el ÁRBOL sale bloqueado y te dice otra cosa. Más adelante va un sofá. */
+   Ahí están los 4 personajes (v48: en el sofá, ver más abajo). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
+   Si no tienes ese personaje igual puedes hablarle, pero el ÁRBOL sale bloqueado y te dice otra cosa. */
 const LBA_X0=LBW+0.15,LBA_X1=8.0,LBA_Z0=-1.4,LBA_Z1=3.4,LBA_DZ=1.0,LBA_NX=7.3;
-const LB_NPC=[{id:'eliot',z:-0.575},{id:'mewtty',z:0.475},{id:'tsd',z:1.525},{id:'zyra',z:2.575}];
 const LB_NPC_TXT={
   eliot:{hi:'Aquí estoy. Si quieres que aguante más allá abajo, mira mi árbol.',no:'',talk:'No tengo mucho que contar todavía. Vuelve más tarde.'},
   mewtty:{hi:'Mmm… ¿me despertaste para esto? Bueno, mira mi árbol si quieres que sea más silencioso.',no:'¿Y tú quién eres? Todavía no trabajo contigo. Habla con Morrow.',talk:'Ahora tengo sueño. Después conversamos.'},
@@ -6517,26 +6517,122 @@ function lbApt(){const S=LB.scene,M=LB.M,W=LBW,X0=LBA_X0,X1=LBA_X1,Z0=LBA_Z0,Z1=
   lbBox(X0,-0.1,Z0,X1+0.1,0,Z1,M.wood,1.6,A);lbBox(X0,LBH,Z0,X1+0.1,LBH+0.1,Z1,M.ceil,2.0,A);
   lbBox(X0,0,Z0-0.1,X1+0.1,LBH,Z0,M.wall,2.2,A);lbBox(X0,0,Z1,X1+0.1,LBH,Z1+0.1,M.wall,2.2,A);lbBox(X1,0,Z0,X1+0.1,LBH,Z1,M.wall,2.2,A);
   bb(X0,Z0,X1,Z0+BT,A);bb(X0,Z1-BT,X1,Z1,A);bb(X1-BT,Z0,X1,Z1,A);bb(X0,Z0,X0+BT,a0-0.07,A);bb(X0,a1+0.07,X0+BT,Z1,A);
-  // alfombra y lámpara del techo
-  lbBox(5.0,0,-0.4,6.9,0.012,2.4,new THREE.MeshStandardMaterial({color:0x4a3a33,roughness:1}),1,A);
+  // alfombra y lámpara del techo (v48: la alfombra queda delante del sofá)
+  lbBox(4.55,0,-0.15,6.45,0.012,2.65,new THREE.MeshStandardMaterial({color:0x4a3a33,roughness:1}),1,A);
   lbBox(5.4,LBH-0.04,LBA_DZ-0.3,6.4,LBH,LBA_DZ+0.3,M.lamp,1,A);
   {const l=new THREE.PointLight(0xfff1d8,11,7,2);l.position.set(5.9,LBH-0.3,LBA_DZ);S.add(l)}
-  // los personajes, de pie mirando hacia la entrada
-  LB.npcs={};for(const q of LB_NPC){const g=new THREE.Group();g.position.set(LBA_NX,0,q.z);g.rotation.y=Math.PI/2;A.add(g);
-    const n=LB.npcs[q.id]={id:q.id,x:LBA_NX,z:q.z,g,tag:null};
-    // plataforma baja bajo cada uno (marca dónde va a ir el sofá más adelante)
-    lbBox(LBA_NX-0.32,0,q.z-0.32,LBA_NX+0.32,0.03,q.z+0.32,M.woodD,0.8,A);
-    loadGLB(CHAR_DATA[q.id]).then(gl=>{const r=rigR6(gl.scene,i=>/^Player/i.test(i.o.name));r.root.traverse(o=>{if(o.isMesh)o.frustumCulled=true});n.rig=r;g.add(r.root)}).catch(e=>console.warn('personaje',q.id,e))}
+  // v48: el sofá con Mewtty, Jvyn y Zyra posados, y Eliot sentado en el suelo (ver lbAptLoad)
+  LB.npcs={};for(const id of ['eliot','mewtty','tsd','zyra']){const q=LB_NPC_POS[id],g=new THREE.Group();g.position.set(q[0],0,q[1]);A.add(g);LB.npcs[id]={id,x:q[0],z:q[1],y:0.75,th:1.2,g,tag:null}}
+  try{lbAptLoad(A)}catch(e){console.warn('sofá',e)}
   lbNpcTags()}
 // cartelito sobre cada personaje: nombre y nivel (o candado si no lo tienes). Se tapa con las paredes.
 function lbNpcTags(){if(!LB.npcs)return;for(const id in LB.npcs){const n=LB.npcs[id],own=charOwned(id),g0=lvGet(id),txt=CHAR_NAME[id]+(own?' · NV '+g0.l:' · 🔒');if(n.tagTxt===txt)continue;n.tagTxt=txt;
-  if(!n.tag){const c=lbCanvas(256,64),m=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.18),new THREE.MeshBasicMaterial({map:c.t,transparent:true,toneMapped:false,depthWrite:false}));m.position.set(0,PH+0.28,0);m.rotation.y=Math.PI;n.g.add(m);n.tag={c,m}}
+  if(!n.tag){const c=lbCanvas(256,64),m=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.18),new THREE.MeshBasicMaterial({map:c.t,transparent:true,toneMapped:false,depthWrite:false}));m.position.set(0,n.th||PH+0.28,0);n.g.add(m);n.tag={c,m}}
   const {g,t}=n.tag.c;g.clearRect(0,0,256,64);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,8,256,48);g.fillStyle=own?'#f0f0f0':'#a8a8a8';g.font='bold 30px "Courier Prime",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,33);t.needsUpdate=true}}
 // el departamento se dibuja solo si estás en la abertura o adentro, o si la abertura queda delante de la cámara
 function lbAptVis(){const A=LB.apt;if(!A)return;const p=LB.p,c=LB.cam,dx=LBW-p.x,dz=LBA_DZ-p.z,d=Math.hypot(dx,dz)||1,f=(-Math.sin(c.yaw)*dx-Math.cos(c.yaw)*dz)/d;
   A.visible=p.x>LBW-0.7||f>0.25||(EMO.on&&EMO.ctx==='lobby')}
 function lbNpcNear(){if(!LB.npcs||LB.p.x<LBA_X0-0.25)return null;let best=null,bd=1.55;for(const id in LB.npcs){const n=LB.npcs[id],d=Math.hypot(LB.p.x-n.x,LB.p.z-n.z);if(d<bd){bd=d;best=id}}return best}
-function lbNpcOpen(id){if(LB.talk||!LB.npcs||!LB.npcs[id])return;LB.talk={mode:'main',npc:id,t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos()}
+function lbNpcOpen(id){if(LB.talk||!LB.npcs||!LB.npcs[id])return;LB.talk={mode:'main',npc:id,t0:performance.now()};if(id==='mewtty')LB.talk.a=mewVoz(mwOpenLine());lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos()}
+/* ---------- v48: el sofá y los personajes posados (Proyecto2 de Prisma) ----------
+   El sofá, Mewtty, Jvyn y Zyra vienen juntos en un solo modelo con sus poses. Mewtty usa sus dos animaciones del archivo
+   (inactivo, y cuando alguien se acerca). Jvyn lleva la cabeza actual del juego. Eliot no venía posado: se sienta en el suelo,
+   apoyado en el sofá. Jvyn, Zyra y Eliot respiran despacio. Mewtty y Jvyn giran la cabeza hacia ti; Zyra evita tu mirada. */
+const APT_K=0.533,APT_TX=7.95,APT_TZ=-0.68;
+// dónde está cada uno (se corrige con la posición real de la cabeza al cargar)
+const LB_NPC_POS={eliot:[6.98,1.55],mewtty:[7.45,-0.19],tsd:[7.45,0.75],zyra:[5.7,-0.6]};
+const _aq1=new THREE.Quaternion(),_aq2=new THREE.Quaternion(),_aq3=new THREE.Quaternion(),_aq4=new THREE.Quaternion(),_av1=new THREE.Vector3(),_av2=new THREE.Vector3(),_av3=new THREE.Vector3(),_av4=new THREE.Vector3(),_av5=new THREE.Vector3(),_aim={y:0,p:0};
+const aptWrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),aptCl=(v,a)=>Math.max(-a,Math.min(a,v));
+// ángulos desde la pose actual de la cabeza h hasta un punto: y = giro sobre su eje de arriba, p = arriba/abajo. fl = hacia dónde mira la cara (ejes de la cabeza)
+function aptAim(h,fl,tx,ty,tz,out){h.getWorldPosition(_av4);h.getWorldQuaternion(_aq2);const F=_av1.copy(fl).applyQuaternion(_aq2),U=_av2.set(0,1,0).applyQuaternion(_aq2);
+  const D=_av3.set(tx-_av4.x,ty-_av4.y,tz-_av4.z),du=D.dot(U);D.addScaledVector(U,-du);
+  out.y=Math.atan2(U.dot(_av5.crossVectors(F,D)),F.dot(D));out.p=Math.atan2(du,D.length()||1e-6);out.d=Math.hypot(tx-_av4.x,tz-_av4.z);return out}
+// gira la cabeza h desde su pose actual: y sobre su eje de arriba, después p hacia arriba (+) o abajo (-)
+function aptTurn(h,fl,y,p){h.parent.getWorldQuaternion(_aq1);_aq2.copy(_aq1).multiply(h.quaternion);
+  const U=_av2.set(0,1,0).applyQuaternion(_aq2),F=_av1.copy(fl).applyQuaternion(_aq2);_aq3.setFromAxisAngle(U,y);F.applyQuaternion(_aq3);
+  _aq4.setFromAxisAngle(_av3.crossVectors(F,U).normalize(),p);_aq3.premultiply(_aq4);_aq2.premultiply(_aq3);h.quaternion.copy(_aq1.invert().multiply(_aq2))}
+// respiración: infla un poco el pecho alrededor del centro de su malla (o del nodo que la contiene, con lo que lleva puesto)
+function aptBreathSet(node,mesh,ax){if(!node||!mesh||!mesh.geometry)return null;mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new THREE.Vector3()).multiply(mesh.scale).add(mesh.position);
+  if(mesh!==node)c.add(node.position);return {node,c,p0:node.position.clone(),s0:node.scale.clone(),ax}}
+function aptBreath(b,v){if(!b)return;const {node:n,c,p0,s0,ax}=b,kx=1+ax[0]*v,ky=1+ax[1]*v,kz=1+ax[2]*v;n.scale.set(s0.x*kx,s0.y*ky,s0.z*kz);n.position.set(c.x+(p0.x-c.x)*kx,c.y+(p0.y-c.y)*ky,c.z+(p0.z-c.z)*kz)}
+function lbAptLoad(A){const T=LB.apt3={t:0};
+  loadGLB('aptData').then(gl=>{const R=gl.scene,G=new THREE.Group();G.position.set(APT_TX,0,APT_TZ);G.rotation.y=Math.PI;G.scale.setScalar(APT_K);G.add(R);A.add(G);T.G=G;
+    R.traverse(o=>{if(o.isMesh)o.frustumCulled=true});const N=n=>R.getObjectByName(n);
+    // Zyra quedaba un poco hundida en el piso
+    const zr=N('ZY_Gabrielbasadote');if(zr)zr.position.y+=0.1;
+    // Mewtty: inactivo (0-4 s en bucle); al acercarte se da cuenta (0,93-2,93 s) y queda atento (2,93-6,93 s en bucle)
+    const mh=N('MW_head'),ci=gl.animations.find(a=>a.name==='idle'),cn=gl.animations.find(a=>a.name==='near');
+    if(mh&&ci&&cn){const mx=new THREE.AnimationMixer(R),a1=mx.clipAction(ci),a2=mx.clipAction(cn);a1.play();a2.play();a1.setEffectiveWeight(1);a2.setEffectiveWeight(0);
+      T.mw={mx,a1,a2,head:mh,fl:new THREE.Vector3(0,0,1),st:'idle',t1:0,t2:0.93,b:0,far:0,hw:0,hy:0,hp:0}}
+    // Jvyn: la cabeza del modelo se cambia por la actual del juego; gira poco, sobre el eje del cuerpo (está recostado)
+    const jh=N('JV_head'),jm=N('JV_headm');
+    if(jh){T.jv={head:jh,q0:jh.quaternion.clone(),fl:new THREE.Vector3(0,0,1),hy:0,hp:0,hw:0}}
+    if(jm)loadGLB(CHAR_DATA.tsd).then(g2=>{const S2=g2.scene;S2.updateMatrixWorld(true);const H=new THREE.Group();H.rotation.y=Math.PI;const ms=[];
+      S2.traverse(o=>{if(o.isMesh&&new THREE.Box3().setFromObject(o).getCenter(_av1).y>103.9)ms.push(o)});
+      for(const o of ms){const M=o.matrixWorld.clone();o.removeFromParent();M.decompose(o.position,o.quaternion,o.scale);o.frustumCulled=true;H.add(o)}
+      jm.add(H);lbAptAnchors()}).catch(e=>console.warn('cabeza de Jvyn',e));
+    T.jb=aptBreathSet(N('JV_torso'),N('JV_torso_m'),[0.012,0.004,0.045]);
+    // Zyra: la cara mira hacia -z de su cabeza; se calcula hacia dónde mira el pecho para no torcer el cuello de más
+    const zh=N('ZY_head'),zt=N('ZY_torso');
+    if(zh){R.updateMatrixWorld(true);const z={head:zh,q0:zh.quaternion.clone(),fl:new THREE.Vector3(0,0,-1),hy:0,hp:0,tg:0,tf:0};
+      if(zt){zt.getWorldQuaternion(_aq1);zh.getWorldQuaternion(_aq2);const U=_av2.set(0,1,0).applyQuaternion(_aq2),F=_av1.copy(z.fl).applyQuaternion(_aq2),B=_av3.set(0,0,1).applyQuaternion(_aq1);
+        B.addScaledVector(U,-B.dot(U));z.tf=Math.atan2(U.dot(_av4.crossVectors(F,B)),F.dot(B))}
+      z.arms=[N('ZY_head'),N('ZY_arm1'),N('ZY_arm2')].filter(Boolean).map(o=>({o,y0:o.position.y}));T.zy=z}
+    T.zb=aptBreathSet(zt,N('ZY_torso_m'),[0.015,0.004,0.03]);
+    T.heads={mewtty:mh,tsd:jh,zyra:zh};lbAptAnchors()}).catch(e=>console.warn('sofá',e));
+  // Eliot, sentado en el suelo con la espalda en el borde del sofá, piernas estiradas, un brazo atrás sobre el asiento y el otro en el muslo
+  loadGLB(CHAR_DATA.eliot).then(gl=>{const r=rigR6(gl.scene,i=>/^Player/i.test(i.o.name)),q=LB_NPC_POS.eliot,E=new THREE.Group(),B=new THREE.Group();
+    // mismo tamaño que los demás del sofá (0,2133 m por unidad del modelo); r.sc es metros por unidad
+    const s=0.2133/r.sc,hip=0.5*0.2133;r.root.scale.setScalar(s);E.position.set(q[0]+0.03,0,q[1]);E.rotation.y=Math.PI/2;
+    B.position.y=hip;E.add(B);B.add(r.root);r.root.position.y=-r.legLen*s;r.root.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
+    const lean=0.25;B.rotation.x=lean;r.L.forEach((l,i)=>{l.rotation.x=Math.PI/2-lean;l.rotation.z=(i?1:-1)*0.06});
+    if(r.A[0])r.A[0].rotation.set(-1.7,0,-0.12);if(r.A[1])r.A[1].rotation.set(0.8,0,-0.3);
+    A.add(E);T.el={E,B,lean,r};lbAptAnchors()}).catch(e=>console.warn('Eliot',e))}
+// el punto para hablar y la altura del cartel salen de donde quedó la cabeza de cada uno
+function lbAptAnchors(){const T=LB.apt3;if(!T||!LB.npcs)return;const set=(id,o)=>{const n=LB.npcs[id];if(!n||!o)return;o.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(_av1);
+    n.x=c.x;n.z=c.z;n.y=c.y;n.g.position.set(c.x,0,c.z);n.th=b.max.y+0.2;if(n.tag)n.tag.m.position.y=n.th};
+  if(T.heads){set('mewtty',T.heads.mewtty);set('tsd',T.heads.tsd);set('zyra',T.heads.zyra)}
+  if(T.el){const h=T.el.r.head;if(h&&h.length){const b=new THREE.Box3();T.el.E.updateWorldMatrix(true,true);for(const o of h)b.expandByObject(o);const n=LB.npcs.eliot,c=b.getCenter(_av1);n.x=c.x;n.z=c.z;n.y=c.y;n.g.position.set(c.x,0,c.z);n.th=b.max.y+0.2;if(n.tag)n.tag.m.position.y=n.th}}}
+function lbAptTick(dt){const T=LB.apt3;if(!T||!LB.apt||!LB.apt.visible)return;T.t+=dt;const p=LB.p,t=T.t;
+  // Mewtty
+  const w=T.mw;if(w){w.head.getWorldPosition(_av5);const d=Math.hypot(p.x-_av5.x,p.z-_av5.z),near=d<2.8&&p.x>LBA_X0-0.3&&!LB.cin,talk=LB.talk&&LB.talk.npc==='mewtty';
+    if(w.st==='idle'){w.t1=(w.t1+dt)%4;if(near||talk){w.st='notice';w.t2=0.93}}
+    else if(w.st==='notice'){w.t1=(w.t1+dt)%4;w.t2+=dt;w.b=Math.min(1,w.b+dt/0.35);if(w.t2>=2.93){w.st='aware';w.t2=2.93;w.far=0}}
+    else if(w.st==='aware'){w.t2=2.93+((w.t2-2.93+dt)%4);w.b=Math.min(1,w.b+dt/0.35);w.far=near||talk?0:w.far+dt;if(w.far>3)w.st='back'}
+    else if(w.st==='back'){w.t2=2.93+((w.t2-2.93+dt)%4);w.t1=(w.t1+dt)%4;w.b=Math.max(0,w.b-dt);if(near||talk){w.st='aware';w.far=0}else if(w.b<=0){w.st='idle';w.t2=0.93}}
+    w.a1.time=w.t1;w.a2.time=w.t2;w.a1.setEffectiveWeight(1-w.b);w.a2.setEffectiveWeight(w.b);
+    // igual que con Morrow: se repone la pose de la animación antes de mezclar, para que el giro de la cabeza no se acumule
+    if(w.hq0)w.head.quaternion.copy(w.hq0);w.mx.update(0);(w.hq0||(w.hq0=new THREE.Quaternion())).copy(w.head.quaternion);
+    const on=(w.st==='notice'&&w.t2>2.1)||w.st==='aware'||(w.st==='back'&&w.b>0.5);w.hw+=((on?1:0)-w.hw)*Math.min(1,dt*(on?3:2));
+    if(w.hw>0.001){aptAim(w.head,w.fl,p.x,EYE,p.z,_aim);const k=Math.min(1,dt*5);w.hy+=(aptCl(_aim.y,1.0)-w.hy)*k;w.hp+=(aptCl(_aim.p,0.3)-w.hp)*k;aptTurn(w.head,w.fl,w.hy*w.hw,w.hp*w.hw)}}
+  // Jvyn: respira despacio y gira un poco la cabeza hacia ti (sobre la almohada), sin levantarla
+  aptBreath(T.jb,0.5+0.5*Math.sin(t*Math.PI*2/4.6));
+  const j=T.jv;if(j){j.head.quaternion.copy(j.q0);aptAim(j.head,j.fl,p.x,EYE,p.z,_aim);const on=_aim.d<3.2&&p.x>LBA_X0-0.3;j.hw+=((on?1:0)-j.hw)*Math.min(1,dt*(on?2.5:1.5));
+    const k=Math.min(1,dt*3);j.hy+=(aptCl(_aim.y*0.6,0.6)-j.hy)*k;j.hp+=(aptCl(_aim.p*0.35,0.18)-j.hp)*k;if(j.hw>0.001)aptTurn(j.head,j.fl,j.hy*j.hw,j.hp*j.hw)}
+  // Zyra: respira, y nunca te mira de frente: si tu cara entra a menos de ~63° de la suya, gira la cabeza hacia el otro lado (y baja un poco la vista si estás cerca)
+  const bz=0.5+0.5*Math.sin(t*Math.PI*2/3.8+1.3);aptBreath(T.zb,bz);
+  const z=T.zy;if(z){for(const a of z.arms)a.o.position.y=a.y0+0.02*bz;z.head.quaternion.copy(z.q0);aptAim(z.head,z.fl,p.x,EYE,p.z,_aim);
+    const yp=_aim.y,SEP=1.1,LIM=1.25,inL=th=>Math.abs(aptWrap(th-z.tf))<=LIM+1e-3,ok=th=>Math.abs(aptWrap(th-yp))>=SEP;
+    if(ok(0))z.tg=0;else if(!(ok(z.tg)&&inL(z.tg))){const c=[yp+SEP,yp-SEP].map(th=>z.tf+aptCl(aptWrap(th-z.tf),LIM)).filter(th=>ok(th-1e-3)||ok(th));
+      z.tg=c.length?c.sort((a,b)=>Math.abs(a-z.hy)-Math.abs(b-z.hy))[0]:z.tf+aptCl(aptWrap(yp+Math.PI-z.tf),LIM)}
+    const tp=_aim.d<1.9&&!ok(0)?-0.22:0,fast=Math.abs(aptWrap(z.hy-yp))<SEP,k=Math.min(1,dt*(fast?5:2.2));
+    z.hy+=(z.tg-z.hy)*k;z.hp+=(tp-z.hp)*Math.min(1,dt*2.5);aptTurn(z.head,z.fl,z.hy,z.hp)}
+  // Eliot: respira inclinando apenas el torso; las piernas quedan en el suelo
+  const e=T.el;if(e){const v=0.012*Math.sin(t*Math.PI*2/4.2+2.4);e.B.rotation.x=e.lean+v;e.r.L.forEach(l=>l.rotation.x=Math.PI/2-e.lean-v)}
+  // los carteles miran hacia ti
+  if(LB.npcs)for(const id in LB.npcs){const n=LB.npcs[id];if(n.tag)n.tag.m.rotation.y=Math.atan2(p.x-n.x,p.z-n.z)}}
+/* --- líneas de voz de Mewtty (v48): suenan al abrir su menú y con HABLAR ---
+   Si no lo tienes: la primera vez "I don't know you. Who are you?", después "No, I definitely don't know you."
+   Si lo tienes: al abrir "Oh, you again, you seem needy." (la primera vez en la sesión) o "What do you want now?";
+   con HABLAR "Tell me one thing, why do you come to see me so often?" y "What do you want now?" se van turnando. */
+VOZ.mw1='url:assets/vo/mewtty_l1.mp3?v=07fa6ded4f';VOZ.mw2='url:assets/vo/mewtty_l2.mp3?v=796837c0ea';VOZ.mw3='url:assets/vo/mewtty_l3.mp3?v=8dd40cb299';VOZ.mw4='url:assets/vo/mewtty_l4.mp3?v=40a4db46a6';VOZ.mw5='url:assets/vo/mewtty_l5.mp3?v=c77e3d3dc3';
+const MW_LINES={mw1:["I don't know you. Who are you?",'No te conozco. ¿Quién eres?'],mw2:['Oh, you again, you seem needy.','Oh, tú otra vez. Pareces necesitado.'],
+  mw3:['Tell me one thing, why do you come to see me so often?','Dime una cosa, ¿por qué vienes a verme tan seguido?'],mw4:['What do you want now?','¿Qué quieres ahora?'],mw5:["No, I definitely don't know you.",'No, definitivamente no te conozco.']};
+const MWV={open:0,talk:0};
+function mewVoz(k){const L=MW_LINES[k];if(!L)return '';uiAudioInit();if(UIA.ctx){if(UIA.ctx.state==='suspended')UIA.ctx.resume();voxPlay(k,UIA.ctx,UIA.ctx.destination,1,true,b=>lbSub('Mewtty: '+L[0],b.duration+0.6))}return L[1]}
+function mwOpenLine(){MWV.talk=0;if(!charOwned('mewtty')){let met=false;try{met=localStorage.getItem('mewttyMet')==='1';localStorage.setItem('mewttyMet','1')}catch(e){}return met?'mw5':'mw1'}
+  return MWV.open++?'mw4':'mw2'}
+function mwTalkLine(){if(!charOwned('mewtty'))return MWV.talk++%2?'mw1':'mw5';return MWV.talk++%2?'mw4':'mw3'}
 /* ---------- v46: árbol de Jvyn (taller, metal, búnker) y de Mewtty (comodidad), herramientas ---------- */
 const jvOn=id=>pick==='tsd'&&skOn(id),mwOn=id=>pick==='mewtty'&&skOn(id);
 // AHORRO DE MATERIAL: cada pieza suma 0,15; al juntar 1 la pieza sale gratis (más o menos 1 de cada 7)
@@ -6670,7 +6766,9 @@ setTimeout(()=>{tap('bSx',mwSx);tap('bZn',mwDash);tap('bRa',mwRa);
 const LBH_X0=-7.6,LBH_X1=-3.65,LBH_Z0=-1.4,LBH_Z1=3.4,LB_CX0=-10.0,LB_CZ=[-0.25,2.25],LB_EW=0.7;
 // zonas por las que se puede caminar (ya descontado el radio del personaje)
 const LB_WALK=[[-LBW+0.26,LBW-0.26,-LBW+0.31,LBW-0.26],[-LBW-0.45,-LBW+0.3,LB_DZ-0.34,LB_DZ+0.34],[LBH_X0+0.26,LBH_X1-0.26,LBH_Z0+0.26,LBH_Z1-0.26],
-  [LBW-0.3,LBA_X0+0.45,LBA_DZ-0.34,LBA_DZ+0.34],[LBA_X0+0.26,LBA_NX-0.5,LBA_Z0+0.26,LBA_Z1-0.26]];
+  [LBW-0.3,LBA_X0+0.45,LBA_DZ-0.34,LBA_DZ+0.34],
+  // v48: el departamento sin el sofá, Zyra ni las piernas de Eliot
+  [LBA_X0+0.26,5.05,LBA_Z0+0.26,LBA_Z1-0.26],[5.05,6.0,0.25,LBA_Z1-0.26],[6.0,6.3,0.36,LBA_Z1-0.26],[6.3,6.72,0.36,0.82],[6.3,7.62,2.48,LBA_Z1-0.26]];
 function lbWalk(x,z){for(const a of LB_WALK)if(x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3])return true;return false}
 function lbCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return {c,g:c.getContext('2d'),t,w,h}}
 function lbHall(){const S=LB.scene,M=LB.M,W=LBW,X0=LBH_X0,X1=LBH_X1,Z0=LBH_Z0,Z1=LBH_Z1,CX=LB_CX0,EH=2.1,BT=0.025,BH=0.13,bb=(x0,z0,x1,z1)=>lbBox(x0,0,z0,x1,BH,z1,M.base,0.6);
@@ -6846,7 +6944,7 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
   if(LB.cub){const z=LB_CZ[LB.cub.i],t=performance.now()/1000;camera.position.set(LBH_X0+1.7,1.5,z+Math.sin(t*0.25)*0.12);camera.lookAt(LB_CX0+0.6,0.9,z);
     if(camera.fov!==62){camera.fov=62;camera.updateProjectionMatrix()}return}
   if(EMO.on&&EMO.ctx==='lobby'){emLobbyCam();return}
-  if(LB.talk){const w=LB.mw,np=LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc];if(np)_lv1.set(np.x,1.02,np.z);else if(w&&w.head)w.head.getWorldPosition(_lv1);else _lv1.set(0,0.9,LB.zc-0.25);
+  if(LB.talk){const w=LB.mw,np=LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc];if(np)_lv1.set(np.x,np.y||1.02,np.z);else if(w&&w.head)w.head.getWorldPosition(_lv1);else _lv1.set(0,0.9,LB.zc-0.25);
     const dx=_lv1.x-p.x,dy=_lv1.y-EYE,dz=_lv1.z-p.z,ty=Math.atan2(-dx,-dz)-0.18,tp=Math.atan2(dy,Math.hypot(dx,dz)||1),k=Math.min(1,dt*4);
     c.yaw=lerpAng(c.yaw,ty,k);c.pitch+=(tp-c.pitch)*k;p.yaw=c.yaw}
   const bob=(1-Math.abs(Math.sin(AV.phase||0)))*(0.018+0.02*(AV.rw||0))*(AV.w||0);
@@ -6856,7 +6954,7 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
 function lbNear(){if(!lbInputOK())return null;const p=LB.p;
   if(LB.mw&&Math.abs(p.x)<LB.hw+0.55&&p.z<-LBW+1.45)return 'mw';
   if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
-function lbTalkPos(){const el=$('lbTalk'),np=LB.talk&&LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc],v=(np?_lv1.set(np.x-0.2,1.15,np.z+0.55):_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1)).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
+function lbTalkPos(){const el=$('lbTalk'),np=LB.talk&&LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc],v=(np?_lv1.set(np.x-0.2,(np.y||1.02)+0.13,np.z+0.55):_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1)).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
   let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
 function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
   $('lbDot').classList.toggle('on',LB.scrHov>=0)
@@ -6864,7 +6962,7 @@ function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near
   const n2=1+Object.values(LB.others).filter(r=>r.g.visible).length,on=$('lbOn');on.hidden=!LB.net;if(LB.net)on.textContent='EN LA SALA: '+n2}
 function lbTick(dt){if(!LB.act)lbSwitch(true);renderer.toneMappingExposure=1.1;
   LB.cubCD=Math.max(0,(LB.cubCD||0)-dt);lbPollTick(dt);lbCubTick(dt);
-  lbMove(dt);lbMorrowTick(dt);lbCamera(dt);lbAptVis();lbOthers(dt);lbNetTick(dt);lbUI()}
+  lbMove(dt);lbMorrowTick(dt);lbCamera(dt);lbAptVis();lbAptTick(dt);lbOthers(dt);lbNetTick(dt);lbUI()}
 /* --- en línea: quién está en la sala --- */
 function lbNetOn(){if(LB.net||!NET.user||!NET.F)return;const F=NET.F,uid=NET.user.id,ref=F.ref(F.db,'lobby/'+uid);
   LB.net={uid,ref,t:0,last:-99,lx:1e9,lz:1e9,ly:1e9,force:true};try{F.onDisconnect(ref).remove().catch(()=>{})}catch(e){}
