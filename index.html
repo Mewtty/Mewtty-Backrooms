@@ -3252,9 +3252,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 46';
+const GAME_VER='16-DIC · 47';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=46;
+const GAME_VN=47;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3929,7 +3929,8 @@ function nvToggle(){if(state!=='play'||!fel()||E.state==='caught')return;
   NV.on=true;NV.lk=2;sndB64(SND_SIGIN,0.9);setTimeout(voxSig,350)}
 function nvTick(dt){
   if(NV.lk>0)NV.lk=Math.max(0,NV.lk-dt);
-  if(NV.on){NV.e=Math.max(0,NV.e-dt/35);if(NV.e<=0)nvOff()}
+  if(MW.ra>0&&fel()){NV.e=Math.min(1,NV.e+0.09*dt);NV.wait=0}
+  else if(NV.on){NV.e=Math.max(0,NV.e-dt/35);if(NV.e<=0)nvOff()}
   else if(NV.wait>0)NV.wait-=dt;else NV.e=Math.min(1,NV.e+dt/25);
   if(KN.cd>0)KN.cd=Math.max(0,KN.cd-dt);
   NV.k+=((NV.on&&state==='play'?1:0)-NV.k)*Math.min(1,dt*5);
@@ -4313,12 +4314,12 @@ const SK_TREE={
       cc:{n:'AHORRO DE ENERGÍA',d:'El hambre y la sed bajan un 20% más lento, y golpear con la palanca o correr casi no te dan hambre ni sed.',fx:1},
       ccc:{n:'SIGILO EXTREMO',d:'Botón nuevo (tecla K). Con el Sigilo Felino activo aguantas la respiración 10 s: de noche Clark tiene que estar a menos de 5 m para verte y casi no te oye. Se recarga en 35 s.',fx:1},
       cd:{n:'ZANCADA',d:'Botón nuevo (tecla X). Un saltito rápido hacia delante. Tienes 2 cargas y cada una vuelve en 4 s.',fx:1},
-      cdc:{n:'RESISTENCIA ATLÉTICA',d:'Botón nuevo (tecla Y). Durante 20 s recuperas aliento incluso corriendo (lento) y quieto mucho más rápido. Se recarga en 45 s.',fx:1}}},
+      cdc:{n:'RESISTENCIA ATLÉTICA',d:'Botón nuevo (tecla Y). Durante 20 s recuperas aliento incluso corriendo (lento) y quieto mucho más rápido, y el Sigilo Felino se recarga aunque lo estés usando. Se recarga en 45 s.',fx:1}}},
   tsd:{spec:'ARQUITECTO',sd:'Jvyn ve planos donde los demás ven escombros.',b1:'CONSTRUCCIÓN',b2:'TALLER Y RECURSOS',a:'Una lámpara de obra en el pecho, de esas que se usan para trabajar de noche.',
     n:{c:{n:'AHORRO DE MATERIAL',d:'Todo lo que construyes gasta un poco menos: más o menos 1 de cada 7 piezas de madera o metal te sale gratis, y el cofre cuesta 5 de madera.',fx:1},
       cc:{n:'PLANOS NUEVOS',d:'Desbloquea la BARRICADA DE METAL y las ESQUINAS de madera y de metal.',fx:1},
       ccc:{n:'DESARMADOR',d:'Sacas más metal al romper muebles: los escritorios dan 2 más y las cajas casi siempre traen metal.',fx:1},
-      cccc:{n:'REFUERZO',d:'Tus barricadas aguantan más golpes.'},
+      cccc:{n:'REFUERZO',d:'Las barricadas, esquinas y puertas que construyes tienen 2,5 veces más vida (el doble y la mitad más).',fx:1},
       ccccc:{n:'BÚNKER',d:'Puedes construir la PUERTA DE BÚNKER: metálica, con volante, lo más resistente del juego.',fx:1},
       cd:{n:'TALLER',d:'Construyes una MESA DE TRABAJO. Cualquier jugador puede usarla para fabricar la LLAVE INGLESA y el SOPLETE.',fx:1},
       cdc:{n:'SENSOR MEJORADO',d:'El Sensor de latidos dura 30 segundos encendido en vez de 20.',fx:1},
@@ -6000,7 +6001,7 @@ function infPlaceTick(){const pl=INF.place;if(!pl)return;if(pl.chest){const q=ch
   pl.g.position.set(p.cx,curF*FH,p.cz);pl.g.rotation.y=p.ry;pl.g.scale.x=p.gs||p.sx;pl.gm.color.set(p.ok?0x4aa8ff:0xff4a3d)}
 function infPlace(){const pl=INF.place;if(pl&&pl.chest){chBuild();return}if(!pl||!pl.p)return;const p=pl.p,def=pl.def;
   if(!p.ok){msg('No cabe ahí.',1.5);return}
-  const id=netId('b');barCreate(def,p,curF,id);ix({k:'bp',id,d:def.id,f:curF,p:JSON.stringify({cx:p.cx,cz:p.cz,ry:p.ry,along:p.along,W:p.W,sx:p.sx,ext:p.ext||0,gs:p.gs||0,tiles:p.tiles,corner:p.corner?1:0})});
+  const id=netId('b');p.rf=jvOn('cccc')?1:0;barCreate(def,p,curF,id);ix({k:'bp',id,d:def.id,f:curF,p:JSON.stringify({cx:p.cx,cz:p.cz,ry:p.ry,along:p.along,W:p.W,sx:p.sx,ext:p.ext||0,gs:p.gs||0,tiles:p.tiles,corner:p.corner?1:0,rf:p.rf})});
   sfxClick();infCancel();msg('Plano puesto: con la MADERA en la mano, mira la barricada azul y pulsa E (o PONER) para armarla.',3.5)}
 function barCreate(def,p,f,id){
   const mw=barMat(),mm=new THREE.MeshStandardMaterial({map:metalTex,color:0xffffff,metalness:0.6,roughness:0.5,emissive:new THREE.Color(0xffffff),emissiveMap:metalTex,emissiveIntensity:0.18});
@@ -6008,7 +6009,7 @@ function barCreate(def,p,f,id){
   // plano azul: cada pieza empieza transparente y se arma con madera (o metal)
   for(const q of g.userData.parts){q.me.material=BP_MAT;q.me.userData.ghost=true}
   for(const q of g.userData.refs){q.me.userData.ghost=true}
-  const hb=barHpBase(def,p.W);
+  const hb=Math.round(barHpBase(def,p.W)*(p.rf?2.5:1));
   const o={id,g,kind:'bar',def,W:p.W,f,hp:0,hpBase:hb,hpMax:hb,cx:p.cx,cz:p.cz,y0:f*FH,sh:0,drs:[],mats:[mw,mm],lk:0.2,tiles:p.tiles,parts:g.userData.parts,refs:g.userData.refs,rb:0,built:0,door:isDoorDef(def)?{open:false,a:0}:null,leaf:g.userData.leaf||null};
   infLight(o);g.traverse(m=>{if(m.isMesh)m.userData.io=o});infRoot.add(g);INF.objs.push(o);INF.bars.push(o);
   const hw=p.W*p.sx/2,hx=p.along==='x'?hw:0.13,hz=p.along==='x'?0.13:hw;o.box={x0:p.cx-hx,x1:p.cx+hx,z0:p.cz-hz,z1:p.cz+hz,o};if(p.corner){const [A,B]=cornerBoxes(p.cx,p.cz,p.ry);o.box={...A,o};o.box2={...B,o}}return o}
@@ -6640,11 +6641,11 @@ function mwSx(){if(state!=='play'||!mwOn('ccc')||P.alive===false)return;if(MW.sx
   if(MW.sxCd>0){msg('SIGILO EXTREMO se está recargando.',1.4);return}if(!(fel()&&NV.on)){msg('Primero activa el Sigilo Felino.',1.6);return}
   MW.sx=MW_SX;mwBeep(320,180,0.06);msg(mwNight()?'Aguantas la respiración: Clark tiene que acercarse mucho para verte.':'Aguantas la respiración (funciona de noche).',2)}
 function mwDash(){if(state!=='play'||!mwOn('cd')||P.alive===false||EMO.on||LV.cin||PW.cin||DR.cin)return;if(MW.zn<1){msg('La ZANCADA se está recargando.',1.2);return}if(MW.dash>0||!P.gr)return;
-  MW.zn--;if(MW.znT<=0)MW.znT=MW_ZNT;MW.dash=0.24;MW.dx=-Math.sin(P.yaw);MW.dz=-Math.cos(P.yaw);P.vy=3.3;P.gr=false;P.y+=0.02;P.noise=Math.max(P.noise||0,0.45);sfxSlide()}
+  MW.zn--;if(MW.znT<=0)MW.znT=MW_ZNT;MW.dash=0.15;MW.dx=-Math.sin(P.yaw);MW.dz=-Math.cos(P.yaw);P.vy=2.6;P.gr=false;P.y+=0.02;P.noise=Math.max(P.noise||0,0.45);sfxSlide()}
 function mwRa(){if(state!=='play'||!mwOn('cdc')||P.alive===false)return;if(MW.ra>0)return;if(MW.raCd>0){msg('RESISTENCIA ATLÉTICA se está recargando.',1.4);return}MW.ra=MW_RA;mwBeep(400,700,0.05);msg('Resistencia atlética: recuperas aliento incluso corriendo.',2)}
 // el aliento con RESISTENCIA ATLÉTICA: sube lento corriendo y rápido quieto
 function mwStam(run,len){const b=skOn('b')?0.85:1,bb=skOn('bb')?1.15:1;if(MW.ra>0)return run?0.035:0.12*bb*(len>0?1.3:2.4);return run?-0.1/1.2*b:0.12*bb}
-function mwMove(dt){if(MW.dash<=0)return;MW.dash-=dt;const v=8.6*dt,mx=MW.dx*v,mz=MW.dz*v;if(!pBlk(P.x+mx,P.z,0.2,false))P.x+=mx;else MW.dash=0;if(!pBlk(P.x,P.z+mz,0.2,false))P.z+=mz;else MW.dash=0}
+function mwMove(dt){if(MW.dash<=0)return;MW.dash-=dt;const v=7*dt,mx=MW.dx*v,mz=MW.dz*v;if(!pBlk(P.x+mx,P.z,0.2,false))P.x+=mx;else MW.dash=0;if(!pBlk(P.x,P.z+mz,0.2,false))P.z+=mz;else MW.dash=0}
 function mwRing(id,show,p,cls,cnt){const b=$(id);if(!b)return;if(b.hidden===show)b.hidden=!show;if(!show)return;const v=Math.max(0,Math.min(1,p)).toFixed(3);if(b.dataset.p!==v){b.dataset.p=v;b.style.setProperty('--p',v)}
   for(const c of ['act','cd'])b.classList.toggle(c,cls===c);if(cnt!=null){const i=b.querySelector('.cnt');if(i&&i.textContent!==String(cnt))i.textContent=cnt}}
 function mwTick(dt){const pl=state==='play'&&P.alive!==false;
