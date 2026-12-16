@@ -3370,7 +3370,7 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 57';
+const GAME_VER='16-DIC · 58';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
 const GAME_VN=57;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
@@ -5152,6 +5152,8 @@ function snPose(){const c=AV.cur,fr=snFrame(SN.t);camera.updateMatrixWorld(true)
     c.A[1].visible=true;place(c.A[1],fr.r,armPost(prsGeo(c,c.A[1])));if(c.A[0]){c.A[0].visible=true;place(c.A[0],fr.l,armPost(prsGeo(c,c.A[0])))}}}
 function snSources(){const out=[],md=SN.mode,want=md==='f'?'pizza':md==='w'?'can':'wood',add=(x,z,f,k)=>{if((f||0)===curF)out.push({x,z,f,k})},has=a=>!!a&&a.some(i=>i&&i.id===want);
   if(C.ready&&E.state!=='caught')add(E.x,E.z,E.f,'e');
+  // v58: los compañeros vuelven a salir (celeste) busques lo que busques, solo si están en tu mismo piso
+  if(MP.active)for(const r of Object.values(MP.remotes))if(r&&r.alive)add(r.x,r.z,r.L||0,'a');
   // modo supervivencia: solo lo que estás buscando (muebles = madera, cajas de pizza = comida, latas = agua, y bolsas o cofres que lo tengan)
   if(INF.on){for(const o of INF.objs){if(o.dead||o.kind==='bar')continue;const c=o.g.position;
       if(md==='m'||(md==='f'&&o.pz&&o.pz.sl.length)||(md==='w'&&o.can))add(c.x,c.z,o.f,md)}
@@ -5160,7 +5162,7 @@ function snSources(){const out=[],md=SN.mode,want=md==='f'?'pizza':md==='w'?'can
   return out}
 // cambiar lo que busca: tecla Q (PC), el botón de arriba o tocar la parte de arriba de la pantalla (celular)
 function snModeNext(){if(SN.st==='off')return false;SN.mode=SN_MODES[(SN_MODES.indexOf(SN.mode)+1)%SN_MODES.length];try{localStorage.setItem('snMode',SN.mode)}catch(e){}
-  SN.dots=SN.dots.filter(d=>d.k==='e');SN.near=null;if(SN.live&&SN.pt>SN.RING&&SN.pt<SN.PER-0.35)SN.pt=SN.PER-0.35;try{sfxClick()}catch(e){}snModeUI();snDraw();return true}
+  SN.dots=SN.dots.filter(d=>d.k==='e'||d.k==='a');SN.near=null;if(SN.live&&SN.pt>SN.RING&&SN.pt<SN.PER-0.35)SN.pt=SN.PER-0.35;try{sfxClick()}catch(e){}snModeUI();snDraw();return true}
 function snModeUI(){const b=$('snMode');if(!b)return;const on=SN.st!=='off'&&!$('bSn').hidden;if(b.hidden!==!on)b.hidden=!on;if(!on)return;const t=SN_MI[SN.mode]+' BUSCANDO: '+SN_MN[SN.mode];
   if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML='<b></b><small>'+(IS_MOBILE?'toca aquí arriba para cambiar':'Q · cambiar')+'</small>';b.querySelector('b').textContent=t;b.style.setProperty('--c','rgb('+SN_MC[SN.mode]+')')}}
 function snTapOK(){return state==='play'&&SN.st!=='off'&&SN.st!=='put'&&!$('bSn').hidden}
@@ -5190,7 +5192,7 @@ function snUpdate(dt){SN.USE=jvOn('cdc')?30:20;const b=$('bSn'),fx=$('bSnFix');c
     const r0=snRad(0)+(1-snRad(0))*Math.min(1,Math.max(0,(SN.pt<pp?0:pp)/SN.RING)),r1=snRad(0)+(1-snRad(0))*Math.min(1,SN.pt/SN.RING);
     if(SN.pt<=SN.RING+dt){for(const s_ of snSources()){const dx=s_.x-P.x,dz=s_.z-P.z,d=Math.hypot(dx,dz);if(d>SN.R)continue;
       let a=Math.atan2(-dx,-dz)-P.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>Math.PI/2)continue;const rr=snRad(d);
-      if(rr>r0&&rr<=r1){if(s_.k!=='e'){if(SN.cnt>=10)continue;SN.cnt++}SN.dots.push({a,rr,k:s_.k,t:SN.pt,up:0});if(!SN.near||d<SN.near.d)SN.near={d,k:s_.k};const nw=performance.now();if(s_.k==='e'||nw-SN.lb>90){SN.lb=nw;snBlip(s_.k)}}}}}
+      if(rr>r0&&rr<=r1){if(s_.k!=='e'&&s_.k!=='a'){if(SN.cnt>=10)continue;SN.cnt++}SN.dots.push({a,rr,k:s_.k,t:SN.pt,up:0});if(!SN.near||d<SN.near.d)SN.near={d,k:s_.k};const nw=performance.now();if(s_.k==='e'||nw-SN.lb>90){SN.lb=nw;snBlip(s_.k)}}}}}
   snDraw()}
 function snDraw(){const x=SN.cx;if(!x)return;const W=SN.cv.width,H=SN.cv.height;
   if(!SN.live&&!SN.broke){x.fillStyle='#050605';x.fillRect(0,0,W,H);if(SN.tex)SN.tex.needsUpdate=true;return}
@@ -5217,7 +5219,7 @@ function snDraw(){const x=SN.cx;if(!x)return;const W=SN.cv.width,H=SN.cv.height;
     x.lineWidth=3;x.strokeStyle=`rgba(225,255,210,${0.9*al})`;x.shadowColor='rgba(200,255,180,.9)';x.shadowBlur=10;x.beginPath();x.arc(ox,oy,rr,Math.PI+0.18,-0.18);x.stroke();x.shadowBlur=0}
   // puntos
   for(const d of SN.dots){const age=SN.pt-d.t,al=age<SN.SHOW?1:Math.max(0,1-(age-SN.SHOW)/0.35);if(al<=0)continue;const a=-Math.PI/2-d.a,px=ox+Math.cos(a)*R*d.rr,py=oy+Math.sin(a)*R*d.rr;
-    const col=d.k==='e'?'255,70,60':SN_MC[d.k]||'232,255,215';x.globalAlpha=al*(d.up?0.6:1);
+    const col=d.k==='e'?'255,70,60':d.k==='a'?'120,210,255':SN_MC[d.k]||'232,255,215';x.globalAlpha=al*(d.up?0.6:1);
     x.fillStyle=`rgb(${col})`;x.shadowColor=`rgba(${col},.9)`;x.shadowBlur=10;x.beginPath();x.arc(px,py,H*0.016,0,Math.PI*2);x.fill();x.shadowBlur=0;
     if(d.up){x.font=`${Math.round(H*0.04)}px VT323,monospace`;x.fillText(d.up>0?'▲':'▼',px+H*0.035,py)}x.globalAlpha=1}
   x.font=`${Math.round(H*0.065)}px VT323,monospace`;x.fillStyle=`rgb(${SN_MC[SN.mode]})`;x.textAlign='left';x.fillText('> '+SN_MN[SN.mode],W*0.07,H*0.1);x.textAlign='center';
