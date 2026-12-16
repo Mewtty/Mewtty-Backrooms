@@ -438,6 +438,47 @@ body.mobile #lbAct{left:auto;right:18px;bottom:24px;transform:none;font-size:22p
 #lbTalkOpt button.dim{opacity:.72}
 #lbTalkOpt button:hover,#lbTalkOpt button:focus-visible{background:rgba(255,255,255,.16);border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.32)}
 #lbTalkOpt button:focus-visible::after{content:'◂';opacity:.85}
+#lbTalkCoin[hidden]{display:none}#lbTalkOpt button.lock{opacity:.55;border-style:dashed}#lbTalkOpt button.lock .oi{filter:grayscale(1)}
+/* v45: árbol de habilidades */
+#skt{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.55);font-family:VT323,monospace;color:#ececec}
+#skt[hidden]{display:none}#hub.skt #lbAct,#hub.skt #lbChat,#hub.skt #lbDot{display:none}
+#skt .skw{position:relative;width:min(980px,96vw);max-height:94vh;display:flex;flex-direction:column;padding:12px 14px;border:1px solid rgba(255,255,255,.32);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(160deg,rgba(44,44,48,.92),rgba(14,14,16,.9));box-shadow:0 0 18px rgba(255,255,255,.16),inset 0 0 26px rgba(255,255,255,.06);animation:lbIn .3s ease}
+#skt .lbc{position:absolute;width:12px;height:12px;border:2px solid rgba(255,255,255,.8);pointer-events:none}
+#skt .lbc.a{left:-5px;top:-5px;border-right:0;border-bottom:0}#skt .lbc.b{right:-5px;top:-5px;border-left:0;border-bottom:0}#skt .lbc.c{left:-5px;bottom:-5px;border-right:0;border-top:0}#skt .lbc.d{right:-5px;bottom:-5px;border-left:0;border-top:0}
+#skt .lbdot{width:8px;height:8px;flex:none;border-radius:50%;background:#9be38a;box-shadow:0 0 6px #9be38a}
+.skhd{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:6px;margin-bottom:8px}
+.skhd b{font-weight:400;font-size:24px;letter-spacing:.2em;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.35)}.skhd small{flex:1;font-size:16px;opacity:.6;letter-spacing:.12em}
+#sktCoin{display:flex;align-items:center;gap:4px;font-size:19px;padding:1px 8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28)}#sktCoin img{width:18px;height:18px}#sktCoin b{font-size:19px;letter-spacing:0}
+#sktX{font:22px/1 VT323,monospace;min-height:0;width:36px;height:34px;padding:0;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.skinfo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:20px}.skinfo>b{font-weight:400;color:#fff;letter-spacing:.1em}
+.skxp{position:relative;flex:1;min-width:170px;height:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4)}
+.skxp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9a9a9a,#e8e8e8);box-shadow:0 0 8px rgba(255,255,255,.4)}
+.skxp span{position:relative;display:block;text-align:center;font-size:17px;line-height:20px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#sktUp{font:18px/1 VT323,monospace;letter-spacing:.08em;min-height:0;padding:6px 10px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);color:#fff;border:1px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.3)}
+#sktUp img{width:16px;height:16px}#sktUp:disabled{opacity:.45;box-shadow:none}#sktUp[hidden]{display:none}
+#sktNote{margin:6px 0 8px;font-size:17px;opacity:.75}
+.skbody{display:flex;gap:12px;min-height:0;flex:1;overflow:auto}
+#sktGrid{flex:1;display:grid;grid-template-columns:minmax(92px,.8fr) repeat(4,minmax(92px,1fr));grid-auto-rows:minmax(50px,auto);gap:7px 8px;align-content:start}
+.skh{font-size:14px;letter-spacing:.12em;opacity:.6;text-align:center;align-self:end;border-bottom:1px solid rgba(255,255,255,.2)}.skh.sp{opacity:.8}
+.skr{display:flex;flex-direction:column;justify-content:center;padding:0 6px;border-left:2px solid rgba(255,255,255,.18);opacity:.5}.skr.ok{opacity:1;border-color:#fff}
+.skr b{font-weight:400;font-size:15px;letter-spacing:.06em}.skr small{font-size:13px;opacity:.7}
+.skn{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:5px 7px;font:15px/1.05 VT323,monospace;text-align:left;color:#f0f0f0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.28)}
+.skn b{font-weight:400}.skn small{font-size:13px;opacity:.65;letter-spacing:.05em}
+.skn.ln::before{content:'';position:absolute;left:50%;top:-8px;height:7px;border-left:1px solid rgba(255,255,255,.35)}
+.skn.own{background:rgba(255,255,255,.2);border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.35);color:#fff}
+.skn.av{border-color:#9be38a;box-shadow:0 0 10px rgba(155,227,138,.35)}.skn.av small{color:#9be38a;opacity:1}
+.skn.lock{opacity:.6}.skn.soon{opacity:.38;border-style:dashed}
+.skn.sel{outline:2px solid #fff;outline-offset:1px}
+#sktDet{width:min(260px,30%);flex:none;padding:8px 10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px;align-self:start}
+.skdn{font-weight:400;font-size:22px;color:#fff;letter-spacing:.06em}.skdk{font-size:14px;opacity:.6}.skdd{margin:0;font-size:18px;line-height:1.15}
+.skds{margin:0;font-size:16px;color:#ffd27a;letter-spacing:.1em}.skdo{margin:0;font-size:17px;color:#9be38a}.skdw{margin:0;font-size:16px;opacity:.75}.skd0{margin:0;font-size:17px;opacity:.7}
+.skgo{font:20px/1 VT323,monospace;letter-spacing:.12em;min-height:0;padding:8px;background:rgba(155,227,138,.15);color:#fff;border:1px solid #9be38a}.skgo:disabled{opacity:.35;border-color:rgba(255,255,255,.4);background:none}
+#sktMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:20px;background:rgba(0,0,0,.8);padding:5px 14px;border:1px solid rgba(255,255,255,.35);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#sktMsg.on{opacity:1}
+body.mobile #skt .skw{padding:8px 10px}body.mobile .skhd b{font-size:19px}body.mobile .skhd small{font-size:13px}body.mobile .skinfo{font-size:16px;gap:8px}
+body.mobile #sktNote{font-size:14px;margin:3px 0 5px}body.mobile #sktGrid{grid-auto-rows:minmax(40px,auto);gap:5px 6px;grid-template-columns:minmax(70px,.7fr) repeat(4,minmax(78px,1fr))}
+body.mobile .skn{font-size:13px;padding:3px 5px}body.mobile .skn small,body.mobile .skr small,body.mobile .skh{font-size:11px}body.mobile .skr b{font-size:12px}
+body.mobile #sktDet{width:30%;padding:6px}body.mobile .skdn{font-size:18px}body.mobile .skdd{font-size:15px}body.mobile .skgo{font-size:17px;padding:6px}
 #lbTalk .lbf{margin-top:8px;font-size:13px;letter-spacing:.12em;opacity:.45;text-align:right}
 body.mobile #lbTalk{width:min(320px,48vw)}body.mobile #lbTalkTxt{font-size:16px}body.mobile #lbTalkOpt button{font-size:16px;padding:6px 8px}body.mobile #lbTalkOpt button.big .ot b{font-size:19px}
 body.mobile #lbTalkOpt .ot small{font-size:12px}body.mobile #lbTalk .lbf{display:none}
@@ -666,8 +707,14 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="lbOn" hidden></div>
   <div id="lbJoy" aria-hidden="true"><i></i></div>
   <button id="lbAct" hidden></button>
-  <div id="lbChat"><div id="lbChatLog" aria-live="polite"></div><form id="lbChatF" autocomplete="off"><input id="lbChatIn" maxlength="200" enterkeyhint="send" placeholder="Enter o T para escribir · /comandos"></form><button type="button" id="lbChatB" aria-label="Escribir en el chat">💬</button></div><div id="lbDot"></div><div id="lbRoomP" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b id="lbRpT">SALA 1</b><small id="lbRpS"></small></div><div id="lbRpBody"></div></div><div id="lbTalk" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b>MORROW</b><small>TIENDA · MESÓN</small><span id="lbTalkCoin"><img alt=""><b>0</b></span></div><div id="lbTalkTxt"></div><div id="lbTalkOpt"></div><div class="lbf">↑ ↓ MOVER · E / ENTER ELEGIR · ESC SALIR</div></div>
+  <div id="lbChat"><div id="lbChatLog" aria-live="polite"></div><form id="lbChatF" autocomplete="off"><input id="lbChatIn" maxlength="200" enterkeyhint="send" placeholder="Enter o T para escribir · /comandos"></form><button type="button" id="lbChatB" aria-label="Escribir en el chat">💬</button></div><div id="lbDot"></div><div id="lbRoomP" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b id="lbRpT">SALA 1</b><small id="lbRpS"></small></div><div id="lbRpBody"></div></div><div id="lbTalk" hidden><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i><div class="lbh"><span class="lbdot"></span><b id="lbTalkN">MORROW</b><small id="lbTalkS">TIENDA · MESÓN</small><span id="lbTalkCoin"><img alt=""><b>0</b></span></div><div id="lbTalkTxt"></div><div id="lbTalkOpt"></div><div class="lbf">↑ ↓ MOVER · E / ENTER ELEGIR · ESC SALIR</div></div>
 </div>
+<div id="skt" hidden><div class="skw"><i class="lbc a"></i><i class="lbc b"></i><i class="lbc c"></i><i class="lbc d"></i>
+  <div class="skhd"><span class="lbdot"></span><b id="sktT">ÁRBOL</b><small id="sktS"></small><span id="sktCoin"><img data-ic="coin" alt=""><b>0</b></span><button id="sktX" aria-label="Cerrar">✕</button></div>
+  <div class="skinfo"><b id="sktRank"></b><div class="skxp"><i id="sktXpI"></i><span id="sktXpN"></span></div><b id="sktPts"></b><button id="sktUp" hidden></button></div>
+  <p id="sktNote"></p>
+  <div class="skbody"><div id="sktGrid"></div><div id="sktDet"></div></div>
+  <div id="sktMsg"></div></div></div>
 <div id="lbSub"></div>
 <div id="prof" hidden>
   <div class="phd"><h2>PERFIL</h2><button class="sq" id="pClose" aria-label="Cerrar perfil">✕</button></div>
@@ -3180,9 +3227,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 44';
+const GAME_VER='16-DIC · 45';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=44;
+const GAME_VN=45;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -3261,6 +3308,7 @@ const CMDS={
   chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   mantenimientoon:{n:'MantenimientoOn',d:'cierra el juego para los que no son admins',f:()=>maintSet(true)},
   mantenimientooff:{n:'MantenimientoOff',d:'vuelve a abrir el juego para todos',f:()=>maintSet(false)},
+  xp:{n:'XP',d:'dar XP a un personaje: /XP jvyn 500 · /XP jvyn 500 @usuario · /XP todos 1000 · /XP reset jvyn',f:t=>xpCmd(t)},
   tester:{n:'Tester',d:'add/remove correo: testers que entran durante el mantenimiento · list: ver la lista',f:t=>testerCmd(t)},
   ayuda:{d:'muestra los comandos',f:()=>chatSys('Comandos: '+Object.keys(CMDS).map(k=>'/'+(CMDS[k].n||k[0].toUpperCase()+k.slice(1))+' ('+CMDS[k].d+')').join(' · '))}
 };
@@ -3647,8 +3695,8 @@ const CLS={owned:{},eq:null,sel:'eliot',off:null};
 const clsHas=id=>id==='eliot'||!!CLS.owned[id],clsIsEq=id=>id==='eliot'?!CLS.eq:CLS.eq===id;
 try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null}catch(e){}
 function clsLogin(u){const F=NET.F;CLS.off&&CLS.off();
-  CLS.off=F.onValue(F.ref(F.db,'users/'+u.uid),sn=>{const v=sn.val()||{};CLS.owned=v.classes||{};CLS.eq=v.eqc&&CLS.owned[v.eqc]?v.eqc:null;ANIMS.owned=v.anims||{};ANIMS.fl=v.eqa&&ANIMS.owned[v.eqa]?v.eqa:null;EMS.s=emsParse(v.emo);CHOWN.owned=v.chars||{};CHOWN.eq=v.eqch&&charOwned(v.eqch)?v.eqch:'eliot';if(state==='menu')charApply();clsRender();shopRender();custRender()},()=>{})}
-function clsLogout(){CLS.off&&CLS.off();CLS.off=null;try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null;ANIMS.owned=JSON.parse(localStorage.getItem('animOwned')||'{}');ANIMS.fl=localStorage.getItem('animFl')||null;if(!ANIMS.owned[ANIMS.fl])ANIMS.fl=null;EMS.s=emsParse(JSON.parse(localStorage.getItem('emoSlots')||'{}'));CHOWN.owned=JSON.parse(localStorage.getItem('charOwned')||'{}');const ce=localStorage.getItem('charEq');CHOWN.eq=ce&&charOwned(ce)?ce:'eliot';if(state==='menu')charApply()}catch(e){}}
+  CLS.off=F.onValue(F.ref(F.db,'users/'+u.uid),sn=>{const v=sn.val()||{};CLS.owned=v.classes||{};CLS.eq=v.eqc&&CLS.owned[v.eqc]?v.eqc:null;ANIMS.owned=v.anims||{};ANIMS.fl=v.eqa&&ANIMS.owned[v.eqa]?v.eqa:null;EMS.s=emsParse(v.emo);CHOWN.owned=v.chars||{};CHOWN.eq=v.eqch&&charOwned(v.eqch)?v.eqch:'eliot';if(state==='menu')charApply();clsRender();shopRender();custRender();lvSet(v.lv||{})},()=>{})}
+function clsLogout(){CLS.off&&CLS.off();CLS.off=null;try{CLS.owned=JSON.parse(localStorage.getItem('clsOwned')||'{}');CLS.eq=localStorage.getItem('clsEq')||null;ANIMS.owned=JSON.parse(localStorage.getItem('animOwned')||'{}');ANIMS.fl=localStorage.getItem('animFl')||null;if(!ANIMS.owned[ANIMS.fl])ANIMS.fl=null;EMS.s=emsParse(JSON.parse(localStorage.getItem('emoSlots')||'{}'));CHOWN.owned=JSON.parse(localStorage.getItem('charOwned')||'{}');const ce=localStorage.getItem('charEq');CHOWN.eq=ce&&charOwned(ce)?ce:'eliot';if(state==='menu')charApply()}catch(e){}try{lvSet(JSON.parse(localStorage.getItem('charLv')||'{}'))}catch(e){lvSet({})}}
 function openClasses(){cineFade(()=>{$('hub').hidden=true;$('cine').style.opacity=0;$('cls').hidden=false;MS.mode='cls';CLS.t0=performance.now();clsRender()})}
 function closeClasses(){cineFade(()=>{$('cls').hidden=true;MS.mode='hub';HUB.shot=-1;if(HUB.on)$('hub').hidden=false})}
 function clsRender(){if($('cls').hidden)return;
@@ -4202,6 +4250,128 @@ async function charEquip(id){CHOWN.eq=id;charApply();if(NET.room)NET.setChar(id)
   if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/eqch'),id)}catch(e){}}
   else localStorage.setItem('charEq',id)}
 const packOwned=p=>!!CLS.owned[p.cls];
+/* ---------- Niveles y árbol de habilidades por personaje (v45) ----------
+   Cada personaje tiene su nivel (1 a 25) con XP. Rangos: 1-5 NOVATO, 6-10 SUPERVIVIENTE, 11-15 EXPERIMENTADO, 16-20 ESPECIALISTA, 21-25 ÉLITE.
+   Al pasar de un rango al siguiente (nivel 5→6, 10→11, 15→16, 20→21) hay que pagar MewCoins aunque ya tengas la XP; los demás niveles suben solos.
+   Cada nivel da 1 punto para su árbol; una habilidad cuesta tantos puntos como su fila (1 a 5) y cada fila pide un rango.
+   Firebase: users/uid/lv/<personaje> {x: XP total (solo la dan los admins), l: nivel, s: puntos gastados, k: última habilidad, n: {habilidad: true}}.
+   Las reglas revisan que el nivel suba de a uno con la XP justa, que se paguen las MewCoins y que no se gasten más puntos de los que hay.
+   Por ahora no hay cómo ganar XP jugando: los admins la dan con /XP. */
+// XP para pasar del nivel L al L+1 (tabla del usuario: 100 y ×1.5 hasta el nivel 8, ×1.4 del 9 al 15, ×1.3 del 16 en adelante, redondeado)
+const CLV_T=[0,100,150,225,338,507,761,1142,1713,2398,3357,4700,6580,9212,12897,18056,23473,30515,39670,51571,67042,87155,113302,147293,191481,248925];
+const CLV_MAX=25,CLV_C=[0,0];for(let L=1;L<CLV_MAX;L++)CLV_C[L+1]=CLV_C[L]+CLV_T[L];
+const CLV_RANKS=[{n:'NOVATO',a:1},{n:'SUPERVIVIENTE',a:6},{n:'EXPERIMENTADO',a:11},{n:'ESPECIALISTA',a:16},{n:'ÉLITE',a:21}];
+// precio en MewCoins para entrar a cada rango (provisorio: fácil de cambiar aquí y en las reglas)
+const CLV_GATE={6:500,11:1500,16:3000,21:6000};
+const CLV_CH=['eliot','mewtty','tsd','zyra'];
+const lvRank=l=>{let r=0;for(let i=0;i<CLV_RANKS.length;i++)if(l>=CLV_RANKS[i].a)r=i;return r};
+const CLV={d:{},busy:{}};
+try{CLV.d=JSON.parse(localStorage.getItem('charLv')||'{}')||{}}catch(e){CLV.d={}}
+function lvGet(ch){const d=CLV.d[ch]||{};return {l:Math.max(1,Math.min(CLV_MAX,+d.l||1)),x:Math.max(0,+d.x||0),s:Math.max(0,+d.s||0),n:d.n&&typeof d.n==='object'?d.n:{}}}
+const lvPts=g=>Math.max(0,g.l-1-g.s);
+const skOn=id=>{const d=CLV.d[pick];return !!(d&&d.n&&d.n[id])};
+// árbol: filas 1-5 (una por rango). Compartidas (a, aa, b, bb) en todos; c es la raíz de la especialización y de ahí salen 2 ramas (cc… y cd…)
+const SK_ROW=id=>id.length,SK_COST=id=>id.length,SK_LVL=id=>CLV_RANKS[id.length-1].a;
+const SK_PRE={aa:'a',bb:'b',cc:'c',cd:'c',ccc:'cc',cccc:'ccc',ccccc:'cccc',cdc:'cd',cdcc:'cdc',cdccc:'cdcc'};
+const SK_IDS=['a','b','c','aa','bb','cc','cd','ccc','cdc','cccc','cdcc','ccccc','cdccc'];
+// fx: 1 = ya hace algo en el juego; sin fx = PRÓXIMAMENTE (se ve pero aún no se puede desbloquear)
+const SK_SHARED={a:{n:'LINTERNA EN EL PECHO',d:'Una linterna sujeta al pecho que alumbra sin ocupar las manos.'},
+  aa:{n:'PILAS DE REPUESTO',d:'La linterna del pecho dura más y falla menos cerca de Clark.'},
+  b:{n:'AGUANTE',d:'Correr te cansa un 15% menos.',fx:1},
+  bb:{n:'RECUPERACIÓN',d:'Recuperas el aliento un 15% más rápido.',fx:1}};
+const SK_TREE={
+  eliot:{spec:'SUPERVIVENCIA',sd:'Eliot no tiene trucos: sobrevive porque sabe aguantar.',b1:'RECOLECTOR',b2:'RESISTENCIA',a:'Una linterna vieja amarrada con cinta al pecho. No es bonita, pero alumbra.',
+    n:{c:{n:'ESTÓMAGO FUERTE',d:'El hambre baja un 15% más lento.',fx:1},cc:{n:'BUEN OJO',d:'Encuentras más objetos al revisar el mapa.'},ccc:{n:'MOCHILA AMPLIA',d:'Un espacio más en la mochila.'},cccc:{n:'RACIONAR',d:'La comida y el agua rinden más.'},ccccc:{n:'VETERANO',d:'Empiezas cada partida con algo útil en la mochila.'},
+      cd:{n:'NERVIOS DE ACERO',d:'La ansiedad sube más lento.'},cdc:{n:'SEGUNDO AIRE',d:'Una vez por noche recuperas todo el aliento de golpe.'},cdcc:{n:'DURO DE MATAR',d:'Aguantas un golpe más antes de caer.'},cdccc:{n:'ÚLTIMO EN PIE',d:'Cuando caen tus compañeros, te mueves más rápido un rato.'}}},
+  mewtty:{spec:'SIGILO',sd:'Mewtty no pelea: se mueve sin que nadie lo note.',b1:'SILENCIO',b2:'SENTIDOS',a:'Una luz roja y tenue en el pecho: ves por dónde vas sin que te vean de lejos.',
+    n:{c:{n:'PASOS SUAVES',d:'Caminar y agacharte hacen un 20% menos de ruido.',fx:1},cc:{n:'RESPIRACIÓN CONTENIDA',d:'Agachado, Clark tarda más en notarte.'},ccc:{n:'SOMBRA',d:'Quieto en la oscuridad, Clark no te ve de lejos.'},cccc:{n:'SIN RASTRO',d:'Al correr haces menos ruido.'},ccccc:{n:'FANTASMA',d:'Por unos segundos, Clark pierde tu rastro por completo.'},
+      cd:{n:'OÍDO FELINO',d:'Escuchas los pasos de Clark desde más lejos.'},cdc:{n:'OJOS DE GATO',d:'La visión de Sigilo Felino dura más.'},cdcc:{n:'REFLEJOS',d:'Te levantas más rápido después de deslizarte.'},cdccc:{n:'SIETE VIDAS',d:'Una vez por partida te salvas de un golpe de Clark.'}}},
+  tsd:{spec:'ARQUITECTO',sd:'Jvyn ve planos donde los demás ven escombros.',b1:'CONSTRUCCIÓN',b2:'TECNOLOGÍA',a:'Una lámpara de obra en el pecho, de esas que se usan para trabajar de noche.',
+    n:{c:{n:'AHORRO DE MATERIAL',d:'El cofre de madera cuesta 5 de madera en vez de 6.',fx:1},cc:{n:'PLANOS NUEVOS',d:'Desbloquea barricadas nuevas para construir.'},ccc:{n:'MANOS RÁPIDAS',d:'Construyes más rápido.'},cccc:{n:'REFUERZO',d:'Tus barricadas aguantan más golpes.'},ccccc:{n:'BÚNKER',d:'Puedes construir un refugio con puerta reforzada.'},
+      cd:{n:'TALLER',d:'Fabricas herramientas con metal.'},cdc:{n:'SENSOR MEJORADO',d:'El Sensor de latidos llega más lejos.'},cdcc:{n:'TRAMPAS',d:'Construyes trampas que frenan a Clark.'},cdccc:{n:'TECNOLOGÍA ESPECIAL',d:'Acceso a aparatos que solo Jvyn sabe armar.'}}},
+  zyra:{spec:'TIRADORA',sd:'Zyra tiene seis balas y no piensa desperdiciar ninguna.',b1:'PRECISIÓN',b2:'MUNICIÓN',a:'Una linterna táctica en el chaleco, apuntando adonde apunta el revólver.',
+    n:{c:{n:'MANO FIRME',d:'El retroceso del revólver es menor.'},cc:{n:'OJO DE HALCÓN',d:'Apuntas más rápido.'},ccc:{n:'TIRO CERTERO',d:'Un buen tiro deja cojeando a Clark por más tiempo.'},cccc:{n:'SANGRE FRÍA',d:'Apuntando, la ansiedad no te tiembla la mano.'},ccccc:{n:'EJECUTORA',d:'El primer disparo de cada noche hace el doble.'},
+      cd:{n:'RECARGA RÁPIDA',d:'Recargas el revólver más rápido.'},cdc:{n:'BOLSILLO DE BALAS',d:'Llevas más balas.'},cdcc:{n:'PÓLVORA FINA',d:'Fabricas más balas con el mismo material.'},cdccc:{n:'SEIS DE SEIS',d:'Una vez por partida, el tambor se llena solo.'}}}};
+function skNode(ch,id){const t=SK_TREE[ch];if(id==='a')return {n:SK_SHARED.a.n,d:t.a};return SK_SHARED[id]||t.n[id]}
+// por qué no se puede desbloquear (o '' si se puede)
+function skWhy(ch,id){const g=lvGet(ch),nd=skNode(ch,id);if(g.n[id])return 'own';
+  if(!charOwned(ch))return 'Primero tienes que tener a '+CHAR_NAME[ch]+'.';
+  if(!nd.fx)return 'Próximamente: esta habilidad todavía no hace nada en el juego.';
+  if(SK_PRE[id]&&!g.n[SK_PRE[id]])return 'Primero desbloquea '+skNode(ch,SK_PRE[id]).n+'.';
+  if(g.l<SK_LVL(id))return 'Necesitas rango '+CLV_RANKS[SK_ROW(id)-1].n+' (nivel '+SK_LVL(id)+').';
+  if(lvPts(g)<SK_COST(id))return 'Te faltan puntos: cuesta '+SK_COST(id)+' y tienes '+lvPts(g)+'.';return ''}
+function lvSave(){try{localStorage.setItem('charLv',JSON.stringify(CLV.d))}catch(e){}}
+// llega la información (de Firebase o del navegador): los niveles que no piden MewCoins suben solos
+function lvSet(d){CLV.d=d&&typeof d==='object'?d:{};lvAuto();if(typeof sktRender==='function')sktRender();if(typeof lbNpcTags==='function')lbNpcTags()}
+function lvAuto(){for(const ch of CLV_CH){const g=lvGet(ch),L=g.l+1;if(g.l>=CLV_MAX||g.x<CLV_C[L]||CLV_GATE[L]||CLV.busy[ch])continue;
+  if(NET.user&&NET.F){const F=NET.F;CLV.busy[ch]=true;F.set(F.ref(F.db,'users/'+NET.user.id+'/lv/'+ch+'/l'),L).then(()=>lvUp(ch,L)).catch(e=>console.warn('nivel',e&&e.message)).finally(()=>{CLV.busy[ch]=false;setTimeout(lvAuto,0)})}
+  else{const d=CLV.d[ch]=CLV.d[ch]||{};let n=0;for(;;){const l=+d.l||1;if(l>=CLV_MAX||(+d.x||0)<CLV_C[l+1]||CLV_GATE[l+1])break;d.l=l+1;n++}if(n){lvSave();lvUp(ch,d.l)}}}}
+function lvUp(ch,L){const t='¡'+CHAR_NAME[ch]+' subió al nivel '+L+'!';try{if(!$('skt').hidden)sktMsg(t);else if(HUB.on)hubToast(t)}catch(e){}}
+// subir de rango pagando MewCoins
+async function lvRankUp(ch){const g=lvGet(ch),L=g.l+1,price=CLV_GATE[L];if(!price||g.x<CLV_C[L])return;
+  if(PROF.coins<price){sktMsg('Te faltan '+(price-PROF.coins)+' MewCoins.');return}
+  if(NET.user&&NET.F){const F=NET.F,me=NET.user.id;
+    try{await F.update(F.ref(F.db,'users/'+me),{coins:PROF.coins-price,['lv/'+ch+'/l']:L});sktMsg('¡'+CHAR_NAME[ch]+' ahora es '+CLV_RANKS[lvRank(L)].n+'!')}
+    catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v45).':'No se pudo ('+(e.code||e.message)+').')}}
+  else{PROF.coins-=price;localStorage.mewCoins=PROF.coins;profUI();const d=CLV.d[ch]=CLV.d[ch]||{};d.l=L;lvSave();lvSet(CLV.d);sktMsg('¡'+CHAR_NAME[ch]+' ahora es '+CLV_RANKS[lvRank(L)].n+'!')}}
+async function skUnlock(ch,id){if(skWhy(ch,id))return;const g=lvGet(ch),c=SK_COST(id),nd=skNode(ch,id);
+  if(NET.user&&NET.F){const F=NET.F;
+    try{await F.update(F.ref(F.db,'users/'+NET.user.id+'/lv/'+ch),{['n/'+id]:true,s:g.s+c,k:id});sktMsg('Desbloqueaste '+nd.n+'.')}
+    catch(e){sktMsg(/permission/i.test(e.code||e.message||'')?'No se pudo: faltan las reglas nuevas en Firebase (v45).':'No se pudo ('+(e.code||e.message)+').')}}
+  else{const d=CLV.d[ch]=CLV.d[ch]||{};d.n=Object.assign({},d.n,{[id]:true});d.s=g.s+c;d.k=id;lvSave();lvSet(CLV.d);sktMsg('Desbloqueaste '+nd.n+'.')}}
+/* /XP (solo admins): /XP jvyn 500 · /XP jvyn 500 @usuario · /XP todos 1000 · /XP reset jvyn [@usuario] */
+const CLV_ALIAS={eliot:'eliot',jvyn:'tsd',tsd:'tsd',mewtty:'mewtty',zyra:'zyra',todos:'*',all:'*'};
+async function xpCmd(t){const a=String(t||'').trim().split(/\s+/).slice(1);let reset=false;if(/^(reset|reiniciar|borrar)$/i.test(a[0]||'')){reset=true;a.shift()}
+  const use='Uso: /XP jvyn 500 · /XP jvyn 500 @usuario · /XP todos 1000 · /XP reset jvyn (personajes: eliot, mewtty, jvyn, zyra)';
+  const k=CLV_ALIAS[String(a[0]||'').toLowerCase()];if(!k){chatSys(use);return}const chs=k==='*'?CLV_CH:[k];
+  let n=0;if(!reset){n=Math.floor(+String(a[1]||'').replace(/[.,]/g,''));if(!(n>0&&n<=1e7)){chatSys('Escribe cuánta XP (de 1 a 10.000.000). '+use);return}}
+  const ua=a.find(s=>/^@/.test(s));const who=ua?'@'+cleanU(ua):'ti';
+  if(!NET.user||!NET.F){if(ua){chatSys('Para dar XP a otro jugador entra con tu cuenta.');return}
+    for(const ch of chs){if(reset)delete CLV.d[ch];else{const d=CLV.d[ch]=CLV.d[ch]||{};d.x=(+d.x||0)+n}}lvSave();lvSet(CLV.d);
+    chatSys(reset?'Reiniciado el nivel de '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.':'+'+n.toLocaleString('es-CL')+' XP para '+chs.map(c=>CHAR_NAME[c]).join(', ')+'.');return}
+  const F=NET.F;let uid=NET.user.id;
+  try{if(ua){const sn=await F.get(F.ref(F.db,'usernames/'+cleanU(ua)));if(!sn.exists()){chatSys('No existe '+who+'.');return}uid=sn.val()}
+    for(const ch of chs){const r=F.ref(F.db,'users/'+uid+'/lv/'+ch);
+      if(reset)await F.remove(r);else{const q=await F.runTransaction(F.ref(F.db,'users/'+uid+'/lv/'+ch+'/x'),v=>(+v||0)+n);if(!q.committed)throw new Error('No se guardó.')}}
+    chatSys((reset?'Reiniciado el nivel de ':'+'+n.toLocaleString('es-CL')+' XP para ')+chs.map(c=>CHAR_NAME[c]).join(', ')+(ua?' de '+who:'')+'.'+(!reset&&ua?' Sus niveles suben cuando abra el juego.':''))}
+  catch(e){chatSys(/permission/i.test(e.code||e.message||'')?'Sin permiso: faltan las reglas nuevas de Firebase (v45) o tu ID no está en admins.':'No se pudo ('+(e.code||e.message)+').')}}
+/* --- pantalla del árbol --- */
+const SKT={ch:null,sel:null};
+function sktMsg(t){const el=$('sktMsg');if(!el)return;el.textContent=t||'';el.classList.toggle('on',!!t);clearTimeout(sktMsg.tm);if(t)sktMsg.tm=setTimeout(()=>el.classList.remove('on'),3200)}
+function sktOpen(ch){SKT.ch=ch;SKT.sel=null;$('skt').hidden=false;$('hub').classList.add('skt');LB.joy=LB.look=LB.drag=null;sktMsg('');sktRender()}
+function sktClose(){if($('skt').hidden)return;$('skt').hidden=true;$('hub').classList.remove('skt');SKT.ch=null}
+function sktRender(){const ch=SKT.ch;if(!ch||$('skt').hidden)return;const t=SK_TREE[ch],g=lvGet(ch),r=lvRank(g.l),own=charOwned(ch);
+  $('sktT').textContent='ÁRBOL DE '+CHAR_NAME[ch].toUpperCase();$('sktS').textContent='ESPECIALIZACIÓN · '+t.spec;
+  $('sktCoin').querySelector('b').textContent=fmtK(PROF.coins||0);
+  $('sktRank').textContent=CLV_RANKS[r].n+' · NIVEL '+g.l;
+  const max=g.l>=CLV_MAX,need=max?0:CLV_T[g.l],have=max?0:Math.max(0,g.x-CLV_C[g.l]),full=!max&&have>=need;
+  $('sktXpI').style.width=(max?100:Math.min(100,have/need*100))+'%';
+  $('sktXpN').textContent=max?'NIVEL MÁXIMO ('+g.x.toLocaleString('es-CL')+' XP)':Math.min(have,need).toLocaleString('es-CL')+' / '+need.toLocaleString('es-CL')+' XP';
+  $('sktPts').textContent='PUNTOS: '+lvPts(g);
+  const up=$('sktUp'),L=g.l+1,price=CLV_GATE[L];up.hidden=!(price&&!max);
+  if(price&&!max){up.disabled=!full||!own;up.innerHTML='SUBIR A '+CLV_RANKS[lvRank(L)].n+' · <img src="'+ICONS.coin+'" alt=""> '+price.toLocaleString('es-CL');
+    up.title=full?'':'Primero junta la XP del nivel '+g.l+'.'}
+  $('sktNote').textContent=!own?'No tienes a '+CHAR_NAME[ch]+': puedes mirar su árbol, pero no desbloquear nada.':price&&!max&&!full?'Para pasar a '+CLV_RANKS[lvRank(L)].n+' junta la XP y paga '+price.toLocaleString('es-CL')+' MewCoins.':t.sd;
+  const G=$('sktGrid');G.innerHTML='';
+  const head=(txt,col,span,cl)=>{const d=document.createElement('div');d.className='skh'+(cl?' '+cl:'');d.textContent=txt;d.style.gridColumn=col+' / span '+span;d.style.gridRow='1';G.appendChild(d)};
+  head('COMPARTIDAS',2,2);head(t.spec+' · '+t.b1,4,1,'sp');head(t.spec+' · '+t.b2,5,1,'sp');
+  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='skr'+(g.l>=CLV_RANKS[i].a?' ok':'');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=CLV_RANKS[i].n;d.querySelector('small').textContent='NV '+CLV_RANKS[i].a+' · '+(i+1)+' PT';d.style.gridRow=String(i+2);d.style.gridColumn='1';G.appendChild(d)}
+  const col={a:2,aa:2,b:3,bb:3,c:4,cc:4,ccc:4,cccc:4,ccccc:4,cd:5,cdc:5,cdcc:5,cdccc:5};
+  for(const id of SK_IDS){const nd=skNode(ch,id),w=skWhy(ch,id),b=document.createElement('button');
+    b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?' ln':'');
+    b.style.gridRow=String(SK_ROW(id)+1);b.style.gridColumn=id==='c'?'4 / span 2':String(col[id]);
+    b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=nd.n;b.querySelector('small').textContent=w==='own'?'✓ DESBLOQUEADA':!nd.fx?'PRÓXIMAMENTE':SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO');
+    b.onclick=()=>{SKT.sel=id;sktRender()};G.appendChild(b)}
+  const D=$('sktDet'),id=SKT.sel;
+  if(!id){D.innerHTML='<p class="skd0">Toca una habilidad para ver qué hace.</p><p class="skd0">Cada nivel da 1 punto. Las habilidades cuestan los puntos de su fila y piden el rango de esa fila.</p>';return}
+  const nd=skNode(ch,id),w=skWhy(ch,id);D.innerHTML='';
+  const el=(tag,cl,tx)=>{const e=document.createElement(tag);if(cl)e.className=cl;e.textContent=tx;D.appendChild(e);return e};
+  el('b','skdn',nd.n);el('small','skdk',(id.length<=2&&id[0]!=='c'?'COMPARTIDA':t.spec+(id.length>1?' · '+(id[1]==='d'?t.b2:t.b1):''))+' · FILA '+SK_ROW(id)+' · '+SK_COST(id)+(SK_COST(id)>1?' PUNTOS':' PUNTO'));
+  el('p','skdd',nd.d);if(!nd.fx)el('p','skds','PRÓXIMAMENTE');
+  if(w==='own')el('p','skdo','✓ Ya la tienes.');
+  else{const b=document.createElement('button');b.className='skgo';b.textContent='DESBLOQUEAR';b.disabled=!!w;b.onclick=()=>skUnlock(ch,id);D.appendChild(b);if(w)el('p','skdw',w)}}
+setTimeout(()=>{tap('sktX',sktClose);tap('sktUp',()=>{if(SKT.ch)lvRankUp(SKT.ch)});
+  ['pointerdown','touchstart','mousedown','wheel'].forEach(ev=>$('skt').addEventListener(ev,e=>e.stopPropagation(),{passive:true}))});
 const SHOP={open:null,show:true,sel:null};
 function shPreview(){const it=SHOP.open&&shItem(SHOP.open),k=it?(it.k==='pack'?it.o.cid:it.k==='char'?it.o.id:null):null;const id=k&&AV.chars[k]?k:(AV.chars[pick]?pick:'eliot');if(AV.cur!==AV.chars[id])useChar(id)}
 function openShop(){pmInit();pzInit();cineFade(()=>{$('hub').hidden=true;$('cine').style.opacity=0;$('shop').hidden=false;MS.mode='cls';CLS.t0=performance.now();SHOP.open=null;SHOP.show=true;shopRender();shPreview()})}
@@ -4443,10 +4613,11 @@ function updatePlayer(dt){
   P.crouch=wantC||sliding||blocked(P.x,P.z,0.2,false);
   P.cw+=((P.crouch?1:0)-P.cw)*Math.min(1,dt*(sliding?16:9));
   const run=wantRun&&!P.crouch;P.wasRun=run;
-  P.stam=Math.max(0,Math.min(1,P.stam+(run?-0.1/1.2:0.12)*dt));
+  // v45: AGUANTE (corres un 15% más antes de cansarte) y RECUPERACIÓN (el aliento vuelve un 15% más rápido), del árbol del personaje
+  P.stam=Math.max(0,Math.min(1,P.stam+(run?-0.1/1.2*(skOn('b')?0.85:1):0.12*(skOn('bb')?1.15:1))*dt));
   const SG=fel()&&NV.on,sp=(P.crouch?1.1:(run?4.2:1.9)*(SG?0.9:1))*(ANX.trip>0?0.25:1);
   // ruido: agachado casi nada; con el sigilo felino lo mismo que agachado
-  {const nt=len<=0||(sliding&&P.slideT<0.2)?0:sliding?0.8:P.crouch?(SG?0.04:0.12):SG?0.12:run?1:0.42;P.noise=(P.noise||0)+(nt-(P.noise||0))*Math.min(1,dt*(nt>(P.noise||0)?6:2.5))}
+  {let nt=len<=0||(sliding&&P.slideT<0.2)?0:sliding?0.8:P.crouch?(SG?0.04:0.12):SG?0.12:run?1:0.42;if(!run&&!sliding&&pick==='mewtty'&&skOn('c'))nt*=0.8;P.noise=(P.noise||0)+(nt-(P.noise||0))*Math.min(1,dt*(nt>(P.noise||0)?6:2.5))}
   if(ANX.trip>0)ANX.trip-=dt;
   if(sliding){
     P.slideT-=dt;P.slideV=Math.max(1.1,P.slideV*Math.exp(-dt*2.6));
@@ -5322,7 +5493,7 @@ function tpApply(c,G,S,st){const {id,k,R,L,two,show,pz}=S;const M=tpModel(id,st)
 /* ---- hambre y sed (modo infinito): la pizza quita hambre y el agua de almendra quita sed ---- */
 function needTick(dt){const lp=INF.lp||(INF.lp={x:P.x,z:P.z}),sp=dt>0?Math.hypot(P.x-lp.x,P.z-lp.z)/dt:0;lp.x=P.x;lp.z=P.z;const run=P.wasRun&&sp>1.6;
   // 2,5 veces más lento que antes (hambre 20 min, sed 15 min); corriendo la sed baja 2,2 veces más rápido
-  INF.hu=Math.max(0,(INF.hu??1)-dt/1200);INF.th=Math.max(0,(INF.th??1)-dt*(run?2.2:1)/900);
+  INF.hu=Math.max(0,(INF.hu??1)-dt/1200*(pick==='eliot'&&skOn('c')?0.85:1));INF.th=Math.max(0,(INF.th??1)-dt*(run?2.2:1)/900);
   $('huBar').hidden=false;$('thBar').hidden=false;$('huBarI').style.width=(INF.hu*100)+'%';$('thBarI').style.width=(INF.th*100)+'%';
   $('huBar').classList.toggle('lo',INF.hu<0.2);$('thBar').classList.toggle('lo',INF.th<0.2);
   for(const [k,v,t] of [['hu',INF.hu,'Tienes hambre… busca pizza en los escritorios.'],['th',INF.th,'Tienes sed… hay agua de almendra en las cajas.']]){const f='w'+k;if(v<0.2&&!INF[f]){INF[f]=1;msg(t,3)}if(v>0.3)INF[f]=0}
@@ -5384,14 +5555,16 @@ function chModel(){const g=new THREE.Group(),m=barMat(),dk=new THREE.MeshStandar
   const bx=(w,h,d,x,y,z,mat=m,par=g)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);me.position.set(x,y,z);par.add(me);return me};
   bx(0.78,0.36,0.46,0,0.18,0);const lid=new THREE.Group();lid.position.set(0,0.36,-0.23);g.add(lid);bx(0.8,0.1,0.48,0,0.05,0.23,m,lid);
   for(const x of [-0.3,0.3]){bx(0.05,0.38,0.47,x,0.19,0,dk);bx(0.05,0.11,0.49,x,0.05,0.23,dk,lid)}bx(0.08,0.09,0.02,0,0.33,0.235,dk);g.userData.lid=lid;return g}
-function chStartPlace(){if(INF.wood<6){msg('Necesitas 6 de MADERA.',1.8);return}invOpen(false);if(CB.st!=='off')cbPut();if(INF.place)infCancel();
+// v45: con AHORRO DE MATERIAL (árbol de Jvyn) el cofre cuesta 5 de madera
+const chCost=()=>pick==='tsd'&&skOn('c')?5:6;
+function chStartPlace(){if(INF.wood<chCost()){msg('Necesitas '+chCost()+' de MADERA.',1.8);return}invOpen(false);if(CB.st!=='off')cbPut();if(INF.place)infCancel();
   const gm=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.4,depthWrite:false,toneMapped:false}),g=chModel();g.traverse(o=>{if(o.isMesh)o.material=gm});infRoot.add(g);
   INF.place={chest:true,g,gm,ry:snap8(P.yaw),W:'c'};infPlaceTick();$('bPlace').hidden=false;$('bCancel').hidden=false;msg('Elige dónde va el cofre (↻ para girarlo) y pulsa COLOCAR.',2.5)}
 function chSpot(){const fw=camFwd(),l=Math.hypot(fw.x,fw.z)||1,fx=fw.x/l,fz=fw.z/l;const x=P.x+fx*1.0,z=P.z+fz*1.0;
   const ok=!wallAt(x,z)&&!obsHit(x,z)&&!wallAt(x+fx*0.3,z+fz*0.3)&&!wallAt(x+0.3,z)&&!wallAt(x-0.3,z)&&!wallAt(x,z+0.3)&&!wallAt(x,z-0.3);return {x,z,ok}}
-function chBuild(){const pl=INF.place;if(!pl||!pl.chest)return chStartPlace();const q=chSpot();if(!q.ok){msg('No hay espacio ahí.',1.6);return}if(INF.wood<6){msg('Necesitas 6 de MADERA.',1.8);infCancel();return}
+function chBuild(){const pl=INF.place;if(!pl||!pl.chest)return chStartPlace();const q=chSpot();if(!q.ok){msg('No hay espacio ahí.',1.6);return}if(INF.wood<chCost()){msg('Necesitas '+chCost()+' de MADERA.',1.8);infCancel();return}
   const x=q.x,z=q.z,ry=pl.ry;infCancel();
-  for(let k=0;k<6;k++)invDrop('wood');const g=chModel();g.position.set(x,P.y,z);g.rotation.y=ry;infMats(g);infRoot.add(g);
+  for(let k=0,n=chCost();k<n;k++)invDrop('wood');const g=chModel();g.position.set(x,P.y,z);g.rotation.y=ry;infMats(g);infRoot.add(g);
   g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),box={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,y1:bb.max.y};FLD[curF].obs.push(box);
   const c={id:netId('h'),g,items:new Array(12).fill(null),f:curF,box,last:''};INF.chs.push(c);ix({k:'chb',id:c.id,x:+x.toFixed(3),y:+P.y.toFixed(3),z:+z.toFixed(3),r:+ry.toFixed(4),f:curF});sfxHammer();msg('Cofre construido.',1.6);invOpen(false)}
 function chNear(){if(!INF.on)return null;const fw=camFwd();let best=null,bd=1.6;for(const c of INF.chs){if(c.f!==curF)continue;const dx=c.g.position.x-P.x,dz=c.g.position.z-P.z,d=Math.hypot(dx,dz);if(d>=bd)continue;if((dx*fw.x+dz*fw.z)/(d*(Math.hypot(fw.x,fw.z)||1))<0.5)continue;bd=d;best=c}return best}
@@ -5970,7 +6143,7 @@ function invDraw(){const h=$('hot');if(!h)return;{const w=$('bldRvW');if(w){w.hi
   $('bagM').innerHTML=`<span>🪵 MADERA <b>${INF.wood}</b></span><span>⛓ METAL <b>${INF.metal}</b></span>`;
   $('bldL').innerHTML=BARS.map((b,k)=>{const c=barCost(b);return `<button class="bldI" data-k="${k}"><b>${b.name}</b><span>${c.w} MADERA${c.m?' · '+c.m+' METAL':''} · ${b.w} m${c.r?' · refuerzo +'+c.r:''}</span><small>${b.desc}</small></button>`}).join('');
   $('bldL').querySelectorAll('.bldI').forEach(e=>e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();infStartPlace(BARS[+e.dataset.k])}))}
-function invOpen(on){if(!INF.on||state!=='play')return;const b=$('bag');if(on===undefined)on=b.hidden;if(on&&INF.place)infCancel();b.hidden=!on;if(!on){CHS.cur=null;INV.sel=null}
+function invOpen(on){if(!INF.on||state!=='play')return;const b=$('bag');if(on===undefined)on=b.hidden;if(on){const s=$('bldCh').querySelector('span');if(s)s.textContent=chCost()+' MADERA'}if(on&&INF.place)infCancel();b.hidden=!on;if(!on){CHS.cur=null;INV.sel=null}
   if(on){INF.ui=true;if(document.pointerLockElement)document.exitPointerLock();invDraw()}else INF.ui=false}
 // madera en la mano (provisional hasta la animación del usuario): tres tablas abajo a la derecha
 // madera / metal en la mano (proyectos de Prisma TablasDeMadera y TrozosDeMetal): sacar 0–0,75 s y quieto; las piezas se van del 1 al 5 al gastarlas
@@ -6107,7 +6280,7 @@ const LB={scene:null,ready:false,loading:false,want:false,act:false,spawn:'start
   mw:null,door:null,cin:null,talk:null,others:{},net:null,unsub:[],off:0,greet:false,hw:0.725,zc:-3.615,dz:0.165,top:0.483,
   joy:null,look:null,drag:null,camP:new THREE.Vector3(),camL:new THREE.Vector3(),near:null,sp:0};
 function lbActive(){return LB.ready&&HUB.on&&state==='menu'&&MS.on&&MS.mode==='hub'&&!(ADM.on&&ADM.tab==='menu')}
-function lbInputOK(){return LB.act&&!LB.talk&&!LB.cub&&!fading&&!$('hub').hidden&&$('cfg').hidden&&$('prof').hidden}
+function lbInputOK(){return LB.act&&!LB.talk&&!LB.cub&&!fading&&!$('hub').hidden&&$('cfg').hidden&&$('prof').hidden&&$('skt').hidden}
 // coordenadas de textura según la posición en el mundo: la textura se repite igual en todas las piezas
 function lbWuv(g,ts){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
   for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;
@@ -6143,7 +6316,7 @@ async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.
 function lbRoom(){const S=LB.scene,M=LB.M,W=LBW,hw=LB.hw,zc=LB.zc,dz=LB.dz,top=LB.top,bot=LB.slabB!=null?LB.slabB:top-0.03,zf=-W-LBT,zb=zf-LB_SD,SW=LB_SW;
   // sala
   lbBox(-W,-0.1,-W,W,0,W,M.wood,1.6);lbBox(-W,LBH,-W,W,LBH+0.1,W,M.ceil,2.0);
-  lbBox(-W,0,W,W,LBH,W+0.1,M.wall,2.2);lbBox(W,0,-W,W+0.1,LBH,W,M.wall,2.2);
+  lbBox(-W,0,W,W,LBH,W+0.1,M.wall,2.2);
   // pared del frente, gruesa, con la ventanilla del mesón
   lbBox(-W,0,zf,-hw,LBH,-W,M.wall,2.2);lbBox(hw,0,zf,W,LBH,-W,M.wall,2.2);lbBox(-hw,LB_WT,zf,hw,LBH,-W,M.wall,2.2);
   lbBox(-hw,0,zf,-hw+0.03,LB_WT,-W,M.wood,1.2);lbBox(hw-0.03,0,zf,hw,LB_WT,-W,M.wood,1.2);lbBox(-hw,LB_WT-0.03,zf,hw,LB_WT,-W,M.wood,1.2);
@@ -6152,7 +6325,7 @@ function lbRoom(){const S=LB.scene,M=LB.M,W=LBW,hw=LB.hw,zc=LB.zc,dz=LB.dz,top=L
   lbBox(-hw,bot,zc-dz,hw,top,zc+dz+0.025,M.wood,1.2);lbBox(-hw+0.03,0,zc+dz-0.03,hw-0.03,bot,zc+dz,M.wood,1.2);
   // guardapolvo (generado con la textura de yeso claro)
   const BH=0.13,BT=0.025,bb=(x0,z0,x1,z1)=>lbBox(x0,0,z0,x1,BH,z1,M.base,0.6);
-  bb(-W,W-BT,W,W);bb(W-BT,-W,W,W);bb(-W,-W,-W+BT,LB_DZ-0.6-0.07);bb(-W,LB_DZ+0.6+0.07,-W+BT,W);bb(-W,-W,-hw-0.07,-W+BT);bb(hw+0.07,-W,W,-W+BT);
+  bb(-W,W-BT,W,W);bb(-W,-W,-W+BT,LB_DZ-0.6-0.07);bb(-W,LB_DZ+0.6+0.07,-W+BT,W);bb(-W,-W,-hw-0.07,-W+BT);bb(hw+0.07,-W,W,-W+BT);
   // luces del techo
   for(const z of [-1.3,1.6]){lbBox(-0.5,LBH-0.04,z-0.28,0.5,LBH,z+0.28,M.lamp);const l=new THREE.PointLight(0xfff1d8,16,0,2);l.position.set(0,LBH-0.3,z);S.add(l)}
   // tienda de Morrow (detrás de la ventanilla)
@@ -6168,13 +6341,13 @@ function lbRoom(){const S=LB.scene,M=LB.M,W=LBW,hw=LB.hw,zc=LB.zc,dz=LB.dz,top=L
   {const l=new THREE.PointLight(0xffc98a,8,0,2);l.position.set(0,LBH-0.45,(zb+zf)/2);S.add(l);
    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.07,12,8),M.warm);bulb.position.copy(l.position).y+=0.06;S.add(bulb);lbBox(-0.006,LBH-0.37,bulb.position.z-0.006,0.006,LBH,bulb.position.z+0.006,M.woodD)}
   {const l=new THREE.PointLight(0xffd9a0,1.2,2.2,2);l.position.set(0,1.15,zc-0.35);S.add(l)}
-  lbHall();lbScrMake();LB.ready=true}
+  lbHall();lbScrMake();try{lbApt()}catch(e){console.warn('departamento',e)}LB.ready=true}
 function lbEnter(){LB.want=true;LB.greet=false;if(!LB.loading)lbLoad();
   if(LB.spawn){const s=LB.spawn,p=LB.p;LB.spawn=null;if(s==='door'||s==='hall'){p.x=-4.7;p.z=LB_DZ;p.yaw=-Math.PI/2}else{p.x=0;p.z=2.2;p.yaw=0}LB.cam.yaw=p.yaw;LB.cam.pitch=-0.05;LB.camP.set(0,0,0)}
   lbNetOn()}
-function lbLeave(){LB.want=false;lbTalkClose(true);lbNetOff();if(LB.cub){LB.cub=null;$('lbRoomP').hidden=true;$('hub').classList.remove('cub')}}
+function lbLeave(){LB.want=false;lbTalkClose(true);sktClose();lbNetOff();if(LB.cub){LB.cub=null;$('lbRoomP').hidden=true;$('hub').classList.remove('cub')}}
 // al entrar o salir de la sala: el personaje cambia de escena
-function lbSwitch(on){LB.act=on;LB.near=undefined;lbTalkClose();$('hub').classList.toggle('lobby',on);$('hub').classList.remove('cin');$('lbAct').hidden=true;$('lbTalk').hidden=true;$('lbRoomP').hidden=true;$('hub').classList.remove('cub','talk');
+function lbSwitch(on){LB.act=on;LB.near=undefined;lbTalkClose();if(!on)sktClose();$('hub').classList.toggle('lobby',on);$('hub').classList.remove('cin');$('lbAct').hidden=true;$('lbTalk').hidden=true;$('lbRoomP').hidden=true;$('hub').classList.remove('cub','talk');
   if(on){lbCubUI();LB.scene.add(AV.g);try{prsReset(AV.cur)}catch(e){}$('cine').style.transition='none';$('cine').style.opacity=0;LB.camP.set(0,0,0);if(LB.mw&&LB.mw.st!=='idle'){lbMwSet('idle')}}
   else{scene.add(AV.g);LB.joy=LB.look=LB.drag=null;$('lbJoy').classList.remove('on')}}
 /* --- Morrow: inactiva sin notarte (0-2 s en bucle), se da cuenta (2-4 s), inactiva atenta (4-8 s en bucle) --- */
@@ -6184,7 +6357,7 @@ function lbMorrowTick(dt){const w=LB.mw;if(!w)return;const p=LB.p;
   if(w.head)w.head.getWorldPosition(_lv1);else _lv1.set(0,0.9,LB.zc-0.3);const dx=p.x-_lv1.x,dz=p.z-_lv1.z,d=Math.hypot(dx,dz),near=d<3.0&&!LB.cin;
   if(w.st==='idle'){w.t1=(w.t1+dt)%2;if(near){w.st='notice';w.t1=2;lbGreet()}}
   else if(w.st==='notice'){w.t1+=dt;if(w.t1>=4){w.st='aware';w.t1=4}}
-  else if(w.st==='aware'){w.t1=4+((w.t1-4+dt)%4);w.far=near||LB.talk?0:w.far+dt;
+  else if(w.st==='aware'){w.t1=4+((w.t1-4+dt)%4);w.far=near||(LB.talk&&!LB.talk.npc)?0:w.far+dt;
     if(w.far>3){w.st='back';w.t2=w.t1;w.t1=0;w.b=0}}
   else if(w.st==='back'){w.t2=4+((w.t2-4+dt)%4);w.t1=(w.t1+dt)%2;w.b=Math.min(1,w.b+dt);if(w.b>=1)lbMwSet('idle')}
   const bk=w.st==='back';w.a1.time=w.t1;w.a1.setEffectiveWeight(bk?w.b:1);w.a2.time=w.t2;w.a2.setEffectiveWeight(bk?1-w.b:0);
@@ -6226,7 +6399,8 @@ function lbTalkHello(){const k=lbHello?voxPick('mwHello',['mh1','mh3']):'mh2';lb
 function lbTalkOpen(){if(LB.talk||!LB.mw)return;LB.talk={mode:'main',t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos();lbTalkHello()}
 function lbTalkClose(quiet){if(!LB.talk)return;LB.talk=null;$('lbTalk').hidden=true;$('hub').classList.remove('talk')}
 function lbTalkUI(){const T=LB.talk;if(!T)return;const O=$('lbTalkOpt'),tx=$('lbTalkTxt');O.innerHTML='';O.classList.remove('say');
-  const cn=$('lbTalkCoin');if(cn){const im=cn.querySelector('img');if(im&&!im.getAttribute('src'))im.src=ICONS.coin;const nb=cn.querySelector('b');if(nb)nb.textContent=fmtK(PROF.coins||0)}
+  if(T.npc){lbNpcUI(T,O,tx);return}$('lbTalkN').textContent='MORROW';$('lbTalkS').textContent='TIENDA · MESÓN';
+  const cn=$('lbTalkCoin');if(cn){cn.hidden=false;const im=cn.querySelector('img');if(im&&!im.getAttribute('src'))im.src=ICONS.coin;const nb=cn.querySelector('b');if(nb)nb.textContent=fmtK(PROF.coins||0)}
   const btn=(ic,t,sub,f,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.innerHTML='<span class="oi">'+ic+'</span><span class="ot"><b></b>'+(sub?'<small></small>':'')+'</span>';
     b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=e=>{if(performance.now()-(T.t0||0)<400)return;f(e)};O.appendChild(b);return b};
   if(T.mode==='main'){tx.textContent=T.a||'¿Qué necesitas?';
@@ -6241,7 +6415,65 @@ function lbAsk(T,o){const id=(T.sayId||0)+1;T.sayId=id;T.say=true;T.a=o.a;lbTalk
   // si la voz no carga, se espera lo que toma leer la respuesta
   const rd=Math.max(2500,Math.min(9000,o.a.length*55));let tm=setTimeout(done,rd+4000);
   if(!lbVoice(o.v,'',1,d=>{clearTimeout(tm);tm=setTimeout(done,Math.max(d*1000+500,1800))})){clearTimeout(tm);setTimeout(done,rd)}}
-function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scr')lbScrJoin(LB.scrHov)}
+
+// menú de un personaje del departamento: ÁRBOL (bloqueado si no lo tienes) y HABLAR (todavía sin preguntas)
+function lbNpcUI(T,O,tx){const id=T.npc,own=charOwned(id),g=lvGet(id),L=LB_NPC_TXT[id];
+  $('lbTalkN').textContent=CHAR_NAME[id].toUpperCase();$('lbTalkS').textContent=own?CLV_RANKS[lvRank(g.l)].n+' · NV '+g.l:'NO LO TIENES';$('lbTalkCoin').hidden=true;
+  const btn=(ic,t,sub,f,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.innerHTML='<span class="oi">'+ic+'</span><span class="ot"><b></b>'+(sub?'<small></small>':'')+'</span>';
+    b.querySelector('.ot b').textContent=t;if(sub)b.querySelector('.ot small').textContent=sub;b.onclick=e=>{if(performance.now()-(T.t0||0)<400)return;f(e)};O.appendChild(b);return b};
+  if(T.say){tx.textContent=T.a;O.classList.add('say');return}
+  tx.textContent=T.a||(own?L.hi:L.no);
+  if(own)btn('🌳','ÁRBOL','Puntos: '+lvPts(g)+' · habilidades de '+CHAR_NAME[id],()=>{lbTalkClose();sktOpen(id)},'big');
+  else btn('🔒','ÁRBOL','Bloqueado: consíguelo en la tienda de Morrow',()=>{T.a='Primero tienes que tener a '+CHAR_NAME[id]+'. Está en la tienda de Morrow.';lbTalkUI()},'big lock');
+  btn('💬','HABLAR','',()=>{const id2=(T.sayId||0)+1;T.sayId=id2;T.say=true;T.a=own?L.talk:L.no;lbTalkUI();
+    setTimeout(()=>{if(LB.talk!==T||T.sayId!==id2)return;T.say=false;T.a='';lbTalkUI()},Math.max(2500,Math.min(7000,T.a.length*60)))},'big');
+  btn('✕','ADIÓS','',()=>lbTalkClose(),'dim');
+  const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
+function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
+/* ---------- Departamento de los personajes (v45, provisorio) ----------
+   Por la abertura de la pared derecha (mirando hacia la tienda) se pasa a un departamento chico sin ventanas.
+   Ahí están de pie los 4 personajes (sin animación por ahora). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
+   Si no tienes ese personaje igual puedes hablarle, pero el ÁRBOL sale bloqueado y te dice otra cosa. Más adelante va un sofá. */
+const LBA_X0=LBW+0.15,LBA_X1=8.0,LBA_Z0=-1.4,LBA_Z1=3.4,LBA_DZ=1.0,LBA_NX=7.3;
+const LB_NPC=[{id:'eliot',z:-0.575},{id:'mewtty',z:0.475},{id:'tsd',z:1.525},{id:'zyra',z:2.575}];
+const LB_NPC_TXT={
+  eliot:{hi:'Aquí estoy. Si quieres que aguante más allá abajo, mira mi árbol.',no:'',talk:'No tengo mucho que contar todavía. Vuelve más tarde.'},
+  mewtty:{hi:'Mmm… ¿me despertaste para esto? Bueno, mira mi árbol si quieres que sea más silencioso.',no:'¿Y tú quién eres? Todavía no trabajo contigo. Habla con Morrow.',talk:'Ahora tengo sueño. Después conversamos.'},
+  tsd:{hi:'Tengo planos para todo. Abre mi árbol y vemos qué construimos.',no:'No te conozco. Si quieres mis planos, primero consígueme en la tienda.',talk:'Estoy ocupado con unos planos. Vuelve después.'},
+  zyra:{hi:'Seis balas, ni una más. Si quieres que no falle, mira mi árbol.',no:'No hablo con desconocidos. Búscame en la tienda de Morrow.',talk:'No tengo nada que decirte por ahora.'}};
+function lbApt(){const S=LB.scene,M=LB.M,W=LBW,X0=LBA_X0,X1=LBA_X1,Z0=LBA_Z0,Z1=LBA_Z1,EH=2.1,BT=0.025,BH=0.13,a0=LBA_DZ-0.6,a1=LBA_DZ+0.6,bb=(x0,z0,x1,z1,par)=>lbBox(x0,0,z0,x1,BH,z1,M.base,0.6,par);
+  // pared derecha de la sala, con la abertura (sin puerta)
+  lbBox(W,0,-W,X0,LBH,a0,M.wall,2.2);lbBox(W,0,a1,X0,LBH,W,M.wall,2.2);lbBox(W,EH,a0,X0,LBH,a1,M.wall,2.2);
+  for(const x of [W,X0-0.025]){lbBox(x,0,a0-0.07,x+0.025,EH+0.07,a0,M.wood,1.2);lbBox(x,0,a1,x+0.025,EH+0.07,a1+0.07,M.wood,1.2);lbBox(x,EH,a0-0.07,x+0.025,EH+0.07,a1+0.07,M.wood,1.2)}
+  lbBox(W,0,a0,X0,0.004,a1,M.woodD,1);bb(W-BT,-W,W,a0-0.07);bb(W-BT,a1+0.07,W,W);
+  {const sg=lbCanvas(512,128),g=sg.g;g.fillStyle='#111214';g.fillRect(0,0,512,128);g.strokeStyle='rgba(230,230,230,.7)';g.lineWidth=4;g.strokeRect(4,4,504,120);
+   g.fillStyle='#ececec';g.font='bold 54px "Courier Prime",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('PERSONAJES',256,66);sg.t.needsUpdate=true;
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.225),new THREE.MeshBasicMaterial({map:sg.t,toneMapped:false}));m.position.set(W-0.03,EH+0.25,LBA_DZ);m.rotation.y=-Math.PI/2;S.add(m)}
+  // el departamento: todo en un grupo que solo se dibuja cuando se puede ver (desde la abertura o adentro)
+  const A=LB.apt=new THREE.Group();S.add(A);
+  lbBox(X0,-0.1,Z0,X1+0.1,0,Z1,M.wood,1.6,A);lbBox(X0,LBH,Z0,X1+0.1,LBH+0.1,Z1,M.ceil,2.0,A);
+  lbBox(X0,0,Z0-0.1,X1+0.1,LBH,Z0,M.wall,2.2,A);lbBox(X0,0,Z1,X1+0.1,LBH,Z1+0.1,M.wall,2.2,A);lbBox(X1,0,Z0,X1+0.1,LBH,Z1,M.wall,2.2,A);
+  bb(X0,Z0,X1,Z0+BT,A);bb(X0,Z1-BT,X1,Z1,A);bb(X1-BT,Z0,X1,Z1,A);bb(X0,Z0,X0+BT,a0-0.07,A);bb(X0,a1+0.07,X0+BT,Z1,A);
+  // alfombra y lámpara del techo
+  lbBox(5.0,0,-0.4,6.9,0.012,2.4,new THREE.MeshStandardMaterial({color:0x4a3a33,roughness:1}),1,A);
+  lbBox(5.4,LBH-0.04,LBA_DZ-0.3,6.4,LBH,LBA_DZ+0.3,M.lamp,1,A);
+  {const l=new THREE.PointLight(0xfff1d8,11,7,2);l.position.set(5.9,LBH-0.3,LBA_DZ);S.add(l)}
+  // los personajes, de pie mirando hacia la entrada
+  LB.npcs={};for(const q of LB_NPC){const g=new THREE.Group();g.position.set(LBA_NX,0,q.z);g.rotation.y=Math.PI/2;A.add(g);
+    const n=LB.npcs[q.id]={id:q.id,x:LBA_NX,z:q.z,g,tag:null};
+    // plataforma baja bajo cada uno (marca dónde va a ir el sofá más adelante)
+    lbBox(LBA_NX-0.32,0,q.z-0.32,LBA_NX+0.32,0.03,q.z+0.32,M.woodD,0.8,A);
+    loadGLB(CHAR_DATA[q.id]).then(gl=>{const r=rigR6(gl.scene,i=>/^Player/i.test(i.o.name));r.root.traverse(o=>{if(o.isMesh)o.frustumCulled=true});n.rig=r;g.add(r.root)}).catch(e=>console.warn('personaje',q.id,e))}
+  lbNpcTags()}
+// cartelito sobre cada personaje: nombre y nivel (o candado si no lo tienes). Se tapa con las paredes.
+function lbNpcTags(){if(!LB.npcs)return;for(const id in LB.npcs){const n=LB.npcs[id],own=charOwned(id),g0=lvGet(id),txt=CHAR_NAME[id]+(own?' · NV '+g0.l:' · 🔒');if(n.tagTxt===txt)continue;n.tagTxt=txt;
+  if(!n.tag){const c=lbCanvas(256,64),m=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.18),new THREE.MeshBasicMaterial({map:c.t,transparent:true,toneMapped:false,depthWrite:false}));m.position.set(0,PH+0.28,0);m.rotation.y=Math.PI;n.g.add(m);n.tag={c,m}}
+  const {g,t}=n.tag.c;g.clearRect(0,0,256,64);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,8,256,48);g.fillStyle=own?'#f0f0f0':'#a8a8a8';g.font='bold 30px "Courier Prime",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,33);t.needsUpdate=true}}
+// el departamento se dibuja solo si estás en la abertura o adentro, o si la abertura queda delante de la cámara
+function lbAptVis(){const A=LB.apt;if(!A)return;const p=LB.p,c=LB.cam,dx=LBW-p.x,dz=LBA_DZ-p.z,d=Math.hypot(dx,dz)||1,f=(-Math.sin(c.yaw)*dx-Math.cos(c.yaw)*dz)/d;
+  A.visible=p.x>LBW-0.7||f>0.25||(EMO.on&&EMO.ctx==='lobby')}
+function lbNpcNear(){if(!LB.npcs||LB.p.x<LBA_X0-0.25)return null;let best=null,bd=1.55;for(const id in LB.npcs){const n=LB.npcs[id],d=Math.hypot(LB.p.x-n.x,LB.p.z-n.z);if(d<bd){bd=d;best=id}}return best}
+function lbNpcOpen(id){if(LB.talk||!LB.npcs||!LB.npcs[id])return;LB.talk={mode:'main',npc:id,t0:performance.now()};lbTalkUI();$('lbTalk').hidden=false;$('hub').classList.add('talk');$('lbAct').hidden=true;lbTalkPos()}
 /* ---------- Sala de partidas (v26) ----------
    Por la abertura de la pared izquierda se pasa a una sala pequeña con 2 cuartos. Al llegar a la entrada de un cuarto
    te lleva adentro, la cámara lo muestra desde fuera y aparece el panel para crear la partida (modo y 1 a 4 jugadores).
@@ -6250,7 +6482,8 @@ function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOp
    (rooms/...), con datos extra: cub (qué cuarto), lb, mode y cd (cuándo termina la cuenta, en hora del servidor). */
 const LBH_X0=-7.6,LBH_X1=-3.65,LBH_Z0=-1.4,LBH_Z1=3.4,LB_CX0=-10.0,LB_CZ=[-0.25,2.25],LB_EW=0.7;
 // zonas por las que se puede caminar (ya descontado el radio del personaje)
-const LB_WALK=[[-LBW+0.26,LBW-0.26,-LBW+0.31,LBW-0.26],[-LBW-0.45,-LBW+0.3,LB_DZ-0.34,LB_DZ+0.34],[LBH_X0+0.26,LBH_X1-0.26,LBH_Z0+0.26,LBH_Z1-0.26]];
+const LB_WALK=[[-LBW+0.26,LBW-0.26,-LBW+0.31,LBW-0.26],[-LBW-0.45,-LBW+0.3,LB_DZ-0.34,LB_DZ+0.34],[LBH_X0+0.26,LBH_X1-0.26,LBH_Z0+0.26,LBH_Z1-0.26],
+  [LBW-0.3,LBA_X0+0.45,LBA_DZ-0.34,LBA_DZ+0.34],[LBA_X0+0.26,LBA_NX-0.5,LBA_Z0+0.26,LBA_Z1-0.26]];
 function lbWalk(x,z){for(const a of LB_WALK)if(x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3])return true;return false}
 function lbCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return {c,g:c.getContext('2d'),t,w,h}}
 function lbHall(){const S=LB.scene,M=LB.M,W=LBW,X0=LBH_X0,X1=LBH_X1,Z0=LBH_Z0,Z1=LBH_Z1,CX=LB_CX0,EH=2.1,BT=0.025,BH=0.13,bb=(x0,z0,x1,z1)=>lbBox(x0,0,z0,x1,BH,z1,M.base,0.6);
@@ -6426,7 +6659,7 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
   if(LB.cub){const z=LB_CZ[LB.cub.i],t=performance.now()/1000;camera.position.set(LBH_X0+1.7,1.5,z+Math.sin(t*0.25)*0.12);camera.lookAt(LB_CX0+0.6,0.9,z);
     if(camera.fov!==62){camera.fov=62;camera.updateProjectionMatrix()}return}
   if(EMO.on&&EMO.ctx==='lobby'){emLobbyCam();return}
-  if(LB.talk){const w=LB.mw;if(w&&w.head)w.head.getWorldPosition(_lv1);else _lv1.set(0,0.9,LB.zc-0.25);
+  if(LB.talk){const w=LB.mw,np=LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc];if(np)_lv1.set(np.x,1.02,np.z);else if(w&&w.head)w.head.getWorldPosition(_lv1);else _lv1.set(0,0.9,LB.zc-0.25);
     const dx=_lv1.x-p.x,dy=_lv1.y-EYE,dz=_lv1.z-p.z,ty=Math.atan2(-dx,-dz)-0.18,tp=Math.atan2(dy,Math.hypot(dx,dz)||1),k=Math.min(1,dt*4);
     c.yaw=lerpAng(c.yaw,ty,k);c.pitch+=(tp-c.pitch)*k;p.yaw=c.yaw}
   const bob=(1-Math.abs(Math.sin(AV.phase||0)))*(0.018+0.02*(AV.rw||0))*(AV.w||0);
@@ -6435,16 +6668,16 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
 // qué hay cerca para interactuar
 function lbNear(){if(!lbInputOK())return null;const p=LB.p;
   if(LB.mw&&Math.abs(p.x)<LB.hw+0.55&&p.z<-LBW+1.45)return 'mw';
-  if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';return null}
-function lbTalkPos(){const el=$('lbTalk'),v=_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
+  if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
+function lbTalkPos(){const el=$('lbTalk'),np=LB.talk&&LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc],v=(np?_lv1.set(np.x-0.2,1.15,np.z+0.55):_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1)).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
   let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
-function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':'PEDIR ENTRAR')}
+function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
   $('lbDot').classList.toggle('on',LB.scrHov>=0)
   if(LB.talk)lbTalkPos();
   const n2=1+Object.values(LB.others).filter(r=>r.g.visible).length,on=$('lbOn');on.hidden=!LB.net;if(LB.net)on.textContent='EN LA SALA: '+n2}
 function lbTick(dt){if(!LB.act)lbSwitch(true);renderer.toneMappingExposure=1.1;
   LB.cubCD=Math.max(0,(LB.cubCD||0)-dt);lbPollTick(dt);lbCubTick(dt);
-  lbMove(dt);lbMorrowTick(dt);lbCamera(dt);lbOthers(dt);lbNetTick(dt);lbUI()}
+  lbMove(dt);lbMorrowTick(dt);lbCamera(dt);lbAptVis();lbOthers(dt);lbNetTick(dt);lbUI()}
 /* --- en línea: quién está en la sala --- */
 function lbNetOn(){if(LB.net||!NET.user||!NET.F)return;const F=NET.F,uid=NET.user.id,ref=F.ref(F.db,'lobby/'+uid);
   LB.net={uid,ref,t:0,last:-99,lx:1e9,lz:1e9,ly:1e9,force:true};try{F.onDisconnect(ref).remove().catch(()=>{})}catch(e){}
@@ -6471,6 +6704,7 @@ function lbOthers(dt){const now=Date.now()+LB.off;for(const id in LB.others){con
   try{emRemote('l'+id,r,r.rig,r.g.visible?r.em:0,r.ei,r.x,r.z,0,12)}catch(e){}}}
 /* --- controles --- */
 addEventListener('keydown',e=>{if(!LB.act)return;
+  if(!$('skt').hidden){if(e.code==='Escape'&&!e.repeat){e.preventDefault();sktClose()}return}
   if(!e.repeat&&!LB.talk&&$('cfg').hidden&&$('prof').hidden&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))&&(e.code==='KeyT'||(e.code==='Enter'&&!LB.cub&&!LB.near&&!(e.target&&e.target.tagName==='BUTTON')))){e.preventDefault();lbChatOpen();return}
   if(LB.cub){if(e.code==='Escape'&&!e.repeat){lbCubLeave();return}
     if(e.code==='ArrowDown'||e.code==='ArrowUp'){const bs=[...$('lbRoomP').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.code==='ArrowDown'?1:bs.length-1))%bs.length];if(n){e.preventDefault();n.focus()}}return}
