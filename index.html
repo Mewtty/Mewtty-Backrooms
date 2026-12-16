@@ -369,21 +369,45 @@ body.mobile #cls .cli{min-height:36px;font-size:17px}body.mobile #cls .clcard p{
 #m2 .mh span{flex:1}#m2 .mb{padding:10px;display:grid;gap:8px;font-size:19px}#m2 .mb .prow{display:flex;gap:6px}#m2 input{flex:1;min-width:0;font:20px VT323,monospace;background:#0e0e10;color:var(--ink);border:1px solid rgba(236,236,236,.35);padding:5px 8px}
 #m2 button.pb{font:19px/1 VT323,monospace;min-height:36px;padding:4px 10px}#m2Msg{min-height:20px;color:var(--y)}
 /* /Mewtty4: menú de admin en la partida */
-#m4{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:60;width:min(94vw,360px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.6)}
-#m4 .mh{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(214,214,214,.16);font-size:20px;letter-spacing:.08em}
-#m4 .mh span{flex:1}
-#m4 .mb{padding:10px;display:grid;gap:8px;font-size:19px}
-#m4Items{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#m4Items button{font:16px/1.1 VT323,monospace;min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
-#m4Items button b{font-size:22px;font-weight:normal}
+#m4{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;width:min(92vw,300px);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#m4 .mh{display:flex;align-items:center;gap:6px;padding:3px 6px;background:rgba(214,214,214,.16);font-size:17px;letter-spacing:.08em}
+#m4 .mh span{flex:1}#m4 .mh .sq{min-height:28px;min-width:28px;width:28px;height:28px;padding:0;font-size:16px}
+#m4 .mb{padding:6px;display:grid;gap:5px;font-size:15px}
+#m4Items{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#m4Items button{font:12px/1 VT323,monospace;min-height:38px;padding:2px 1px;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;white-space:nowrap}
+#m4Items button b{font-size:17px;font-weight:normal}
 #m4Items button.sel{outline:2px solid var(--y);background:rgba(243,231,168,.18)}
-#m4 .prow{display:flex;gap:6px;align-items:center}
+#m4 .prow{display:flex;gap:5px;align-items:center}
+#m4 .mb>.prow>button,#m4 .mb>button{font:17px/1 VT323,monospace;min-height:32px;padding:3px 8px}
+#m4 .mb>.prow>b{min-width:22px;text-align:center;font-size:18px}#m4 .m4t{display:grid;grid-template-columns:1fr 1fr;gap:5px}#m4 .m4t button{font:15px/1.05 VT323,monospace;min-height:32px;padding:3px 4px}
+#m4Msg{min-height:15px;font-size:14px;color:var(--y)}
 #m4 .prow button{font:22px/1 VT323,monospace;min-height:40px;min-width:44px;padding:4px 10px}
 #m4 .prow .pb{flex:1;font-size:19px}
 #m4Qty{min-width:36px;text-align:center;font-size:24px}
 #m4Skip,#m4Cut{font:19px/1 VT323,monospace;min-height:42px}
 #m4Msg{min-height:20px;color:var(--y)}
 #bMod[hidden]{display:none}
+/* v49: pantalla final en negro y ranking */
+#fin{position:fixed;inset:0;z-index:56;background:#000;display:grid;place-items:center;padding:14px;overflow:auto;font-family:VT323,monospace;color:var(--ink);animation:finIn 1.6s ease}
+#fin[hidden]{display:none}@keyframes finIn{from{opacity:0}to{opacity:1}}
+#fin .fbox{width:min(560px,100%);display:grid;gap:12px;text-align:center}
+#fin h1{font-size:clamp(30px,6.5vw,64px);white-space:normal;color:#e7e7e7;text-shadow:3px 0 rgba(255,40,40,.4),-3px 0 rgba(60,200,255,.2)}
+#fin #finS{margin:0;color:#a9a9a9;font-size:19px}#fin .row{justify-content:center}
+#fin .fst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#fin .fst>div{background:rgba(255,255,255,.05);outline:1px solid rgba(236,236,236,.22);padding:7px 6px;display:grid;gap:3px}
+#fin .fst>div[hidden]{display:none}#fin .fst small{font-size:15px;letter-spacing:.08em;color:#9d9d9d}#fin .fst b{font-weight:400;font-size:28px;color:#f2f2f2}
+#finMsg{margin:0;min-height:20px;color:var(--y);font-size:18px}
+#rankS{position:fixed;inset:0;z-index:32;background:rgba(6,6,8,.9);display:grid;place-items:center;padding:12px;font-family:VT323,monospace;color:var(--ink)}
+#rankS[hidden]{display:none}
+#rankS .rkw{width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+#rankS .rkh{display:flex;align-items:center;gap:10px}#rankS .rkh h2{flex:1;margin:0;font:400 30px VT323,monospace;letter-spacing:.18em;color:var(--y)}
+#rankS .ab2{font:20px/1 VT323,monospace;min-height:40px;padding:4px 14px;letter-spacing:.08em;background:rgba(18,18,20,.62);color:var(--ink);outline:1px solid rgba(236,236,236,.45)}
+#rankS .rks{margin:0;font-size:18px;letter-spacing:.12em;color:#a8a8a8}
+#rkList{overflow:auto;display:grid;gap:4px;min-height:0}
+#rkList .rki{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:5px 10px;background:rgba(255,255,255,.05);outline:1px solid rgba(236,236,236,.18);font-size:20px}
+#rkList .rki.me{outline:2px solid var(--y)}#rkList .rki b{font-weight:400;color:var(--y);font-size:22px}#rkList .rki .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rkList .rki small{color:#a0a0a0;font-size:16px}#rkList .rki .rt{font-size:22px}#rkList .rk1 b{color:#ffd65a}#rkList .rk2 b{color:#d8d8e0}#rkList .rk3 b{color:#d99a5b}
+#rkList .empty{padding:14px;text-align:center;color:#a8a8a8;font-size:19px}#rkMe{margin:0;color:var(--y);font-size:18px;min-height:20px}
 
 #hubTitle{position:absolute;right:16px;top:12px;font-size:24px;letter-spacing:.12em;color:var(--y);opacity:.85;pointer-events:none}
 .hcol{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:12px;width:min(28vw,250px)}
@@ -717,6 +741,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div class="hcol" id="hubR">
     <button class="hbtn" id="hubCust"><img class="ic" data-ic="shirt" alt="">PERSONALIZACIÓN</button>
     <button class="hbtn" id="hubClass"><img class="ic" data-ic="skills" alt="">CLASES</button>
+    <button class="hbtn" id="hubRank"><span class="ic">🏆</span>RANKING</button>
   </div>
   <div id="hubToast"></div>
   <button id="hubPlay">JUGAR</button>
@@ -770,11 +795,9 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="m4" hidden>
   <div class="mh"><span>🛠 MENÚ DE ADMIN</span><button class="sq" id="m4x" aria-label="Cerrar">✕</button></div>
   <div class="mb">
-    <div>Darte objetos del mapa</div>
     <div id="m4Items"></div>
     <div class="prow"><button id="m4Less" aria-label="Menos">−</button><b id="m4Qty">1</b><button id="m4More" aria-label="Más">+</button><button class="pb" id="m4Give">DARME</button></div>
-    <button id="m4Cut">AVANZAR 15 SEGUNDOS</button>
-    <button id="m4Skip">PASAR A LA SIGUIENTE NOCHE</button>
+    <div class="m4t"><button id="m4Cut">AVANZAR 15 S</button><button id="m4Skip">SIGUIENTE NOCHE</button></div>
     <div id="m4Msg"></div>
   </div>
 </div>
@@ -882,6 +905,25 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   </div>
 </div>
 
+<div id="fin" hidden><div class="fbox">
+  <h1 id="finT">CLARK LOS ENCONTRÓ A TODOS</h1>
+  <p id="finS"></p>
+  <div class="fst">
+    <div><small>TIEMPO DE JUEGO</small><b id="finTime">00:00:00</b></div>
+    <div id="finSurvW"><small>SOBREVIVISTE</small><b id="finSurv">00:00:00</b></div>
+    <div><small>NOCHES SOBREVIVIDAS</small><b id="finN">0</b></div>
+    <div><small>XP GANADA</small><b id="finXp">+0</b></div>
+    <div><small>MEWCOINS GANADAS</small><b id="finCoin">+0</b></div>
+  </div>
+  <div class="row"><button id="finMenu">VOLVER AL MENÚ</button><button class="ghost" id="finPub">PUBLICAR EN EL RANKING</button></div>
+  <p id="finMsg"></p>
+</div></div>
+<div id="rankS" hidden><div class="rkw">
+  <div class="rkh"><button class="ab2" id="rkBack">◀ VOLVER</button><h2>RANKING</h2><button class="ab2" id="rkRef" aria-label="Actualizar">↻</button></div>
+  <p class="rks">MÁS TIEMPO SOBREVIVIDO</p>
+  <div id="rkList"></div>
+  <p id="rkMe"></p>
+</div></div>
 <script type="application/octet-stream" id="clarkData">url:assets/clark_s.glb?v=4d1fa8edbb</script>
 <div id="fpsTag" hidden style="position:fixed;left:6px;top:4px;z-index:60;font:14px VT323,monospace;color:#d8ffb0;background:rgba(0,0,0,.45);padding:1px 6px;pointer-events:none">-- FPS</div>
 <div id="loadScr"><div class="lbox"><h2>MEWTTY BACKROOMS</h2><div class="lpct" id="lPct">0%</div><div class="lbar"><i id="lBar"></i></div><div class="ltxt" id="lTxt">Cargando menú</div></div></div>
@@ -3001,7 +3043,7 @@ function hubCam(dt){if(hubWanted()){hubPMCam();return}HPM.st0=0;const now=perfor
   const fo=Math.max(0,1-t/0.9,1-(D-t)/0.9);if(!fading&&HUB.on&&$('cfg').hidden&&$('prof').hidden){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}
 }
 function newGame(){
-  flReset();felReset();P.alive=true;P.escaped=false;
+  flReset();felReset();P.alive=true;P.escaped=false;P.deadAt=null;
   buildLevel();
   fadeEl.style.opacity=0;
   if(LV.cin)lvEnd(true);if(DR.cin)drEnd();if(PW.cin)pwEnd(true);snReset();DR.lit=false;$('exitInd').innerHTML='';$('lvBtn').hidden=true;
@@ -3010,7 +3052,7 @@ function newGame(){
   signMat.map=signShut;$('notes').textContent='PALANCAS 0/'+NOTES;
   if(infMode())infStart();else infStop();
 }
-function start(){try{menuLook(false)}catch(e){}
+function start(){try{menuLook(false)}catch(e){}$('fin').hidden=true;
   initAudio();
   if((state==='menu'||state==='over')&&!TEST)setTimeout(voxGame,1600);
   if((state==='menu'||state==='over')&&!MP.active&&!TEST){CHUNKS_ACTIVE=GM==='inf'?null:chunkList();CHUNK_SINGLE=false}
@@ -3023,7 +3065,9 @@ function start(){try{menuLook(false)}catch(e){}
 }
 function pause(){apgHint();if(MP.active)msg('En línea la partida sigue para los demás.',3);state='pause';$('menu').hidden=false;showMenu('scMain');$('play').textContent='CONTINUAR';$('restart').hidden=false;$('toHub').hidden=false;if(AC)AC.suspend();if(document.pointerLockElement)document.exitPointerLock()}
 function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();RED.o=0;
-  state='over';$('hud').hidden=true;$('over').hidden=false;vhs.uniforms.uDanger.value=0;danger=0;
+  state='over';$('hud').hidden=true;$('over').hidden=!!(!win);vhs.uniforms.uDanger.value=0;danger=0;
+  // v49: al perder (Clark los atrapó a todos) pantalla negra con los datos de la partida
+  if(!win)try{finShow(why)}catch(e){console.warn('fin',e);$('over').hidden=false}
   const t=$('time').textContent;
   $('again').textContent=NET.room?'VOLVER A LA SALA':'OTRA VEZ';netStop();
   $('overT').textContent=win?'HAS SALIDO':why==='void'?'CAÍSTE AL VACÍO':'CLARK TE ENCONTRÓ';
@@ -3032,6 +3076,46 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();RE
   if(droneGain)droneGain.gain.value=0;
   if(document.pointerLockElement)document.exitPointerLock();
 }
+/* ---------- v49: pantalla final en negro (Clark los atrapó a todos) y ranking de tiempo sobrevivido ---------- */
+const FIN={t:0,nt:0,ch:'eliot',pub:false,busy:false};
+function finShow(why){const online=!!(MP.active||NET.room),surv=P.deadAt!=null?Math.min(P.deadAt,elapsed):elapsed;
+  Object.assign(FIN,{t:Math.floor(surv),nt:INF.on?INF.done:0,ch:pick,pub:false,busy:false});
+  $('finT').textContent=why==='void'?'CAÍSTE AL VACÍO':online?'CLARK LOS ENCONTRÓ A TODOS':'CLARK TE ENCONTRÓ';
+  $('finS').textContent=online?'Nadie quedó en pie. Fin de la partida.':'Fin de la partida.';
+  $('finTime').textContent=fmt(elapsed);$('finSurv').textContent=fmt(surv);$('finSurvW').hidden=Math.abs(elapsed-surv)<1;
+  $('finN').textContent=FIN.nt;
+  // todavía no se gana XP ni MewCoins por partida (pedido de Mewtty: quedan en 0 por ahora)
+  $('finXp').textContent='+0';$('finCoin').textContent='+0';
+  const b=$('finPub');b.disabled=false;b.textContent='PUBLICAR EN EL RANKING';$('finMsg').textContent='';
+  try{closeM4()}catch(e){}$('over').hidden=true;$('fin').hidden=false}
+async function finPublish(){if(FIN.pub||FIN.busy)return;const m=t=>$('finMsg').textContent=t,b=$('finPub');
+  if(!NET.user||!NET.F){m('Entra con tu cuenta de Google para publicar en el ranking.');return}
+  if(FIN.t<1){m('La partida fue demasiado corta para el ranking.');return}
+  FIN.busy=true;b.disabled=true;m('Publicando…');const F=NET.F,ref=F.ref(F.db,'rank/'+NET.user.id);
+  try{const old=(await F.get(ref)).val();
+    if(old&&(+old.t||0)>=FIN.t){FIN.pub=true;b.textContent='YA ESTÁ TU RÉCORD';m('Tu récord en el ranking es '+fmt(+old.t)+' y este tiempo no lo supera.');return}
+    await F.set(ref,{n:String(NET.user.name||'Jugador').replace(/[<>]/g,'').slice(0,20),t:FIN.t,nt:FIN.nt,ch:FIN.ch,ts:F.serverTimestamp(),vn:GAME_VN});
+    FIN.pub=true;b.textContent='PUBLICADO';m('Listo: '+fmt(FIN.t)+' quedó en el ranking.')}
+  catch(e){b.disabled=false;m(/permission/i.test(e.code||e.message||'')?'Firebase no dejó guardarlo: faltan las reglas nuevas del ranking.':'No se pudo publicar ('+(e.code||e.message)+').')}
+  finally{FIN.busy=false}}
+$('finPub').onclick=finPublish;$('finMenu').onclick=()=>{$('finMenu').blur();goHub()};
+// pantalla de ranking en el menú: los 50 mejores tiempos (uno por jugador)
+async function rankLoad(){const L=$('rkList'),me=$('rkMe');L.innerHTML='<div class="empty">Cargando…</div>';me.textContent='';
+  if(!NET.F){L.innerHTML='<div class="empty">Sin conexión con el servidor.</div>';return}
+  const F=NET.F;let rows=[];
+  try{const sn=await F.get(F.query(F.ref(F.db,'rank'),F.orderByChild('t'),F.limitToLast(50)));const v=sn.val()||{};
+    rows=Object.entries(v).map(([id,r])=>({id,n:String(r.n||'Jugador'),t:+r.t||0,nt:+r.nt||0,ch:r.ch})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t)}
+  catch(e){L.innerHTML='<div class="empty">'+(/permission/i.test(e.code||e.message||'')?(NET.user?'Faltan las reglas nuevas del ranking en Firebase.':'Entra con tu cuenta de Google para ver el ranking.'):'No se pudo cargar el ranking.')+'</div>';return}
+  if($('rankS').hidden)return;L.innerHTML='';
+  if(!rows.length){L.innerHTML='<div class="empty">Todavía nadie publicó un tiempo. Al terminar una partida toca PUBLICAR EN EL RANKING.</div>';return}
+  rows.forEach((r,k)=>{const d=document.createElement('div');d.className='rki'+(k<3?' rk'+(k+1):'')+(NET.user&&r.id===NET.user.id?' me':'');
+    d.innerHTML='<b>'+(k+1)+'</b><span class="rn"></span><small>'+r.nt+(r.nt===1?' noche':' noches')+'</small><span class="rt">'+fmt(r.t)+'</span>';
+    d.querySelector('.rn').textContent=r.n+(CHAR_NAME[r.ch]?' · '+CHAR_NAME[r.ch]:'');L.appendChild(d)});
+  if(NET.user){const k=rows.findIndex(r=>r.id===NET.user.id);me.textContent=k>=0?'Tu puesto: '+(k+1)+' de '+rows.length+'.':'Aún no tienes un tiempo publicado.'}}
+function openRank(){$('hub').hidden=true;$('rankS').hidden=false;rankLoad()}
+function closeRank(){$('rankS').hidden=true;if(HUB.on)$('hub').hidden=false}
+$('hubRank').onclick=openRank;$('rkBack').onclick=closeRank;$('rkRef').onclick=rankLoad;
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('rankS').hidden){e.preventDefault();e.stopPropagation();closeRank()}},true);
 // pantalla de carga de 10 s antes de jugar (pedido de Mewtty), con porcentaje
 const LOAD_TXT=['Entrando al Nivel Amarillo…','Encendiendo los fluorescentes…','Electrificando las palancas…','Despertando a Clark…','Cuidado con los pasos…'];
 let loadingOn=false;
@@ -3089,7 +3173,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
   },
   async signOut(){if(NET.room)await NET.leaveRoom();if(NET.F)await NET.F.signOut(NET.F.auth);NET.user=null},
   async listRooms(){const F=NET.F;if(!F)return [];const sn=await F.get(F.ref(F.db,'rooms'));const v=sn.val()||{},now=Date.now(),out=[];
-    for(const [id,r] of Object.entries(v)){const n=Object.keys(r.players||{}).length;if(!n||now-(r.created||0)>4*3600e3)continue;out.push({id,name:r.name||'Sala',hostName:r.hostName||'',max:r.max||4,count:n,started:!!r.playing,mode:r.mode==='inf'?'inf':'esc',v:r.v,lb:!!r.lb,cub:r.cub,cd:+r.cd||0})}
+    for(const [id,r] of Object.entries(v)){const n=Object.keys(r.players||{}).length;if(!n||now-(r.created||0)>4*3600e3||r.over)continue;out.push({id,name:r.name||'Sala',hostName:r.hostName||'',max:r.max||4,count:n,started:!!r.playing,mode:r.mode==='inf'?'inf':'esc',v:r.v,lb:!!r.lb,cub:r.cub,cd:+r.cd||0})}
     return out.sort((a,b)=>a.count>=a.max?1:-1)},
   async createRoom(name,max,extra){const F=NET.F,u=NET.user,rr=F.push(F.ref(F.db,'rooms')),id=rr.key;
     // primero la sala; los avisos de desconexión se validan al registrarlos, así que van después
@@ -3113,7 +3197,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
   async startGame(){const F=NET.F,r=NET.room;if(!r||r.host!==NET.user.id)return;
     const bad=r.players.filter(p=>p.v!==GAME_VER);if(bad.length){$('roomMsg').textContent='No se puede iniciar: '+bad.map(p=>p.name).join(', ')+' tiene otra versión del juego. Que recargue la página.';return 'ver'}
     await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});
-    const cl=chunkList();await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true,np:r.players.length,chunks:cl?JSON.stringify(cl):null})},
+    const cl=chunkList();await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true,over:null,np:r.players.length,chunks:cl?JSON.stringify(cl):null})},
   async setName(n){const F=NET.F;n=n.replace(/[<>]/g,'').trim().slice(0,20);if(!n)throw new Error('Escribe un nombre.');
     await F.update(F.ref(F.db,'users/'+NET.user.id),{display:n});NET.user.name=n;if(PROF.u)F.set(F.ref(F.db,'pub/'+NET.user.id+'/n'),n).catch(()=>{});
     const r=NET.room;if(r){await F.set(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id+'/name'),n).catch(()=>{});if(r.host===NET.user.id)await F.set(F.ref(F.db,'rooms/'+r.id+'/hostName'),n).catch(()=>{})}},
@@ -3139,7 +3223,7 @@ function mirrorClark(dt){
   holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;animateClark(dt,E.state==='stun'?0:E.speed);
 }
 function becomeGhost(won){
-  P.alive=false;P.escaped=won;AV.g.visible=false;P.dp={x:P.x,z:P.z,y:P.y,f:curF};
+  if(!won)P.deadAt=elapsed;P.alive=false;P.escaped=won;AV.g.visible=false;P.dp={x:P.x,z:P.z,y:P.y,f:curF};
   msg(won?'¡Saliste! Ahora miras como espectador hasta que termine la partida.':'Clark te atrapó. Ahora eres espectador: Clark ya no te ve.',5);
   netSendMe();netPush({t:won?'win':'dead'});
 }
@@ -3180,7 +3264,7 @@ function netEvent(e,key){
   else if(e.t==='dead'&&!mine)msg(`Clark atrapó a ${e.nm}…`,3);
   else if(e.t==='rev'&&!mine)msg(`${e.nm} volvió a la vida.`,2.5);
   else if(e.t==='win'&&!mine)msg(`${e.nm} encontró la salida.`,3);
-  else if(e.t==='end'&&state==='play'){const wasMP=MP.active&&P.escaped!==true;endGame(P.escaped===true);if(wasMP){fading=false;goHub()}}
+  else if(e.t==='end'&&state==='play'){fading=false;endGame(P.escaped===true)}
   else if(e.t==='apg'){if(!MP.host)apgSet(!!e.on,e.d)}
   else if(e.t==='stun'){if(MP.host)clarkStun(!!e.w);if(!mine)msg(e.nm+(e.w?' le disparó a Clark.':' apuñaló a Clark.'),2.5)}
   else if(e.t==='alert'){if(MP.host)clarkAlert()}
@@ -3194,7 +3278,9 @@ function netTick(dt){
     if(MP.host){const F=NET.F;F.set(F.ref(F.db,'game/'+MP.rid+'/clark'),{L:E.f,h:+(E.y||0).toFixed(2),x:+E.x.toFixed(2),z:+E.z.toFixed(2),f:+E.face.toFixed(2),s:E.state==='caught'?'wander':E.state,lp:E.limp>0?1:0,fr:C.frozen?1:0,r:MP.round,...(INF.on?{ip:INF.ph,it:+INF.t.toFixed(1),in:INF.night,id:INF.done,pc:PW.cut?1:0,pg:+PW.prog.toFixed(1)}:{})}).catch(()=>{});
       // fin de ronda: nadie sigue vivo
       const alive=(P.alive!==false?1:0)+Object.values(MP.remotes).filter(r=>r.alive).length;
-      if(!alive&&!MP.ended){MP.ended=true;setTimeout(()=>netPush({t:'end'}),2500)}}}
+      if(!alive&&!MP.ended){MP.ended=true;setTimeout(()=>netPush({t:'end'}),2500);
+        // v49: la sala ya no sale como "partida en curso" en la pantalla de la sala de partidas
+        F.update(F.ref(F.db,'rooms/'+MP.rid),{over:true}).catch(()=>{})}}}
   for(const r of Object.values(MP.remotes)){animRemote(r,dt);remoteHeld(r,dt);
     // silueta verde a través de paredes: solo unos segundos después de que silba y si está a más de 8 m
     r.whT=Math.max(0,(r.whT||0)-dt);const xv=r.whT>0&&r.alive&&Math.hypot(r.x-P.x,r.z-P.z)>8;if(r.xr&&r.xv!==xv){r.xv=xv;r.xr.forEach(x=>x.visible=xv)}}
@@ -3253,9 +3339,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 48';
+const GAME_VER='16-DIC · 49';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=48;
+const GAME_VN=49;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4601,7 +4687,7 @@ function goHub(toEntry){toEntry=toEntry===true;felReset();vhs.uniforms.uNV.value
   PHC.want=false;PHC.aimWant=false;PHC.t=-PRS.L;PHC.w=0;PHC.aim=0;if(PHC.view){PHC.view=false;phViewUI()}PHC.dp=PHC.dy=0;flReset();
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
   state='menu';cfgFromGame=false;menuWas=false;hubWas=false;
-  ['hud','over','cfg','menu'].forEach(k=>$(k).hidden=true);showMenu('scMain');$('play').textContent='INGRESAR';$('restart').hidden=true;$('toHub').hidden=true;
+  ['hud','over','cfg','menu','fin'].forEach(k=>$(k).hidden=true);showMenu('scMain');$('play').textContent='INGRESAR';$('restart').hidden=true;$('toHub').hidden=true;
   if(toEntry)HUB.entered=false;try{menuScene()}catch(e){}holder.visible=true;if(toEntry)maintEntry();else openHub()})}
 $('toHub').onclick=goHub;$('toHub2').onclick=goHub;$('toHub3').onclick=goHub;
 $('again').onclick=()=>{if(NET.room){$('over').hidden=true;$('menu').hidden=false;showRoom();return}state='over';start()};
@@ -6493,7 +6579,7 @@ function lbNpcUI(T,O,tx){const id=T.npc,own=charOwned(id),g=lvGet(id),L=LB_NPC_T
     setTimeout(()=>{if(LB.talk!==T||T.sayId!==id2)return;T.say=false;T.a='';lbTalkUI()},Math.max(2500,Math.min(7000,T.a.length*60)))},'big');
   btn('✕','ADIÓS','',()=>lbTalkClose(),'dim');
   const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
-function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
+function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scrR')lbScrRefresh();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
 /* ---------- Departamento de los personajes (v45, provisorio) ----------
    Por la abertura de la pared derecha (mirando hacia la tienda) se pasa a un departamento chico sin ventanas.
    Ahí están los 4 personajes (v48: en el sofá, ver más abajo). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
@@ -6890,7 +6976,9 @@ function lbScrRows(){LB.scrRows=(LB.rooms||[]).filter(r=>r.started).slice(0,LB_S
 function lbScrDraw(){const sc=LB.scr;if(!sc)return;const g=sc.g,W=1024,s=LB_SCR;
   g.fillStyle='#101113';g.fillRect(0,0,W,576);g.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<576;y+=4)g.fillRect(0,y,W,1);
   g.textBaseline='middle';g.textAlign='left';g.fillStyle='#f2f2f2';g.font='bold 46px "Courier Prime",monospace';g.fillText('PARTIDAS EN CURSO',34,52);
-  g.fillStyle='#9be38a';g.beginPath();g.arc(W-46,52,9,0,7);g.fill();g.strokeStyle='rgba(235,235,235,.5)';g.lineWidth=2;g.beginPath();g.moveTo(30,92);g.lineTo(W-30,92);g.stroke();
+  {const hv=LB.scrHov===-2,bx=W-262,by=24,bw=232,bh=56;g.fillStyle=hv?'rgba(255,255,255,.22)':'rgba(255,255,255,.08)';g.fillRect(bx,by,bw,bh);g.strokeStyle=hv?'#fff':'rgba(235,235,235,.55)';g.lineWidth=hv?3:2;g.strokeRect(bx,by,bw,bh);
+   g.textAlign='center';g.fillStyle=LB.polling?'#9be38a':'#f0f0f0';g.font='bold 30px "Courier Prime",monospace';g.fillText(LB.polling?'BUSCANDO…':'↻ REFRESCAR',bx+bw/2,by+bh/2+2);g.textAlign='left'}
+  g.strokeStyle='rgba(235,235,235,.5)';g.lineWidth=2;g.beginPath();g.moveTo(30,92);g.lineTo(W-30,92);g.stroke();
   const rows=LB.scrRows||[];g.font='32px "Courier Prime",monospace';
   if(!NET.user){g.fillStyle='#bdbdbd';g.fillText('Entra con tu cuenta de Google para verlas.',34,s.r0+30)}
   else if(!rows.length){g.fillStyle='#bdbdbd';g.fillText('No hay partidas en curso ahora.',34,s.r0+30)}
@@ -6906,9 +6994,14 @@ function lbScrHit(nx,ny){if(!LB.scr)return null;const s=LB_SCR;camera.updateMatr
   // solo desde dentro de la sala de partidas (no a través de la pared)
   if(_ls1.x>LBH_X1||_ls2.z<=1e-4)return null;const t=(s.z-_ls1.z)/_ls2.z,y=_ls1.y+_ls2.y*t,x=_ls1.x+_ls2.x*t,d=t*Math.hypot(_ls2.x,_ls2.y,_ls2.z);
   const u=(s.x+s.w/2-x)/s.w,v=(s.y+s.h/2-y)/s.h;if(u<0||u>1||v<0||v>1||d>6)return null;
-  const py=v*576,k=Math.floor((py-s.r0)/s.rh);return {u,v,row:k>=0&&k<(LB.scrRows||[]).length&&py-s.r0-k*s.rh<s.rh-10?k:-1}}
+  const py=v*576,px=u*1024;if(px>=1024-262&&px<=1024-30&&py>=24&&py<=80)return {u,v,row:-2};const k=Math.floor((py-s.r0)/s.rh);return {u,v,row:k>=0&&k<(LB.scrRows||[]).length&&py-s.r0-k*s.rh<s.rh-10?k:-1}}
 function lbScrAim(){let k=-1;if(lbInputOK()){const h=lbScrHit(0,0);if(h)k=h.row}if(k!==LB.scrHov){LB.scrHov=k;lbScrDraw()}}
-function lbClick(nx,ny){const h=lbScrHit(nx,ny);if(h&&h.row>=0)lbScrJoin(h.row)}
+function lbClick(nx,ny){const h=lbScrHit(nx,ny);if(h&&h.row===-2)lbScrRefresh();else if(h&&h.row>=0)lbScrJoin(h.row)}
+// v49: refrescar a mano la lista de partidas en curso (además de la vuelta automática cada 3 s)
+function lbScrRefresh(){const say=t=>{LB.scrMsg=t;lbScrDraw()};if(!NET.user||!NET.F){say('Entra con tu cuenta de Google para ver las partidas.');return}
+  if(LB.polling)return;LB.polling=true;LB.pollT=3;say('');
+  NET.listRooms().then(r=>{LB.rooms=r;lbSignDraw(0);lbSignDraw(1);lbScrRows();const n=LB.scrRows.length;say(n?'Lista actualizada: '+n+(n===1?' partida en curso.':' partidas en curso.'):'Lista actualizada: nadie está jugando en línea ahora.')})
+    .catch(e=>say('No se pudo leer la lista ('+(e.code||e.message||'error')+').')).finally(()=>{LB.polling=false;lbScrDraw()})}
 function lbScrJoin(k){const r=(LB.scrRows||[])[k];if(!r)return;const say=t=>{LB.scrMsg=t;lbScrDraw()};
   if(!NET.user){say('Entra con tu cuenta de Google para unirte.');return}if(NET.room){say('Ya estás en una sala.');return}
   if(r.v!==GAME_VER){say('Esa partida usa otra versión del juego.');return}if(r.count>=r.max){say('Esa partida está llena.');return}
@@ -6953,11 +7046,11 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
 // qué hay cerca para interactuar
 function lbNear(){if(!lbInputOK())return null;const p=LB.p;
   if(LB.mw&&Math.abs(p.x)<LB.hw+0.55&&p.z<-LBW+1.45)return 'mw';
-  if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
+  if(LB.scrHov===-2)return 'scrR';if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
 function lbTalkPos(){const el=$('lbTalk'),np=LB.talk&&LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc],v=(np?_lv1.set(np.x-0.2,(np.y||1.02)+0.13,np.z+0.55):_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1)).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
   let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
-function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
-  $('lbDot').classList.toggle('on',LB.scrHov>=0)
+function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':n==='scrR'?'REFRESCAR LISTA':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
+  $('lbDot').classList.toggle('on',LB.scrHov>=0||LB.scrHov===-2)
   if(LB.talk)lbTalkPos();
   const n2=1+Object.values(LB.others).filter(r=>r.g.visible).length,on=$('lbOn');on.hidden=!LB.net;if(LB.net)on.textContent='EN LA SALA: '+n2}
 function lbTick(dt){if(!LB.act)lbSwitch(true);renderer.toneMappingExposure=1.1;
