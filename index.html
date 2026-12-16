@@ -3063,7 +3063,7 @@ function start(){try{menuLook(false)}catch(e){}$('fin').hidden=true;
   if(elapsed<1&&!TEST&&INF.on)msg('MODO SUPERVIVENCIA: hay una PALANCA en el suelo cerca. Tómala y rompe muebles para juntar madera y metal. En 3:00 se va la luz y viene Clark.',7);
   else if(elapsed<1&&!TEST)msg(nF>1?'Baja las 5 palancas: hay en los dos pisos. Sigue el zumbido eléctrico.':'Baja las 5 palancas. Sigue el zumbido eléctrico.',5);
 }
-function pause(){apgHint();if(MP.active)msg('En línea la partida sigue para los demás.',3);state='pause';$('menu').hidden=false;showMenu('scMain');$('play').textContent='CONTINUAR';$('restart').hidden=false;$('toHub').hidden=false;if(AC)AC.suspend();if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){apgHint();if(MP.active&&mpOthers())msg('En línea la partida sigue para los demás.',3);state='pause';$('menu').hidden=false;showMenu('scMain');$('play').textContent='CONTINUAR';$('restart').hidden=false;$('toHub').hidden=false;if(AC)AC.suspend();if(document.pointerLockElement)document.exitPointerLock()}
 function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();RED.o=0;
   state='over';$('hud').hidden=true;$('over').hidden=!!(!win);vhs.uniforms.uDanger.value=0;danger=0;
   // v49: al perder (Clark los atrapó a todos) pantalla negra con los datos de la partida
@@ -3078,7 +3078,7 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();RE
 }
 /* ---------- v49: pantalla final en negro (Clark los atrapó a todos) y ranking de tiempo sobrevivido ---------- */
 const FIN={t:0,nt:0,ch:'eliot',pub:false,busy:false};
-function finShow(why){const online=!!(MP.active||NET.room),surv=P.deadAt!=null?Math.min(P.deadAt,elapsed):elapsed;
+function finShow(why){const online=!!(NET.room&&NET.room.players&&NET.room.players.length>1),surv=P.deadAt!=null?Math.min(P.deadAt,elapsed):elapsed;
   Object.assign(FIN,{t:Math.floor(surv),nt:INF.on?INF.done:0,ch:pick,pub:false,busy:false});
   $('finT').textContent=why==='void'?'CAÍSTE AL VACÍO':online?'CLARK LOS ENCONTRÓ A TODOS':'CLARK TE ENCONTRÓ';
   $('finS').textContent=online?'Nadie quedó en pie. Fin de la partida.':'Fin de la partida.';
@@ -3095,16 +3095,15 @@ async function finPublish(){if(FIN.pub||FIN.busy)return;const m=t=>$('finMsg').t
   try{const old=(await F.get(ref)).val();
     if(old&&(+old.t||0)>=FIN.t){FIN.pub=true;b.textContent='YA ESTÁ TU RÉCORD';m('Tu récord en el ranking es '+fmt(+old.t)+' y este tiempo no lo supera.');return}
     await F.set(ref,{n:String(NET.user.name||'Jugador').replace(/[<>]/g,'').slice(0,20),t:FIN.t,nt:FIN.nt,ch:FIN.ch,ts:F.serverTimestamp(),vn:GAME_VN});
-    FIN.pub=true;b.textContent='PUBLICADO';m('Listo: '+fmt(FIN.t)+' quedó en el ranking.')}
+    FIN.pub=true;LB.rkT=0;b.textContent='PUBLICADO';m('Listo: '+fmt(FIN.t)+' quedó en el ranking.')}
   catch(e){b.disabled=false;m(/permission/i.test(e.code||e.message||'')?'Firebase no dejó guardarlo: faltan las reglas nuevas del ranking.':'No se pudo publicar ('+(e.code||e.message)+').')}
   finally{FIN.busy=false}}
 $('finPub').onclick=finPublish;$('finMenu').onclick=()=>{$('finMenu').blur();goHub()};
 // pantalla de ranking en el menú: los 50 mejores tiempos (uno por jugador)
 async function rankLoad(){const L=$('rkList'),me=$('rkMe');L.innerHTML='<div class="empty">Cargando…</div>';me.textContent='';
   if(!NET.F){L.innerHTML='<div class="empty">Sin conexión con el servidor.</div>';return}
-  const F=NET.F;let rows=[];
-  try{const sn=await F.get(F.query(F.ref(F.db,'rank'),F.orderByChild('t'),F.limitToLast(50)));const v=sn.val()||{};
-    rows=Object.entries(v).map(([id,r])=>({id,n:String(r.n||'Jugador'),t:+r.t||0,nt:+r.nt||0,ch:r.ch})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t)}
+  let rows=[];
+  try{rows=await rankFetch()}
   catch(e){L.innerHTML='<div class="empty">'+(/permission/i.test(e.code||e.message||'')?(NET.user?'Faltan las reglas nuevas del ranking en Firebase.':'Entra con tu cuenta de Google para ver el ranking.'):'No se pudo cargar el ranking.')+'</div>';return}
   if($('rankS').hidden)return;L.innerHTML='';
   if(!rows.length){L.innerHTML='<div class="empty">Todavía nadie publicó un tiempo. Al terminar una partida toca PUBLICAR EN EL RANKING.</div>';return}
@@ -3112,6 +3111,8 @@ async function rankLoad(){const L=$('rkList'),me=$('rkMe');L.innerHTML='<div cla
     d.innerHTML='<b>'+(k+1)+'</b><span class="rn"></span><small>'+r.nt+(r.nt===1?' noche':' noches')+'</small><span class="rt">'+fmt(r.t)+'</span>';
     d.querySelector('.rn').textContent=r.n+(CHAR_NAME[r.ch]?' · '+CHAR_NAME[r.ch]:'');L.appendChild(d)});
   if(NET.user){const k=rows.findIndex(r=>r.id===NET.user.id);me.textContent=k>=0?'Tu puesto: '+(k+1)+' de '+rows.length+'.':'Aún no tienes un tiempo publicado.'}}
+async function rankFetch(){const F=NET.F;const sn=await F.get(F.query(F.ref(F.db,'rank'),F.orderByChild('t'),F.limitToLast(50)));const v=sn.val()||{};
+  return Object.entries(v).map(([id,r])=>({id,n:String(r.n||'Jugador'),t:+r.t||0,nt:+r.nt||0,ch:r.ch})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t)}
 function openRank(){$('hub').hidden=true;$('rankS').hidden=false;rankLoad()}
 function closeRank(){$('rankS').hidden=true;if(HUB.on)$('hub').hidden=false}
 $('hubRank').onclick=openRank;$('rkBack').onclick=closeRank;$('rkRef').onclick=rankLoad;
@@ -3173,7 +3174,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
   },
   async signOut(){if(NET.room)await NET.leaveRoom();if(NET.F)await NET.F.signOut(NET.F.auth);NET.user=null},
   async listRooms(){const F=NET.F;if(!F)return [];const sn=await F.get(F.ref(F.db,'rooms'));const v=sn.val()||{},now=Date.now(),out=[];
-    for(const [id,r] of Object.entries(v)){const n=Object.keys(r.players||{}).length;if(!n||now-(r.created||0)>4*3600e3||r.over)continue;out.push({id,name:r.name||'Sala',hostName:r.hostName||'',max:r.max||4,count:n,started:!!r.playing,mode:r.mode==='inf'?'inf':'esc',v:r.v,lb:!!r.lb,cub:r.cub,cd:+r.cd||0})}
+    for(const [id,r] of Object.entries(v)){const n=Object.keys(r.players||{}).length;if(!n||now-(r.created||0)>4*3600e3||r.over)continue;out.push({id,name:r.name||'Sala',hostName:r.hostName||'',max:r.max||4,count:n,started:!!r.playing,mode:r.mode==='inf'?'inf':'esc',v:r.v,lb:!!r.lb,cub:r.cub,cd:+r.cd||0,solo:!!r.solo})}
     return out.sort((a,b)=>a.count>=a.max?1:-1)},
   async createRoom(name,max,extra){const F=NET.F,u=NET.user,rr=F.push(F.ref(F.db,'rooms')),id=rr.key;
     // primero la sala; los avisos de desconexión se validan al registrarlos, así que van después
@@ -3227,6 +3228,8 @@ function becomeGhost(won){
   msg(won?'¡Saliste! Ahora miras como espectador hasta que termine la partida.':'Clark te atrapó. Ahora eres espectador: Clark ya no te ve.',5);
   netSendMe();netPush({t:won?'win':'dead'});
 }
+// v50: hay otros jugadores en la partida en línea (si no, la pausa detiene todo como en una partida sola)
+function mpOthers(){return Object.keys(MP.remotes).length>0}
 function netNote(k){netPush({t:'n',k})}
 function netPush(ev){if(!MP.active||!NET.F)return;const F=NET.F;
   // la clave se reserva antes de escribir: así se sabe qué eventos mandó ESTA sesión (los de antes de volver a entrar sí se aplican)
@@ -3339,9 +3342,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='16-DIC · 49';
+const GAME_VER='16-DIC · 50';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=49;
+const GAME_VN=50;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -6491,7 +6494,7 @@ function lbRoom(){const S=LB.scene,M=LB.M,W=LBW,hw=LB.hw,zc=LB.zc,dz=LB.dz,top=L
   {const l=new THREE.PointLight(0xffc98a,8,0,2);l.position.set(0,LBH-0.45,(zb+zf)/2);S.add(l);
    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.07,12,8),M.warm);bulb.position.copy(l.position).y+=0.06;S.add(bulb);lbBox(-0.006,LBH-0.37,bulb.position.z-0.006,0.006,LBH,bulb.position.z+0.006,M.woodD)}
   {const l=new THREE.PointLight(0xffd9a0,1.2,2.2,2);l.position.set(0,1.15,zc-0.35);S.add(l)}
-  lbHall();lbScrMake();try{lbApt()}catch(e){console.warn('departamento',e)}LB.ready=true}
+  lbHall();lbScrMake();try{lbRkMake()}catch(e){console.warn('ranking',e)}try{lbApt()}catch(e){console.warn('departamento',e)}LB.ready=true}
 function lbEnter(){LB.want=true;LB.greet=false;if(!LB.loading)lbLoad();
   if(LB.spawn){const s=LB.spawn,p=LB.p;LB.spawn=null;if(s==='door'||s==='hall'){p.x=-4.7;p.z=LB_DZ;p.yaw=-Math.PI/2}else{p.x=0;p.z=2.2;p.yaw=0}LB.cam.yaw=p.yaw;LB.cam.pitch=-0.05;LB.camP.set(0,0,0)}
   lbNetOn()}
@@ -6579,7 +6582,7 @@ function lbNpcUI(T,O,tx){const id=T.npc,own=charOwned(id),g=lvGet(id),L=LB_NPC_T
     setTimeout(()=>{if(LB.talk!==T||T.sayId!==id2)return;T.say=false;T.a='';lbTalkUI()},Math.max(2500,Math.min(7000,T.a.length*60)))},'big');
   btn('✕','ADIÓS','',()=>lbTalkClose(),'dim');
   const f=O.querySelector('button');if(f&&!IS_MOBILE)try{f.focus({preventScroll:true})}catch(e){}}
-function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scrR')lbScrRefresh();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
+function lbAct(){const n=LB.near;if(!n||!lbInputOK())return;if(n==='mw')lbTalkOpen();else if(n==='scrR')lbScrRefresh();else if(n==='rkR')lbRkRefresh();else if(n==='scr')lbScrJoin(LB.scrHov);else if(n.startsWith('npc:'))lbNpcOpen(n.slice(4))}
 /* ---------- Departamento de los personajes (v45, provisorio) ----------
    Por la abertura de la pared derecha (mirando hacia la tienda) se pasa a un departamento chico sin ventanas.
    Ahí están los 4 personajes (v48: en el sofá, ver más abajo). Al acercarte a uno puedes hablarle: el menú tiene ÁRBOL y HABLAR.
@@ -6895,7 +6898,7 @@ function lbSignDraw(i){const sg=LB.signs&&LB.signs[i];if(!sg)return;const g=sg.g
   g.fillStyle='#111214';g.fillRect(0,0,512,128);g.strokeStyle='rgba(230,230,230,.7)';g.lineWidth=4;g.strokeRect(4,4,504,120);
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f0f0f0';g.font='bold 46px "Courier Prime",monospace';g.fillText('SALA '+(i+1),256,44);
   g.font='30px "Courier Prime",monospace';g.fillStyle=r?'#ffd27a':'#9be38a';g.fillText(r?'ESPERANDO '+r.count+'/'+r.max:'LIBRE',256,94);sg.t.needsUpdate=true}
-const lbCubRoomOf=i=>(LB.rooms||[]).find(r=>r.lb&&r.cub===i&&!r.started)||null;
+const lbCubRoomOf=i=>(LB.rooms||[]).find(r=>r.lb&&r.cub===i&&!r.started&&!r.solo)||null;
 // lista de salas cada 3 s (para los letreros y la pantalla)
 function lbPollTick(dt){LB.pollT=(LB.pollT||0)-dt;if(LB.pollT>0||LB.polling||!NET.user||!NET.F)return;LB.pollT=3;LB.polling=true;
   NET.listRooms().then(r=>{LB.rooms=r;lbSignDraw(0);lbSignDraw(1);lbScrRows()}).catch(()=>{}).finally(()=>{LB.polling=false})}
@@ -6913,8 +6916,15 @@ async function lbCubJoin(c,r){
   try{await NET.joinRoom(r.id);if(LB.cub!==c){NET.leaveRoom().catch(()=>{});return}showMenu('scRoom');c.mode='wait';lbCubUI()}catch(e){lbCubMsg(e.message)}}
 function lbCubMsg(t){const c=LB.cub;if(!c)return;c.mode='msg';c.msg=t;lbCubUI()}
 async function lbCubCreate(){const c=LB.cub;if(!c||c.busy||c.mode!=='create')return;const max=NET.user?c.max:1,gm=c.gm;
-  // de 1 jugador: no necesita sala en línea, empieza en 5 s
-  if(max===1){c.mode='wait';c.local={end:performance.now()+5000,gm};lbCubUI();return}
+  // de 1 jugador sin cuenta: no necesita sala en línea, empieza en 5 s
+  if(max===1&&(!NET.user||!NET.F)){c.mode='wait';c.local={end:performance.now()+5000,gm};lbCubUI();return}
+  // v50: con cuenta, la de 1 jugador también es una sala en línea (hasta 4) para que otros puedan pedir entrar cuando ya empezó
+  if(max===1){c.busy=true;c.mode='load';lbCubUI();
+    try{const nm=String(NET.user.name||'Jugador').split(' ')[0].slice(0,14)+' · Solo';
+      await NET.createRoom(nm,4,{mode:gm,cub:c.i,lb:1,cd:Date.now()+(LB.off||0)+5000,solo:1});
+      if(LB.cub!==c){NET.leaveRoom().catch(()=>{});return}showMenu('scRoom');c.mode='wait'}
+    catch(e){c.mode='wait';c.local={end:performance.now()+5000,gm};c.note='Sin conexión: esta partida no saldrá en la pantalla.'}
+    c.busy=false;lbCubUI();return}
   c.busy=true;c.mode='load';lbCubUI();
   try{const rooms=await NET.listRooms();if(LB.cub!==c)return;LB.rooms=rooms;const ex=lbCubRoomOf(c.i);
     // si otro creó una sala en este cuarto justo antes, te unes a esa
@@ -6958,7 +6968,7 @@ function lbCubUI(){const c=LB.cub,P=$('lbRoomP');$('hub').classList.toggle('cub'
     el('p','rpn','Al crearla empieza una cuenta de 45 s para que otros entren a este cuarto. Si se llena, o es de 1 jugador, son 5 s.');
     const a=acts();bt(a,'CREAR SALA',lbCubCreate,'go');bt(a,'SALIR',lbCubLeave,'dim')}
   else{sub.textContent=c.go?'¡EMPEZANDO!':'ESPERANDO JUGADORES';
-    const r=c.local?null:NET.room,gm=c.local?c.local.gm:(r&&r.mode==='inf'?'inf':'esc'),max=c.local?1:(r&&r.max)||4,ps=c.local?[{id:'me',name:(NET.user&&NET.user.name)||'Tú'}]:(r?r.players:[]);
+    const r=c.local?null:NET.room,gm=c.local?c.local.gm:(r&&r.mode==='inf'?'inf':'esc'),max=c.local||(r&&r.solo)?1:(r&&r.max)||4,ps=c.local?[{id:'me',name:(NET.user&&NET.user.name)||'Tú'}]:(r?r.players:[]);
     el('div','rpl','MODO '+LB_GM[gm]+' · '+ps.length+'/'+max+' JUGADORES');
     for(let k=0;k<max;k++){const q=ps[k],d=el('div','rpp'+(q?'':' free'));if(q){d.textContent=((r&&q.id===r.host)?'👑 ':'')+String(q.name||'Jugador').slice(0,20);if(q.id==='me'||(NET.user&&q.id===NET.user.id)){const s=document.createElement('small');s.textContent='TÚ';d.appendChild(s)}}else d.textContent='— libre —'}
     const cd=el('div','rpc','EMPIEZA EN');const b=document.createElement('b');b.id='lbRpCd';b.textContent='…';cd.appendChild(b);
@@ -6972,6 +6982,42 @@ function lbScrMake(){const S=LB.scene,s=LB_SCR,sc=LB.scr=lbCanvas(1024,576);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(s.w,s.h),new THREE.MeshBasicMaterial({map:sc.t,toneMapped:false,color:0xd9d9d9}));m.position.set(s.x,s.y,s.z);m.rotation.y=Math.PI;S.add(m);
   lbBox(s.x-s.w/2-0.05,s.y-s.h/2-0.05,LBH_Z1-0.025,s.x+s.w/2+0.05,s.y+s.h/2+0.05,LBH_Z1,LB.M.glow||LB.M.lamp);
   lbBox(s.x-s.w/2-0.035,s.y-s.h/2-0.035,LBH_Z1-0.028,s.x+s.w/2+0.035,s.y+s.h/2+0.035,LBH_Z1-0.026,new THREE.MeshBasicMaterial({color:0x0b0b0c}));lbScrRows()}
+/* --- v50: pantalla del ranking en la pared de atrás de la sala principal (la del lado +z, a la espalda de donde apareces) --- */
+const LB_RK={x:0,y:1.45,z:LBW-0.03,w:2.2,h:1.24,rows:8,r0:112,rh:52};
+function lbRkMake(){const S=LB.scene,s=LB_RK,sc=LB.rk=lbCanvas(1024,576);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(s.w,s.h),new THREE.MeshBasicMaterial({map:sc.t,toneMapped:false,color:0xd9d9d9}));m.position.set(s.x,s.y,s.z);m.rotation.y=Math.PI;S.add(m);
+  lbBox(s.x-s.w/2-0.05,s.y-s.h/2-0.05,LBW-0.025,s.x+s.w/2+0.05,s.y+s.h/2+0.05,LBW,LB.M.glow||LB.M.lamp);
+  lbBox(s.x-s.w/2-0.035,s.y-s.h/2-0.035,LBW-0.028,s.x+s.w/2+0.035,s.y+s.h/2+0.035,LBW-0.026,new THREE.MeshBasicMaterial({color:0x0b0b0c}));
+  LB.rkRows=LB.rkRows||[];lbRkDraw();lbRkRefresh(true)}
+function lbRkDraw(){const sc=LB.rk;if(!sc)return;const g=sc.g,W=1024,s=LB_RK;
+  g.fillStyle='#101113';g.fillRect(0,0,W,576);g.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<576;y+=4)g.fillRect(0,y,W,1);
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#f2f2f2';g.font='bold 44px "Courier Prime",monospace';g.fillText('RANKING',34,44);
+  g.fillStyle='#bdbdbd';g.font='22px "Courier Prime",monospace';g.fillText('MÁS TIEMPO SOBREVIVIDO',36,80);
+  {const hv=LB.rkHov,bx=W-262,by=22,bw=232,bh=56;g.fillStyle=hv?'rgba(255,255,255,.22)':'rgba(255,255,255,.08)';g.fillRect(bx,by,bw,bh);g.strokeStyle=hv?'#fff':'rgba(235,235,235,.55)';g.lineWidth=hv?3:2;g.strokeRect(bx,by,bw,bh);
+   g.textAlign='center';g.fillStyle=LB.rkLoading?'#9be38a':'#f0f0f0';g.font='bold 30px "Courier Prime",monospace';g.fillText(LB.rkLoading?'CARGANDO…':'↻ REFRESCAR',bx+bw/2,by+bh/2+2);g.textAlign='left'}
+  g.strokeStyle='rgba(235,235,235,.5)';g.lineWidth=2;g.beginPath();g.moveTo(30,98);g.lineTo(W-30,98);g.stroke();
+  const rows=LB.rkRows||[],me=NET.user&&NET.user.id;
+  if(LB.rkErr){g.fillStyle='#bdbdbd';g.font='30px "Courier Prime",monospace';g.fillText(LB.rkErr,34,s.r0+30)}
+  else if(!rows.length&&!LB.rkLoading){g.fillStyle='#bdbdbd';g.font='30px "Courier Prime",monospace';g.fillText('Todavía nadie publicó un tiempo.',34,s.r0+30)}
+  const col=['#ffd65a','#d8d8e0','#d99a5b'];
+  rows.slice(0,s.rows).forEach((r,k)=>{const y=s.r0+k*s.rh,cy=y+(s.rh-8)/2,mine=r.id===me;
+    g.fillStyle=mine?'rgba(255,214,90,.14)':'rgba(255,255,255,.06)';g.fillRect(30,y,W-60,s.rh-8);if(mine){g.strokeStyle='#ffd65a';g.lineWidth=2;g.strokeRect(30,y,W-60,s.rh-8)}
+    g.textAlign='left';g.fillStyle=col[k]||'#d6d6d6';g.font='bold 30px "Courier Prime",monospace';g.fillText(String(k+1),46,cy);
+    g.fillStyle='#f0f0f0';g.font='28px "Courier Prime",monospace';g.fillText((r.n+(CHAR_NAME[r.ch]?' · '+CHAR_NAME[r.ch]:'')).slice(0,30),104,cy);
+    g.textAlign='right';g.fillStyle='#bdbdbd';g.font='22px "Courier Prime",monospace';g.fillText(r.nt+(r.nt===1?' NOCHE':' NOCHES'),W-230,cy);
+    g.fillStyle='#ffffff';g.font='bold 30px "Courier Prime",monospace';g.fillText(fmt(r.t),W-48,cy)});
+  g.textAlign='left';g.font='24px "Courier Prime",monospace';g.fillStyle='#ffd27a';g.fillText(LB.rkMsg||'',34,552);sc.t.needsUpdate=true}
+// leer el ranking (al entrar a la sala, cada 60 s y con el botón)
+function lbRkRefresh(quiet){if(LB.rkLoading)return;LB.rkT=60;if(!NET.F){LB.rkErr='Sin conexión con el servidor.';lbRkDraw();return}
+  LB.rkLoading=true;if(!quiet)LB.rkMsg='';lbRkDraw();
+  rankFetch().then(r=>{LB.rkRows=r;LB.rkErr='';if(!quiet){const k=NET.user?r.findIndex(x=>x.id===NET.user.id):-1;LB.rkMsg='Ranking actualizado.'+(k>=0?' Tu puesto: '+(k+1)+'.':'')}})
+    .catch(e=>{LB.rkErr=/permission/i.test(e.code||e.message||'')?(NET.user?'Faltan las reglas nuevas del ranking.':'Entra con Google para ver el ranking.'):'No se pudo cargar el ranking.'})
+    .finally(()=>{LB.rkLoading=false;lbRkDraw()})}
+function lbRkTick(dt){if(!LB.rk)return;LB.rkT=(LB.rkT==null?60:LB.rkT)-dt;if(LB.rkT<=0)lbRkRefresh(true)}
+// ¿el rayo desde la cámara toca el botón de refrescar del ranking? (solo desde dentro de la sala principal)
+function lbRkHit(nx,ny){if(!LB.rk)return false;const s=LB_RK;camera.updateMatrixWorld();_ls1.copy(camera.position);_ls2.set(nx,ny,0.5).unproject(camera).sub(_ls1);
+  if(Math.abs(_ls1.x)>LBW||Math.abs(_ls1.z)>LBW||_ls2.z<=1e-4)return false;const t=(s.z-_ls1.z)/_ls2.z,y=_ls1.y+_ls2.y*t,x=_ls1.x+_ls2.x*t,d=t*Math.hypot(_ls2.x,_ls2.y,_ls2.z);
+  const u=(s.x+s.w/2-x)/s.w,v=(s.y+s.h/2-y)/s.h;if(u<0||u>1||v<0||v>1||d>6)return false;const px=u*1024,py=v*576;return px>=1024-262&&px<=1024-30&&py>=22&&py<=78}
 function lbScrRows(){LB.scrRows=(LB.rooms||[]).filter(r=>r.started).slice(0,LB_SCR.rows);lbScrDraw()}
 function lbScrDraw(){const sc=LB.scr;if(!sc)return;const g=sc.g,W=1024,s=LB_SCR;
   g.fillStyle='#101113';g.fillRect(0,0,W,576);g.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<576;y+=4)g.fillRect(0,y,W,1);
@@ -6995,8 +7041,9 @@ function lbScrHit(nx,ny){if(!LB.scr)return null;const s=LB_SCR;camera.updateMatr
   if(_ls1.x>LBH_X1||_ls2.z<=1e-4)return null;const t=(s.z-_ls1.z)/_ls2.z,y=_ls1.y+_ls2.y*t,x=_ls1.x+_ls2.x*t,d=t*Math.hypot(_ls2.x,_ls2.y,_ls2.z);
   const u=(s.x+s.w/2-x)/s.w,v=(s.y+s.h/2-y)/s.h;if(u<0||u>1||v<0||v>1||d>6)return null;
   const py=v*576,px=u*1024;if(px>=1024-262&&px<=1024-30&&py>=24&&py<=80)return {u,v,row:-2};const k=Math.floor((py-s.r0)/s.rh);return {u,v,row:k>=0&&k<(LB.scrRows||[]).length&&py-s.r0-k*s.rh<s.rh-10?k:-1}}
-function lbScrAim(){let k=-1;if(lbInputOK()){const h=lbScrHit(0,0);if(h)k=h.row}if(k!==LB.scrHov){LB.scrHov=k;lbScrDraw()}}
-function lbClick(nx,ny){const h=lbScrHit(nx,ny);if(h&&h.row===-2)lbScrRefresh();else if(h&&h.row>=0)lbScrJoin(h.row)}
+function lbScrAim(){let k=-1;if(lbInputOK()){const h=lbScrHit(0,0);if(h)k=h.row}if(k!==LB.scrHov){LB.scrHov=k;lbScrDraw()}
+  const rh=lbInputOK()&&lbRkHit(0,0);if(rh!==!!LB.rkHov){LB.rkHov=rh;lbRkDraw()}}
+function lbClick(nx,ny){if(lbRkHit(nx,ny)){lbRkRefresh();return}const h=lbScrHit(nx,ny);if(h&&h.row===-2)lbScrRefresh();else if(h&&h.row>=0)lbScrJoin(h.row)}
 // v49: refrescar a mano la lista de partidas en curso (además de la vuelta automática cada 3 s)
 function lbScrRefresh(){const say=t=>{LB.scrMsg=t;lbScrDraw()};if(!NET.user||!NET.F){say('Entra con tu cuenta de Google para ver las partidas.');return}
   if(LB.polling)return;LB.polling=true;LB.pollT=3;say('');
@@ -7046,15 +7093,15 @@ function lbCamera(dt){const p=LB.p,c=LB.cam;
 // qué hay cerca para interactuar
 function lbNear(){if(!lbInputOK())return null;const p=LB.p;
   if(LB.mw&&Math.abs(p.x)<LB.hw+0.55&&p.z<-LBW+1.45)return 'mw';
-  if(LB.scrHov===-2)return 'scrR';if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
+  if(LB.scrHov===-2)return 'scrR';if(LB.rkHov)return 'rkR';if(LB.scrHov>=0&&LB.scrRows[LB.scrHov])return 'scr';const q=lbNpcNear();if(q)return 'npc:'+q;return null}
 function lbTalkPos(){const el=$('lbTalk'),np=LB.talk&&LB.talk.npc&&LB.npcs&&LB.npcs[LB.talk.npc],v=(np?_lv1.set(np.x-0.2,(np.y||1.02)+0.13,np.z+0.55):_lv1.set(0.95,1.2+LB_MY,LB.zc+0.1)).project(camera);const W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;
   let x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H-h/2;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(60,Math.min(H-h-8,y));el.style.left=x+'px';el.style.top=y+'px'}
-function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':n==='scrR'?'REFRESCAR LISTA':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
-  $('lbDot').classList.toggle('on',LB.scrHov>=0||LB.scrHov===-2)
+function lbUI(){lbScrAim();const n=lbNear(),b=$('lbAct');if(n!==LB.near){LB.near=n;b.hidden=!n;if(n)b.innerHTML=(IS_MOBILE?'':'<kbd>E</kbd> ')+(n==='mw'?'HABLAR CON MORROW':n==='scr'?'PEDIR ENTRAR':n==='scrR'?'REFRESCAR LISTA':n==='rkR'?'REFRESCAR RANKING':'HABLAR CON '+CHAR_NAME[n.slice(4)].toUpperCase())}
+  $('lbDot').classList.toggle('on',LB.scrHov>=0||LB.scrHov===-2||!!LB.rkHov)
   if(LB.talk)lbTalkPos();
   const n2=1+Object.values(LB.others).filter(r=>r.g.visible).length,on=$('lbOn');on.hidden=!LB.net;if(LB.net)on.textContent='EN LA SALA: '+n2}
 function lbTick(dt){if(!LB.act)lbSwitch(true);renderer.toneMappingExposure=1.1;
-  LB.cubCD=Math.max(0,(LB.cubCD||0)-dt);lbPollTick(dt);lbCubTick(dt);
+  LB.cubCD=Math.max(0,(LB.cubCD||0)-dt);lbPollTick(dt);lbCubTick(dt);try{lbRkTick(dt)}catch(e){}
   lbMove(dt);lbMorrowTick(dt);lbCamera(dt);lbAptVis();lbAptTick(dt);lbOthers(dt);lbNetTick(dt);lbUI()}
 /* --- en línea: quién está en la sala --- */
 function lbNetOn(){if(LB.net||!NET.user||!NET.F)return;const F=NET.F,uid=NET.user.id,ref=F.ref(F.db,'lobby/'+uid);
@@ -7242,7 +7289,7 @@ function loop(){if(CKS.last&&performance.now()-CKS.last>250){ckQuiet();CKS.last=
     if(!INF.on)tpTick(dt);
     netTick(dt);
     adapt(dt);
-  }else if(state==='pause'&&MP.active){apgTick(dt);
+  }else if(state==='pause'&&MP.active&&mpOthers()){apgTick(dt);
     // en línea la partida no se detiene: Clark y los demás siguen
     if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
   }else if(state==='edit'){admTick(dt);
