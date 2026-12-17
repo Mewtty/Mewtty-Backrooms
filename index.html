@@ -3276,7 +3276,7 @@ function netSendMe(){if(!MP.active)return;const F=NET.F;
 function startOnline(r){
   if(MP.active&&MP.round===r.round&&MP.rid===r.id)return;
   netStop();
-  Object.assign(MP,{active:true,ended:false,host:r.host===NET.user.id,round:r.round,rid:r.id,sendT:0,clark:null,evSeen:new Set(),myk:new Set(),sid:Math.random().toString(36).slice(2,6),mode:'inf',np:r.np||(r.players||[]).length||1,t0:Date.now()});
+  Object.assign(MP,{active:true,ended:false,host:r.host===NET.user.id,hostId:r.host,zyChat:0,round:r.round,rid:r.id,sendT:0,clark:null,evSeen:new Set(),myk:new Set(),sid:Math.random().toString(36).slice(2,6),mode:'inf',np:r.np||(r.players||[]).length||1,t0:Date.now()});
   CHUNK_SINGLE=false;try{CHUNKS_ACTIVE=r.chunks?JSON.parse(r.chunks).map(normCh):null}catch(e){CHUNKS_ACTIVE=null}
   GM='inf';CHUNKS_ACTIVE=null;
   forcedSeed=r.seed;state='menu';start();forcedSeed=null;
@@ -3298,7 +3298,7 @@ function netEvent(e,key){
   if(e.t==='wh'&&!mine&&!old){const r=MP.remotes[e.u];if(r){r.whT=6;sfxWhistleAt(Math.hypot(r.x-P.x,r.z-P.z))}
     // el anfitrión mueve a Clark: va hacia quien silbó (posición del evento; si no viene, la última conocida)
     if(MP.host&&state!=='over'){const x=e.x!=null?e.x:r&&r.x,z=e.z!=null?e.z:r&&r.z,L=e.L!=null?e.L:(r&&r.L)||0;if(x!=null&&z!=null)clarkHear(x,z,L)}}
-  if(e.t==='vo'){if(!mine&&!old&&state==='play'&&VOZ[e.k]&&vlText(e.k))vcPlay(e.k,MP.remotes[e.u]||{});return}
+  if(e.t==='vo'){if(!mine&&!old&&state==='play'&&VOZ[e.k]&&vlText(e.k)){vcPlay(e.k,MP.remotes[e.u]||{});try{zyChat(e)}catch(x){}}return}
   if(e.t==='jreq'){if(!mine&&!old&&state==='play'&&Date.now()-(e.ts||Date.now())<20000)jvShow(e);return}
   if(old&&(e.t==='dead'||e.t==='win'||e.t==='rev'))return;
   else if(e.t==='dead'&&!mine)msg(`Clark atrapó a ${e.nm}…`,3);
@@ -3868,7 +3868,7 @@ function clsRender(){if($('cls').hidden)return;
 function clsToast(t){const el=$('clsToast');el.textContent=t;el.classList.add('on');clearTimeout(clsToast.tm);clsToast.tm=setTimeout(()=>el.classList.remove('on'),2000)}
 $('clsBuy').onclick=async()=>{const k=CLASSES.find(x=>x.id===CLS.sel);if(!k||!k.n)return;
   const own=clsHas(k.id);if(k.id==='eliot'&&!CLS.eq)return;
-  if(!own&&k.shop){pmInit();pzInit();cineFade(()=>{$('cls').hidden=true;$('cine').style.opacity=0;$('shop').hidden=false;SHOP.open=k.shop;CLS.t0=performance.now();shopRender();shPreview();if(k.shop==='mewtty'||k.shop==='zyra')cinStart();if(k.shop==='mewtty')voxShop();else if(k.shop==='jvyn')jvIntro()});return}
+  if(!own&&k.shop){pmInit();pzInit();cineFade(()=>{$('cls').hidden=true;$('cine').style.opacity=0;$('shop').hidden=false;SHOP.open=k.shop;CLS.t0=performance.now();shopRender();shPreview();if(k.shop==='mewtty'||k.shop==='zyra')cinStart();if(k.shop==='mewtty')voxShop();else if(k.shop==='jvyn')jvIntro();else if(k.shop==='zyra')zyIntro()});return}
   if(own){const v=k.id==='eliot'||CLS.eq===k.id?null:k.id;CLS.eq=v;{const pk=v&&k.shop&&PACKS.find(p=>p.id===k.shop),ch=pk&&charOwned(pk.cid)?pk.cid:'eliot';if(CHOWN.eq!==ch)charEquip(ch)}
     if(NET.user&&NET.F){const F=NET.F;try{await F.set(F.ref(F.db,'users/'+NET.user.id+'/eqc'),v)}catch(e){clsToast('No se pudo guardar ('+(e.code||e.message)+').')}}
     else{if(v)localStorage.setItem('clsEq',v);else localStorage.removeItem('clsEq')}
@@ -4574,7 +4574,7 @@ function shCard(it){const o=it.o,b=document.createElement('button');b.className=
   if(SHOP.sel===o.id)b.classList.add('sel');
   b.onclick=()=>{if(SHOP.sel===o.id){if(typeof lbSpeaking==='function'&&lbSpeaking())return;SHOP.sel=null;shOpen(o.id);return}SHOP.sel=o.id;document.querySelectorAll('#shop .shc.sel').forEach(x=>x.classList.remove('sel','wait'));b.classList.add('sel');try{lbShopSay(it)}catch(e){}};return b}
 function shOpen(id){const it=shItem(id);if(!it)return;
-  cineFade(()=>{$('cine').style.opacity=0;cinStop();SHOP.open=id;CLS.t0=performance.now();shopRender();shPreview();if(it.k==='pack'&&it.o.cid==='mewtty'){cinStart();voxShop()}else if(it.k==='pack'&&it.o.cid==='zyra')cinStart();if((it.k==='pack'&&it.o.cid==='tsd')||(it.k==='char'&&it.o.id==='tsd'))jvIntro()})}
+  cineFade(()=>{$('cine').style.opacity=0;cinStop();SHOP.open=id;CLS.t0=performance.now();shopRender();shPreview();if(it.k==='pack'&&it.o.cid==='mewtty'){cinStart();voxShop()}else if(it.k==='pack'&&it.o.cid==='zyra'){cinStart();zyIntro()}else if(it.k==='char'&&it.o.id==='zyra')zyIntro();if((it.k==='pack'&&it.o.cid==='tsd')||(it.k==='char'&&it.o.id==='tsd'))jvIntro()})}
 function shopRender(){if($('shop').hidden)return;
   $('shCoins').textContent=fmtK(PROF.coins);
   $('shGrid').hidden=!!SHOP.open;$('shDet').hidden=!SHOP.open;{const it=SHOP.open&&shItem(SHOP.open);$('shop').classList.toggle('view',!!(it&&it.k==='pack'));SHOP.show=!!(it&&it.k==='pack')}
@@ -6930,6 +6930,27 @@ function vcPlay(k,r){if(!AC)return;const L=vlText(k);
 function vcSay(g,keys,cd){if(!AC||state!=='play'||P.alive===false)return false;const now=performance.now();if((VC.cd[g]||0)>now||VC.busy>now)return false;
   const k=voxPick(g,keys);VC.cd[g]=now+cd*1000;vcPlay(k,null);if(MP.active)netPush({t:'vo',k});return true}
 const jvVO=()=>pick==='tsd'&&AV.cur===AV.chars.tsd;
+/* ---------- v64: voces de Zyra y charla de inicio Mewtty → Zyra → Mewtty ----------
+   Tienda: Zyra dice z2, z3, z4 en orden y se queda en z4 (cada vez habla menos).
+   Inicio de partida: si el anfitrión es Mewtty y se queja del frío (frio/congelando),
+   una sola Zyra (la de uid más bajo) contesta "Shut up... Mewtty." y luego el Mewtty
+   anfitrión dice "Ow, okey.". Una vez por ronda, solo en los primeros 40 s. */
+VOZ.zy_1='url:assets/vo/zyra_z1.mp3?v=04d1a7d5f3';VOZ.zy_2='url:assets/vo/zyra_z2.mp3?v=972b9afd4a';VOZ.zy_3='url:assets/vo/zyra_z3.mp3?v=a6e387afaf';VOZ.zy_4='url:assets/vo/zyra_z4.mp3?v=9bbca57cbd';VOZ.mw_ok='url:assets/vo/mewtty_ok.mp3?v=ad859da04f';
+Object.assign(VLINE,{zy_1:['Zyra','Shut up... Mewtty.','Cállate... Mewtty.'],
+  zy_2:['Zyra',"I don't need to tell you that I'm the best option... You know that.",'No necesito decirte que soy la mejor opción... Eso lo sabes.'],
+  zy_3:['Zyra',"I'm tired, don't make me talk anymore",'Estoy cansada, no me hagas hablar más.'],
+  zy_4:['Zyra','Uhm, insistent.','Mm, insistente.'],
+  mw_ok:['Mewtty','Ow, okey.','Ay, bueno.']});
+const ZYV={n:0};
+function zyIntro(){uiVoz(['zy_2','zy_3','zy_4'][Math.min(2,ZYV.n++)])}
+function vcDur(k,cb){if(!AC){cb(2);return}voxBuf(k,AC,b=>cb(b?b.duration:2))}
+function zyChat(e){if(!MP.active||state!=='play'||MP.zyChat||Date.now()-(MP.t0||0)>40000)return;
+  if((e.k==='frio'||e.k==='congelando')&&e.u===MP.hostId&&pick==='zyra'){
+    const me=NET.user&&NET.user.id;if(!me)return;
+    for(const [id,r] of Object.entries(MP.remotes))if(r&&r.ch==='zyra'&&id!==MP.hostId&&id<me)return;
+    MP.zyChat=1;vcDur(e.k,d=>setTimeout(()=>{if(state!=='play'||MP.zyChat>1||P.alive===false)return;MP.zyChat=2;VC.busy=0;vcPlay('zy_1',null);netPush({t:'vo',k:'zy_1'})},d*1000+400))}
+  else if(e.k==='zy_1'){MP.zyChat=2;if(MP.host&&pick==='mewtty'&&AV.cur===AV.chars.mewtty)
+    vcDur('zy_1',d=>setTimeout(()=>{if(state!=='play'||MP.zyChat>2||P.alive===false)return;MP.zyChat=3;VC.busy=0;vcPlay('mw_ok',null);netPush({t:'vo',k:'mw_ok'})},d*1000+300))}}
 /* ---------- v46: árbol de Jvyn (taller, metal, búnker) y de Mewtty (comodidad), herramientas ---------- */
 const jvOn=id=>pick==='tsd'&&skOn(id),mwOn=id=>pick==='mewtty'&&skOn(id);
 // AHORRO DE MATERIAL: cada pieza suma 0,15; al juntar 1 la pieza sale gratis (más o menos 1 de cada 7)
