@@ -3442,9 +3442,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='17-DIC · 72';
+const GAME_VER='17-DIC · 73';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=72;
+const GAME_VN=73;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4629,14 +4629,14 @@ function sktRender(){const ch=SKT.ch;if(!ch||$('skt').hidden)return;const t=SK_T
   $('sktNote').textContent=!own?'No tienes a '+CHAR_NAME[ch]+': puedes mirar su árbol, pero no desbloquear nada.':price&&!max&&!full?'Para pasar a '+CLV_RANKS[lvRank(L)].n+' junta la XP y paga '+price.toLocaleString('es-CL')+' MewCoins.':t.sd;
   const G=$('sktGrid');G.innerHTML='';
   const head=(txt,col,span,cl)=>{const d=document.createElement('div');d.className='skh'+(cl?' '+cl:'');d.textContent=txt;d.style.gridColumn=col+' / span '+span;d.style.gridRow='1';G.appendChild(d)};
-  head('COMPARTIDAS',2,3);head(t.spec+' · '+t.b1,5,1,'sp');head(t.spec+' · '+t.b2,6,1,'sp');if(t.b3)head(t.spec+' · '+t.b3,7,1,'sp');
-  {const n=t.b3?6:5;G.style.gridTemplateColumns=IS_MOBILE?'minmax(58px,.7fr) repeat('+n+',minmax(62px,1fr))':'minmax(88px,.8fr) repeat('+n+',minmax(80px,1fr))'}
+  head('COMPARTIDAS',2,2);head(t.spec+' · '+t.b1,4,1,'sp');head(t.spec+' · '+t.b2,5,1,'sp');if(t.b3)head(t.spec+' · '+t.b3,6,1,'sp');
+  G.style.gridTemplateColumns=t.b3?(IS_MOBILE?'minmax(64px,.7fr) repeat(5,minmax(70px,1fr))':'minmax(92px,.8fr) repeat(5,minmax(92px,1fr))'):'';
   for(let i=0;i<5;i++){const d=document.createElement('div');d.className='skr'+(g.l>=CLV_RANKS[i].a?' ok':'');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=CLV_RANKS[i].n;d.querySelector('small').textContent='NV '+CLV_RANKS[i].a+' · '+(i+1)+' PT';d.style.gridRow=String(i+2);d.style.gridColumn='1';G.appendChild(d)}
-  // v72: PIEZAS debajo de la linterna y FOCO MEJORADO en su propia columna (antes iban apiladas en una caja aparte y se veían mal en el teléfono)
-  const col={a:2,aa:2,ab:3,b:4,bb:4,c:5,cc:5,ccc:5,cccc:5,ccccc:5,cd:6,cdc:6,cdcc:6,cdccc:6,ce:7};
+  // v73: la columna de la linterna va en fila: LINTERNA → PIEZAS → FOCO MEJORADO (cada una en su propia celda, sin cajas extra)
+  const col={a:2,aa:2,ab:2,b:3,bb:3,c:4,cc:4,ccc:4,cccc:4,ccccc:4,cd:5,cdc:5,cdcc:5,cdccc:5,ce:6};
   for(const id of SK_IDS){const nd=skNode(ch,id);if(!nd)continue;const w=skWhy(ch,id),b=document.createElement('button');
-    b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?(id==='ab'?' lnl':' ln'):'');
-    b.style.gridRow=String(SK_ROW(id)+1);b.style.gridColumn=id==='c'?(t.b3?'5 / span 3':'5 / span 2'):String(col[id]);
+    b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?' ln':'');
+    b.style.gridRow=String(id==='ab'?4:SK_ROW(id)+1);b.style.gridColumn=id==='c'?(t.b3?'4 / span 3':'4 / span 2'):String(col[id]);
     b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=nd.n;b.querySelector('small').textContent=w==='own'?'✓ DESBLOQUEADA':!nd.fx?'PRÓXIMAMENTE':SK_COST(id)+(SK_COST(id)>1?' PTS':' PT')+' · '+skPrice(ch,id)+' MC';
     b.onclick=()=>{SKT.sel=id;sktRender()};G.appendChild(b)}
   const D=$('sktDet'),id=SKT.sel;
