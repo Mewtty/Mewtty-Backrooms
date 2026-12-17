@@ -470,10 +470,10 @@ body.mobile #lbAct{left:auto;right:18px;bottom:24px;transform:none;font-size:22p
 /* v46: botones de Mewtty con anillo de recarga, mesa de trabajo y sigilo extremo */
 .rd.skb{width:62px;height:62px}
 .rd.skb::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--rc,#ffd34a) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}
-.rd.skb.act{--rc:#7be08a}.rd.skb.cd{--rc:#cfd3d8;opacity:.8}.rd.skb.hot{--rc:#ff6a3d}.skw{display:flex;flex-direction:column;gap:5px}.skw .skn{flex:1}
+.rd.skb.act{--rc:#7be08a}.rd.skb.cd{--rc:#cfd3d8;opacity:.8}.rd.skb.hot{--rc:#ff6a3d}.skpr{display:flex;flex-direction:column;gap:5px;min-width:0}.skpr .skn{flex:1}
 .rd.skb b{font-size:21px;line-height:1}.rd.skb span{font-size:11px}.rd.skb small{font:11px/1 VT323,monospace;opacity:.7}
 .rd.skb .cnt{position:absolute;right:-4px;top:-4px;font:14px/1 VT323,monospace;font-style:normal;background:#ffd34a;color:#111;border-radius:8px;padding:2px 5px}
-#bSx,#bS6{right:272px;bottom:128px}#bCf{right:100px;bottom:236px}#bZn{right:96px;bottom:164px}#bRa{right:8px;bottom:192px}
+#bSx,#bS6{right:272px;bottom:128px}#bCf{right:0;bottom:0;width:90px;height:90px}#bCf b{font-size:30px}#bCf span{font-size:13px}#bZn{right:96px;bottom:164px}#bRa{right:8px;bottom:192px}
 #wbP{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:60;width:min(92vw,340px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);padding:10px 12px 12px}
 #mrP{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:60;width:min(92vw,360px);background:rgba(16,13,6,.96);outline:1px solid var(--y);font-family:VT323,monospace;color:var(--ink);padding:10px 12px 12px}
 #mrP .mh{display:flex;justify-content:space-between;align-items:center;font-size:22px;letter-spacing:.08em;margin-bottom:6px}
@@ -2440,7 +2440,7 @@ async function loadFlashlight(){
   }catch(e){console.warn('linterna',e);window.__flErr=String(e&&e.message||e)}
 }
 function flReset(){$('bFl')&&$('bFl').classList.remove('on');if(typeof PHC!=='undefined'){PHC.w=0;PHC.want=false;PHC.queue=false;PHC.flash=0;PHC.aim=0;PHC.aimWant=false;PHC.view=false;PHC.cd=0;if(PHC.model)PHC.model.visible=false;$('phVF').hidden=true}FL.queue=false;Object.assign(FL,{on:false,lightOn:false,mode:null,t:0,wR:0,aR:0,bR:0,wL:0,push:0,spark:0});FL.spot.intensity=0;FL.hot.intensity=0;if(FL.model)FL.model.visible=false}
-function flToggle(){if(CF.mode)return;if(SN.st!=='off')return;if(CB.st!=='off'){cbPut();return}if(state!=='play'||FL.mode||!FL.model||E.state==='caught')return;if(PHC.want||PHC.w>0.02){PHC.want=false;FL.queue=true;return}if(fel()&&NV.on&&!FL.on){msg('Con el sigilo activo llevas la karambit en la mano.',1.6);return}if(KN.ph){knGuard();FL.queue=true;return}if(RV.ph){rvGuard();FL.queue=true;return}FL.mode=FL.on?'off':'on';FL.t=0;$('bFl').classList.toggle('on',FL.mode==='on')}
+function flToggle(){if(CF.mode)return;if(cfHas()&&!FL.on&&!FL.mode){cfToggle();return}if(SN.st!=='off')return;if(CB.st!=='off'){cbPut();return}if(state!=='play'||FL.mode||!FL.model||E.state==='caught')return;if(PHC.want||PHC.w>0.02){PHC.want=false;FL.queue=true;return}if(fel()&&NV.on&&!FL.on){msg('Con el sigilo activo llevas la karambit en la mano.',1.6);return}if(KN.ph){knGuard();FL.queue=true;return}if(RV.ph){rvGuard();FL.queue=true;return}FL.mode=FL.on?'off':'on';FL.t=0;$('bFl').classList.toggle('on',FL.mode==='on')}
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const _q=new THREE.Quaternion(),_e=new THREE.Euler(0,0,0,'YXZ'),_v=new THREE.Vector3(),_w=new THREE.Vector3(),_f=new THREE.Vector3(),_u=new THREE.Vector3(),_r=new THREE.Vector3();
 // orienta un brazo (pivote en el hombro) hacia un punto del mundo, mezclando con la pose de la animación
@@ -3415,9 +3415,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='17-DIC · 68';
+const GAME_VER='17-DIC · 69';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=68;
+const GAME_VN=69;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -4500,7 +4500,7 @@ const skKids=(g,id)=>SK_IDS.filter(k=>k!==id&&g.n[k]&&(()=>{let p=SK_PRE[k];whil
 async function skpSync(){try{if(!isAdmin()||!NET.user||!NET.F)return;const F=NET.F,want={};for(const ch of CLV_CH){want[ch]={};for(const id of SK_IDS)if(skNode(ch,id))want[ch][id]=skPrice(ch,id)}
   const sn=await F.get(F.ref(F.db,'cfg/skp'));if(JSON.stringify(sn.val())!==JSON.stringify(want)){const cur=sn.val()||{};let same=true;for(const ch in want)for(const id in want[ch])if(!cur[ch]||cur[ch][id]!==want[ch][id])same=false;if(!same)await F.set(F.ref(F.db,'cfg/skp'),want)}}catch(e){}}
 // fx: 1 = ya hace algo en el juego; sin fx = PRÓXIMAMENTE (se ve pero aún no se puede desbloquear)
-const SK_SHARED={a:{n:'LINTERNA EN EL PECHO',d:'Una linterna sujeta al pecho que alumbra sin ocupar las manos.',fx:1,x:'Botón propio (Z en PC): la mano la pulsa para prenderla (mientras tanto no puedes correr). Aguanta 3:30 encendida; después parpadea 10 s y se apaga por calor, y tarda 40 s en enfriarse. Si la apagas antes se va enfriando. No usa pilas.'},
+const SK_SHARED={a:{n:'LINTERNA EN EL PECHO',d:'Una linterna sujeta al pecho que alumbra sin ocupar las manos.',fx:1,x:'Reemplaza a la linterna de mano: su botón ocupa el mismo lugar (Z o L en PC). La mano la pulsa para prenderla (mientras tanto no puedes correr). Aguanta 3:30 encendida; después parpadea 10 s y se apaga por calor, y tarda 40 s en enfriarse. Si la apagas antes se va enfriando. No usa pilas.'},
   aa:{n:'PIEZAS DE MEJOR CALIDAD',d:'La linterna del pecho aguanta 5 minutos encendida en vez de 3:30 antes de calentarse.',fx:1},
   ab:{n:'FOCO MEJORADO',d:'La linterna del pecho da luz cálida y un círculo de luz un poco más grande.',fx:1},
   b:{n:'AGUANTE',d:'Correr te cansa un 15% menos.',fx:1},
@@ -4605,7 +4605,7 @@ function sktRender(){const ch=SKT.ch;if(!ch||$('skt').hidden)return;const t=SK_T
   head('COMPARTIDAS',2,2);head(t.spec+' · '+t.b1,4,1,'sp');head(t.spec+' · '+t.b2,5,1,'sp');if(t.b3)head(t.spec+' · '+t.b3,6,1,'sp');
   G.style.gridTemplateColumns=t.b3?(IS_MOBILE?'minmax(64px,.7fr) repeat(5,minmax(70px,1fr))':'minmax(92px,.8fr) repeat(5,minmax(92px,1fr))'):'';
   for(let i=0;i<5;i++){const d=document.createElement('div');d.className='skr'+(g.l>=CLV_RANKS[i].a?' ok':'');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=CLV_RANKS[i].n;d.querySelector('small').textContent='NV '+CLV_RANKS[i].a+' · '+(i+1)+' PT';d.style.gridRow=String(i+2);d.style.gridColumn='1';G.appendChild(d)}
-  const W2=document.createElement('div');W2.className='skw';W2.style.gridRow='3';W2.style.gridColumn='2';G.appendChild(W2);
+  const W2=document.createElement('div');W2.className='skpr';W2.style.gridRow='3';W2.style.gridColumn='2';G.appendChild(W2);
   const col={a:2,aa:2,ab:2,b:3,bb:3,c:4,cc:4,ccc:4,cccc:4,ccccc:4,cd:5,cdc:5,cdcc:5,cdccc:5,ce:6};
   for(const id of SK_IDS){const nd=skNode(ch,id);if(!nd)continue;const w=skWhy(ch,id),b=document.createElement('button');
     b.className='skn '+(w==='own'?'own':!w?'av':nd.fx?'lock':'soon')+(SKT.sel===id?' sel':'')+(SK_PRE[id]?' ln':'');
@@ -8655,12 +8655,12 @@ function cfLight(dt){const lit=CF.on&&!!CF.g&&CF.g.visible,warm=skOn('ab'),gl=CF
   FL.spot.color.setHex(warm?0xffd39a:0xeef3ff);FL.hot.color.setHex(warm?0xffe2b8:0xf4f7ff);
   FL.spot.angle=Math.atan((warm?1.22:1.0)*Math.tan(0.5));FL.hot.angle=Math.atan((warm?1.22:1.0)*Math.tan(0.2));
   const lp=_cfP2.set(CFA.lens[0],CFA.lens[1],CFA.lens[2]-0.02).applyMatrix4(CF.g.matrix);
-  const yaw=view3?AV.g.rotation.y:P.yaw,pt=Math.max(-0.95,Math.min(0.45,P.pitch*0.65-0.12)),cp=Math.cos(pt);
+  const yaw=view3?AV.g.rotation.y:P.yaw,pt=Math.max(-0.95,Math.min(0.45,P.pitch*0.78-0.02)),cp=Math.cos(pt);
   FL.spot.position.copy(lp);FL.hot.position.copy(lp);
   FL.spot.target.position.set(lp.x-Math.sin(yaw)*cp*10,lp.y+Math.sin(pt)*10,lp.z-Math.cos(yaw)*cp*10);FL.spot.target.updateMatrixWorld();
   FL.spot.intensity=I*0.6*FL_K;FL.hot.intensity=I*0.9*FL_KH}
 function cfBtn(show){const mx=cfMax();let p,cls='';if(CF.lock>0){p=1-CF.lock/CF_CD;cls='cd'}else{p=1-Math.min(1,CF.heat/(mx+CF_FL));cls=CF.on?'act':''}
-  mwRing('bCf',show,p,cls);const b=$('bCf');if(b){const hot=show&&CF.on&&CF.heat>=mx;if(b.classList.contains('hot')!==hot)b.classList.toggle('hot',hot)}}
+  mwRing('bCf',show,p,cls);const fb=$('bFl');if(fb&&fb.hidden!==show)fb.hidden=show;const b=$('bCf');if(b){const hot=show&&CF.on&&CF.heat>=mx;if(b.classList.contains('hot')!==hot)b.classList.toggle('hot',hot)}}
 function cfTick(dt){const has=cfHas();
   if(!has){if(CF.on||CF.mode){CF.on=false;CF.mode=null}cfVM();if(CF.g&&CF.g.visible)CF.g.visible=false;cfLightOff();cfHeat(dt,false);cfBtn(false);return}
   if(!CF.src)cfLoad();
