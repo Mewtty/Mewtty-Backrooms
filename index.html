@@ -3430,9 +3430,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='17-DIC · 70';
+const GAME_VER='17-DIC · 71';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=70;
+const GAME_VN=71;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -6860,7 +6860,7 @@ function lbLoad(){if(LB.loading)return;LB.loading=true;
   S.add(new THREE.HemisphereLight(0xfff1d6,0x3a2c1c,2.0));
   loadGLB('morrow2Data').then(lbMorrow).catch(e=>{console.warn('Morrow',e);lbRoom()})}
 async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.scale.setScalar(LBK);G.rotation.y=-Math.PI/2;G.position.y=LB_MY;LB.scene.add(G);
-  let slab=null,head=null;root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(!slab&&/^Cubo_b62/.test(o.name))slab=o;if(!head&&/^Cabeza/.test(o.name))head=o});
+  let slab=null,head=null,cur=null;root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(!slab&&/^Cubo_b62/.test(o.name))slab=o;if(!cur&&/^Cubo_398/.test(o.name))cur=o;if(!head&&/^Cabeza/.test(o.name))head=o});
   const clip=g.animations[0],mixer=new THREE.AnimationMixer(root),a1=mixer.clipAction(clip),a2=mixer.clipAction(clip.clone());
   for(const a of [a1,a2]){a.play();a.time=0;a.setEffectiveWeight(a===a1?1:0)}mixer.update(0);G.updateMatrixWorld(true);
   // el mesón de madera se arma donde estaba la tabla de Prisma (a la altura de sus brazos)
@@ -6869,7 +6869,7 @@ async function lbMorrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.
     LB.hw=(bb.max.x-bb.min.x)/2;LB.dz=dz;LB.zc=(bb.min.z+bb.max.z)/2;LB.top=bb.max.y;LB.slabB=bb.min.y}
   // taburete bajo Morrow (en las unidades del modelo de Prisma)
   lbBox(-1.32,-LB_MY/LBK,-3.9,-0.66,0.27,-3.15,LB.M.woodD,0.8,G);
-  LB.mw={G,root,head,mixer,a1,a2,st:'idle',t1:0,t2:0,b:0,far:0,hy:0,hw:0,fw:new THREE.Vector3(0,0,1)};
+  LB.mw={G,root,head,cur,mixer,a1,a2,st:'idle',t1:0,t2:0,b:0,far:0,hy:0,hw:0,fw:new THREE.Vector3(0,0,1)};
   // v67 (Morrow2.prisma): a veces la tienda está con la cortina metálica abajo; al acercarte la sube
   if(Math.random()<0.35){LB.mw.st='closed';LB.mw.t1=11}
   lbRoom()}
@@ -6911,6 +6911,8 @@ function lbSwitch(on){LB.act=on;LB.near=undefined;lbTalkClose();if(!on)sktClose(
   if(on){lbCubUI();LB.scene.add(AV.g);try{prsReset(AV.cur)}catch(e){}$('cine').style.transition='none';$('cine').style.opacity=0;LB.camP.set(0,0,0);if(LB.mw){if(Math.random()<0.35){lbMwSet('idle');LB.mw.st='closed';LB.mw.t1=11}else if(LB.mw.st!=='idle')lbMwSet('idle')}}
   else{scene.add(AV.g);LB.joy=LB.look=LB.drag=null;$('lbJoy').classList.remove('on')}}
 /* --- Morrow: inactiva sin notarte (0-2 s en bucle), se da cuenta (2-4 s), inactiva atenta (4-8 s en bucle) --- */
+// v71: la cortina metálica de Morrow2.prisma tiene su propio clip (10→11 s baja de y 3.276 a 1.815) que no venía en el GLB: se mueve aquí
+function mwCur(o,t){if(!o)return;const s=Math.min(1,Math.max(0,t-10)),e=s*s*(3-2*s);o.position.y=3.2758660316467285+(1.8154041767120361-3.2758660316467285)*e}
 function lbMwSet(st){const w=LB.mw;w.st=st;w.b=0;if(st==='idle'){w.t1=0;w.a2.setEffectiveWeight(0);w.a1.setEffectiveWeight(1)}}
 const _lq1=new THREE.Quaternion(),_lq2=new THREE.Quaternion(),_lq3=new THREE.Quaternion(),_lq4=new THREE.Quaternion(),_lv1=new THREE.Vector3(),_lv2=new THREE.Vector3(),_lY=new THREE.Vector3(0,1,0);
 function lbMorrowTick(dt){const w=LB.mw;if(!w)return;const p=LB.p;
@@ -6926,7 +6928,7 @@ function lbMorrowTick(dt){const w=LB.mw;if(!w)return;const p=LB.p;
   const bk=w.st==='back';w.a1.time=w.t1;w.a1.setEffectiveWeight(bk?w.b:1);w.a2.time=w.t2;w.a2.setEffectiveWeight(bk?1-w.b:0);
   // three.js solo reescribe la pose cuando el valor animado cambia: se repone la pose de la animación antes de mezclar,
   // así el giro de la cabeza no se suma cuadro a cuadro (era lo que la hacía girar sin parar)
-  if(w.head&&w.hq0)w.head.quaternion.copy(w.hq0);w.mixer.update(0);if(w.head)(w.hq0||(w.hq0=new THREE.Quaternion())).copy(w.head.quaternion);
+  if(w.head&&w.hq0)w.head.quaternion.copy(w.hq0);w.mixer.update(0);if(w.head)(w.hq0||(w.hq0=new THREE.Quaternion())).copy(w.head.quaternion);mwCur(w.cur,w.st==='back'?0:w.t1);
   // la cabeza sigue al jugador desde que se da cuenta (hasta 57° a cada lado y un poco hacia arriba o abajo)
   const on=(w.st==='notice'&&w.t1>2.45)||w.st==='aware';w.hw+=((on?1:0)-w.hw)*Math.min(1,dt*(on?3:2));
   if(w.hw>0.001&&w.head){w.G.updateMatrixWorld(true);const F=w.fw,tg=Math.max(-1.0,Math.min(1.0,Math.atan2(F.z*dx-F.x*dz,F.x*dx+F.z*dz))),tp=Math.max(-0.3,Math.min(0.3,Math.atan2(EYE-_lv1.y,Math.max(0.3,d))));
@@ -8310,7 +8312,7 @@ function l4Morrow(g){const root=g.scene,G=new THREE.Group();G.add(root);G.scale.
     L4.hw=(bb.max.x-bb.min.x)/2;L4.dz=dz;L4.zc=(bb.min.z+bb.max.z)/2;L4.top=bb.max.y-2*FH;L4.bot=bb.min.y-2*FH;L4.part()}
   else{G.position.set(L4S.cx,2*FH+LB_MY,L4S.zF-0.6)}
   lbBox(-1.32,-LB_MY/LBK,-3.9,-0.66,0.27,-3.15,l4Mats().woodD,0.8,G);
-  L4.mw={G,root,head,mixer,a,st:'closed',t:11,hy:0,hp:0,hw:0,far:0,gT:-99,fw:new THREE.Vector3(0,0,1),hq0:null}}
+  L4.mw={G,root,head,cur,mixer,a,st:'closed',t:11,hy:0,hp:0,hw:0,far:0,gT:-99,fw:new THREE.Vector3(0,0,1),hq0:null}}
 // Morrow: cerrada (cortina abajo, 11 s) → al acercarte la sube (11→9 s) y te saluda → atenta (4-9 s en bucle) → si te vas, la baja (9→11 s)
 function l4MorrowTick(dt){const w=L4.mw;if(!w)return;const hp=w.head?w.head.getWorldPosition(_lv1):_lv1.set(L4S.cx,2*FH+1.2,L4.zc-0.3);
   const dx=P.x-hp.x,dz=P.z-hp.z,d=Math.hypot(dx,dz),me=curF===2&&P.alive!==false&&state==='play'&&!PT.cin,near=me&&(l4InShop(P.x,P.z)||d<4.5);
@@ -8318,7 +8320,7 @@ function l4MorrowTick(dt){const w=L4.mw;if(!w)return;const hp=w.head?w.head.getW
   else if(w.st==='open'){w.t-=dt;if(w.t<=9){w.t=4;w.st='aware';w.far=0;if(performance.now()-w.gT>45000&&me&&d<9){w.gT=performance.now();l4Say(voxPick('mrHi',['mn1','mn2','mn3']))}}}
   else if(w.st==='aware'){w.t=4+((w.t-4+dt)%5);w.far=near||!$('mrP').hidden?0:w.far+dt;if(w.far>8){w.st='close';w.t=9}}
   else if(w.st==='close'){w.t+=dt;if(near)w.st='open';else if(w.t>=11){w.t=11;w.st='closed'}}
-  if(w.head&&w.hq0)w.head.quaternion.copy(w.hq0);w.a.time=w.t;w.mixer.update(0);if(w.head)(w.hq0||(w.hq0=new THREE.Quaternion())).copy(w.head.quaternion);
+  if(w.head&&w.hq0)w.head.quaternion.copy(w.hq0);w.a.time=w.t;w.mixer.update(0);mwCur(w.cur,w.t);if(w.head)(w.hq0||(w.hq0=new THREE.Quaternion())).copy(w.head.quaternion);
   const on=w.st==='aware'&&me&&d<9;w.hw+=((on?1:0)-w.hw)*Math.min(1,dt*(on?3:2));
   if(w.hw>0.001&&w.head){const F=w.fw,tg=Math.max(-1.0,Math.min(1.0,Math.atan2(F.z*dx-F.x*dz,F.x*dx+F.z*dz))),tp=Math.max(-0.3,Math.min(0.3,Math.atan2(P.y+EYE-hp.y,Math.max(0.3,d))));
     w.hy+=(tg-w.hy)*Math.min(1,dt*5);w.hp+=(tp-w.hp)*Math.min(1,dt*5);const h=w.head;h.parent.getWorldQuaternion(_lq1);_lq2.copy(_lq1).multiply(h.quaternion);
