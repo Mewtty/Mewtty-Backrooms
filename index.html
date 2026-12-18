@@ -3442,9 +3442,9 @@ $('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=f
 // entrar a una partida en curso: los que juegan votan 15 s; basta un NO para rechazar y si nadie vota tampoco entra
 let JQ=null;
 // versión del juego: todos en la sala deben tener la misma (si no, el mapa y los muebles salen distintos)
-const GAME_VER='17-DIC · 74';
+const GAME_VER='17-DIC · 75';
 // número de versión: las reglas de Firebase rechazan salas, jugadores y chat con uno menor que el mínimo (cfg/minv), así se cierran las versiones viejas
-const GAME_VN=74;
+const GAME_VN=75;
 function verErr(rv){return 'Versión distinta: la sala usa '+(rv||'una versión antigua')+' y tú tienes '+GAME_VER+'. Recarguen la página los dos (cerrar y abrir) para tener la misma.'}
 async function askJoin(id,btn){if(JQ)return;const F=NET.F,sn=await F.get(F.ref(F.db,'rooms/'+id));const room=sn.val();if(room&&room.v!==GAME_VER){$('whoAmI').textContent=verErr(room.v);if(btn)btn.textContent='VERSIÓN DISTINTA';return}if(!room||!room.playing){try{await NET.joinRoom(id);showRoom()}catch(e){refreshRooms()}return}
   const q=Math.random().toString(36).slice(2,9),others=Object.keys(room.players||{}).filter(u=>u!==NET.user.id),votes={};
@@ -8466,14 +8466,14 @@ function ptEnd(){const C=PT.cin;if(!C)return;PT.cin=null;ptMode(C.a,false);if(C.
 // ---- v74: LOS MANIQUÍES (reemplazan a la Bacteria; modelo del usuario). Hay 3 por el nivel 4.
 // Solo se mueven cuando nadie los mira; si nadie los ha visto deambulan despacio; al que los ve lo persiguen sin parar;
 // si se acercan mucho te matan. Mueren con una puñalada o un disparo (vuelven a aparecer lejos al rato). ----
-const MQ_N=3,MQ_SEE=28,MQ_KILL=1.1,MQ_WALK=0.6,MQ_RUN=3.2,MQ_RESP=90,MQ_H=2.45;
-const MQ={ld:null,ok:false,list:[],sc:0.8,y0:0,mat:null,dg:0};
+const MQ_N=3,MQ_SEE=28,MQ_KILL=0.9,MQ_WALK=0.6,MQ_RUN=3.2,MQ_RESP=90,MQ_H=1.35;
+const MQ={ld:null,ok:false,list:[],sc:0.45,y0:0,mat:null,dg:0};
 // BC agrupa a los maniquíes (cinemática de muerte, retrato de la puerta, desglose de FPS)
 const BC={g:null,vis:false,kill:0,ki:-1,rx:0,rz:0,rf:0};
 const BC_Y=()=>2*FH;
 function mqLoad(){if(MQ.ld)return MQ.ld;BC.g=new THREE.Group();BC.g.visible=false;scene.add(BC.g);
   const one=k=>loadGLB('mannequinData').then(g=>{const r=g.scene,G=new THREE.Group();G.rotation.order='YXZ';G.add(r);
-    if(k===0){// tamaño: se mide la pose de quieto y se escala a ~2,45 m, con los pies en el suelo
+    if(k===0){// tamaño: se mide la pose de quieto y se escala a la altura del jugador (~1,35 m, v75), con los pies en el suelo
       try{const ic=g.animations.find(c=>/idle/i.test(c.name)),mx=new THREE.AnimationMixer(r);if(ic){mx.clipAction(ic).play();mx.update(0)}
         r.updateMatrixWorld(true);r.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
         const b=new THREE.Box3().setFromObject(r,true),h=b.max.y-b.min.y;if(h>0.3&&h<30){MQ.sc=MQ_H/h;MQ.y0=-b.min.y*MQ.sc}mx.stopAllAction();mx.uncacheRoot(r)}catch(e){console.warn('maniquí: tamaño',e)}}
@@ -8507,7 +8507,7 @@ function bcPlayers(){const L=[];if(curF===2&&P.alive!==false&&!P.hide&&state==='
 // ¿lo estoy viendo? (en la pantalla, a menos de 28 m y sin paredes en medio; basta con verle un trozo)
 const _mqV=new THREE.Vector3();
 function mqCamSees(m){if(!m.alive||curF!==2||P.alive===false||P.hide||state!=='play')return false;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d>MQ_SEE)return false;
-  const Y=BC_Y();let on=false;for(const h of [0.3,1.2,2.1]){_mqV.set(m.x,Y+h,m.z).project(camera);if(_mqV.z<1&&Math.abs(_mqV.x)<1.02&&Math.abs(_mqV.y)<1.02){on=true;break}}
+  const Y=BC_Y();let on=false;for(const h of [0.2,0.7,1.2]){_mqV.set(m.x,Y+h,m.z).project(camera);if(_mqV.z<1&&Math.abs(_mqV.x)<1.02&&Math.abs(_mqV.y)<1.02){on=true;break}}
   return on&&losBody(P.x,P.z,m.x,m.z,false)}
 // ¿lo ve otro jugador? (hacia donde mira, unos 53° a cada lado)
 function mqRemSees(r,m){if(!r.alive||(r.L||0)!==2||hdHid(r))return false;const dx=m.x-r.x,dz=m.z-r.z,d=Math.hypot(dx,dz);if(d>MQ_SEE)return false;
@@ -8556,8 +8556,8 @@ function mqDie(m){if(!m.alive)return;Object.assign(m,{alive:false,st:4,dead:2.5,
   if(curF===2&&Math.hypot(m.x-P.x,m.z-P.z)<30)msg('¡El maniquí cayó! Otro aparecerá lejos en un rato…',3)}
 function mqHitMine(m){if(!MP.active||MP.host)mqDie(m);else ix({k:'l4bd',i:m.i})}
 // disparo: el maniquí más cercano que esté en la línea del tiro
-function bcShot(o,fw){let best=null,bt=1e9;const Y=BC_Y();for(const m of MQ.list){if(!m.alive)continue;const to=new THREE.Vector3(m.x-o.x,Y+1.2-o.y,m.z-o.z),t=to.dot(fw);if(t<=0.3||t>40||t>=bt)continue;
-    const pt=o.clone().addScaledVector(fw,t),hd=Math.hypot(pt.x-m.x,pt.z-m.z),hy=pt.y-Y;if(hd>0.36||hy<0.1||hy>MQ_H||!los(P.x,P.z,m.x,m.z,false))continue;best=m;bt=t}
+function bcShot(o,fw){let best=null,bt=1e9;const Y=BC_Y();for(const m of MQ.list){if(!m.alive)continue;const to=new THREE.Vector3(m.x-o.x,Y+0.7-o.y,m.z-o.z),t=to.dot(fw);if(t<=0.3||t>40||t>=bt)continue;
+    const pt=o.clone().addScaledVector(fw,t),hd=Math.hypot(pt.x-m.x,pt.z-m.z),hy=pt.y-Y;if(hd>0.3||hy<0.05||hy>MQ_H+0.05||!los(P.x,P.z,m.x,m.z,false))continue;best=m;bt=t}
   if(!best)return false;mqHitMine(best);axAdd('shot');msg('¡Le diste! El maniquí se desploma.',2);return true}
 function bcStab(){let best=null,bd=1e9;const fw=[-Math.sin(P.yaw),-Math.cos(P.yaw)];for(const m of MQ.list){if(!m.alive)continue;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz);
     const ang=Math.acos(Math.max(-1,Math.min(1,(dx*fw[0]+dz*fw[1])/(d||1))));if(d>1.9||ang>0.9||d>=bd)continue;best=m;bd=d}
@@ -8579,7 +8579,7 @@ function bcTick(dt){if(!L4.on||!INF.on||!MQ.ok||!BC.g)return;
   BC.vis=MQ.list.some(m=>m.alive||m.dead>0);if(BC.kill>0)return;
   let any=false,dg=0;
   for(const m of MQ.list){const G=m.g,d=Math.hypot(m.x-P.x,m.z-P.z),show=(m.alive||m.dead>0)&&curF===2&&d<32;if(G.visible!==show)G.visible=show;if(!show)continue;any=true;
-    const k=m.alive?0:Math.min(1,(2.5-m.dead)/0.6);G.position.set(m.x,BC_Y()-(m.alive?0:Math.max(0,1-m.dead/1.2)*0.5),m.z);G.rotation.set(-1.45*k,m.face,0);
+    const k=m.alive?0:Math.min(1,(2.5-m.dead)/0.6);G.position.set(m.x,BC_Y()-(m.alive?0:Math.max(0,1-m.dead/1.2)*0.3),m.z);G.rotation.set(-1.45*k,m.face,0);
     // el sonido de detección de Clark: la primera vez que lo ves (aunque sea sin querer)
     if(m.alive&&m.cs&&!m.heard&&state==='play'){m.heard=true;ckDet();msg('¡Viste un maniquí! Ya no dejará de seguirte. Míralo y no se moverá.',3)}
     if(m.alive&&m.heard&&m.st===2)dg=Math.max(dg,Math.max(0,1-d/14));
@@ -8593,11 +8593,11 @@ function bcS6(act){let d=99;for(const m of MQ.list){const on=act&&m.alive&&curF=
     if(on!==m.sOn){m.sOn=on;for(const o of m.ms)o.visible=on}}return d}
 // un maniquí te atrapa: aparece frente a tu cara
 function mqKillMe(m){if(P.alive===false||BC.kill>0||state!=='play')return;BC.kill=2.4;BC.ki=m.i;if(PT.cin)ptEnd();invOpen(false);
-  const fw=[-Math.sin(P.yaw),-Math.cos(P.yaw)],D=1.15;BC.rx=P.x+fw[0]*D;BC.rz=P.z+fw[1]*D;BC.rf=Math.atan2(P.x-BC.rx,P.z-BC.rz);
+  const fw=[-Math.sin(P.yaw),-Math.cos(P.yaw)],D=0.85;BC.rx=P.x+fw[0]*D;BC.rz=P.z+fw[1]*D;BC.rf=Math.atan2(P.x-BC.rx,P.z-BC.rz);
   const G=m.g;BC.g.visible=true;G.visible=true;G.position.set(BC.rx,BC_Y(),BC.rz);G.rotation.set(0,BC.rf,0);mqAnim(m,'kill',1.6,true);sfxScream();$('hud').hidden=true}
 function bcKillCin(dt){BC.kill-=dt;const m=MQ.list.find(o=>o.i===BC.ki);if(m){const G=m.g;BC.g.visible=true;G.visible=true;G.position.set(BC.rx,BC_Y(),BC.rz);G.rotation.set(0,BC.rf,0);m.mix.update(dt)}
   camera.position.set(P.x+(Math.random()-0.5)*0.04,P.y+EYE+(EYE_C-EYE)*P.cw+(Math.random()-0.5)*0.04,P.z);AV.g.visible=false;
-  P.pitch+=(0.3-P.pitch)*Math.min(1,dt*10);camera.rotation.set(P.pitch+(Math.random()-0.5)*0.05,P.yaw+(Math.random()-0.5)*0.05,(Math.random()-0.5)*0.1);
+  P.pitch+=(0-P.pitch)*Math.min(1,dt*10);camera.rotation.set(P.pitch+(Math.random()-0.5)*0.05,P.yaw+(Math.random()-0.5)*0.05,(Math.random()-0.5)*0.1);
   vhs.uniforms.uDanger.value=1.5+Math.random()*0.6;
   if(BC.kill<=0){BC.kill=0;camera.fov=75;camera.updateProjectionMatrix();if(MP.active){$('hud').hidden=false;becomeGhost(false);msg('Un maniquí te atrapó. Ahora miras a tus compañeros (◀ ▶ para cambiar).',5)}else endGame(false,'mq')}}
 
